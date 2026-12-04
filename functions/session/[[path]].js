@@ -30,19 +30,46 @@ import {
   COOKIE_NAME, clearCookieHeader, cookieHeader, openSession, readCookie, sealSession,
 } from './_lib/session.js';
 import {
-  clearPlayerNonce, getOrCreatePlayer, getPlayerByAddress, getPlayerByDiscordId,
-  getProfilesByAddresses, sanitizePlayer, setPlayerNonce, setReferrerCode, updatePlayerDiscord,
+  getOrCreatePlayer, getPlayerByAddress, getPlayerByDiscordId,
+  getProfilesByAddresses, sanitizePlayer, setReferrerCode, updatePlayerDiscord,
 } from './_lib/store.js';
 
 const WALLET_LINK_TTL_SECONDS = 10 * 60;
+const LOGIN_TTL_SECONDS = 10 * 60;
 
-const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
-  status,
-  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
-});
-const text = (body, status = 200) => new Response(body, {
-  status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
-});
+// `_headers` does not reach Function responses, so the site-wide security headers are set here.
+// These responses are JSON, plain text or redirects: nothing in them may run, embed or frame.
+const SECURITY_HEADERS = {
+  'strict-transport-security': 'max-age=15552000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'x-frame-options': 'DENY',
+  'content-security-policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  'cross-origin-resource-policy': 'same-origin',
+  'cache-control': 'no-store',
+};
+
+const respond = (body, status, headers = {}) => new Response(body, { status, headers: { ...SECURITY_HEADERS, ...headers } });
+const json = (body, status = 200, headers = {}) =>
+  respond(JSON.stringify(body), status, { 'content-type': 'application/json; charset=utf-8', ...headers });
+const text = (body, status = 200) => respond(body, status, { 'content-type': 'text/plain; charset=utf-8' });
+const redirect = (location) => respond(null, 302, { location });
+const empty = (headers = {}) => respond(null, 204, headers);
+
+const randomHex = (bytes) => [...crypto.getRandomValues(new Uint8Array(bytes))]
+  .map((byte) => byte.toString(16).padStart(2, '0')).join('');
+
+/**
+ * EIP-4361 (Sign-In with Ethereum). Naming the domain is what lets a wallet warn when a page on
+ * ANOTHER domain asks for this signature; the old free-form text could be relayed by any phishing
+ * page. ⛔ The address must be EIP-55 and every line is part of the format: wallets parse it.
+ */
+function signInMessage({ domain, uri, address, chainId, nonce, issuedAt, expirationTime }) {
+  return `${domain} wants you to sign in with your Ethereum account:\n${address}\n\n`
+    + 'Sign in to Degenerus to link this wallet to your Discord profile.\n\n'
+    + `URI: ${uri}\nVersion: 1\nChain ID: ${chainId}\nNonce: ${nonce}\n`
+    + `Issued At: ${issuedAt}\nExpiration Time: ${expirationTime}`;
+}
 
 async function readSession(request, env) {
   return (await openSession(env.SESSION_SECRET, readCookie(request, COOKIE_NAME))) ?? {};
@@ -50,6 +77,7 @@ async function readSession(request, env) {
 
 async function withSession(response, env, session) {
   const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) if (!headers.has(name)) headers.set(name, value);
   headers.append('set-cookie', cookieHeader(await sealSession(env.SESSION_SECRET, session)));
   return new Response(response.body, { status: response.status, headers });
 }
@@ -59,17 +87,25 @@ async function body(request) {
 }
 
 /**
- * The wallet-link ticket. The original held these in a Map in process memory, which a Worker
- * does not have across isolates — so the ticket is itself a short-lived signed token carrying
- * the address. Same one-use intent, same TTL; single-use is enforced by the OAuth `state`
- * round-trip rather than by deleting a map entry.
+ * The wallet-link ticket: a short-lived signed token carrying the address, passed through the
+ * Discord popup's URL.
+ *
+ * ⛔ It is bound to the browser that earned it. A bare signed address would be a link anyone can
+ * forward: send a victim `/session/auth/discord?walletLink=<your ticket>` and their Discord login
+ * would be written onto YOUR wallet. The ticket therefore carries a random id that is also kept in
+ * the session cookie of the browser that verified the wallet, and it is honoured only there.
+ * (Both requests are on this origin, so the popup shares the app's cookie jar.)
  */
-const issueWalletLinkTicket = (env, address) =>
-  sealSession(env.SESSION_SECRET, { walletLink: String(address).toLowerCase() }, { maxAgeSeconds: WALLET_LINK_TTL_SECONDS });
+const issueWalletLinkTicket = (env, address, linkId) =>
+  sealSession(env.SESSION_SECRET, { walletLink: String(address).toLowerCase(), linkId },
+    { maxAgeSeconds: WALLET_LINK_TTL_SECONDS });
 
-async function consumeWalletLinkTicket(env, ticket) {
+async function consumeWalletLinkTicket(env, ticket, session) {
   const payload = await openSession(env.SESSION_SECRET, ticket);
-  return payload?.walletLink ?? null;
+  const address = typeof payload?.walletLink === 'string' ? payload.walletLink : null;
+  if (!address || typeof payload.linkId !== 'string' || !payload.linkId) return null;
+  if (session?.walletLinkId !== payload.linkId || session?.walletAddress !== address) return null;
+  return address;
 }
 
 export async function onRequest(context) {
@@ -98,8 +134,8 @@ export async function onRequest(context) {
     const next = { ...session };
     const walletLink = url.searchParams.get('walletLink');
     if (walletLink) {
-      const linked = await consumeWalletLinkTicket(env, walletLink);
-      if (!linked) return text('Wallet link expired. Return to Degenerus and try again.', 400);
+      const linked = await consumeWalletLinkTicket(env, walletLink, session);
+      if (!linked) return text('This wallet link has expired or belongs to another browser. Return to Degenerus and try again.', 400);
       next.walletAddress = linked;
     }
     next.discordState = crypto.randomUUID();
@@ -110,10 +146,7 @@ export async function onRequest(context) {
       scope: 'identify guilds.join',
       state: next.discordState,
     });
-    return withSession(
-      new Response(null, { status: 302, headers: { location: `https://discord.com/api/oauth2/authorize?${params}` } }),
-      env, next,
-    );
+    return withSession(redirect(`https://discord.com/api/oauth2/authorize?${params}`), env, next);
   }
 
   if (route === '/auth/discord/callback' && request.method === 'GET') {
@@ -168,11 +201,8 @@ export async function onRequest(context) {
         await getOrCreatePlayer(db, next.walletAddress);
         await updatePlayerDiscord(db, next.walletAddress, next.user);
       }
-      const redirect = env.FRONTEND_REDIRECT || url.origin;
-      return withSession(
-        new Response(null, { status: 302, headers: { location: `${redirect}/?discord=connected` } }),
-        env, next,
-      );
+      const frontend = env.FRONTEND_REDIRECT || url.origin;
+      return withSession(redirect(`${frontend}/?discord=connected`), env, next);
     } catch {
       return text('Discord OAuth failed.', 500);
     }
@@ -184,53 +214,66 @@ export async function onRequest(context) {
   }
 
   if (route === '/auth/discord/logout' && request.method === 'POST') {
-    return new Response(null, { status: 204, headers: { 'set-cookie': clearCookieHeader() } });
+    return empty({ 'set-cookie': clearCookieHeader() });
   }
 
   // ---- wallet -------------------------------------------------------------
   if (route === '/api/wallet/nonce' && request.method === 'POST') {
-    const address = String((await body(request)).address ?? '').toLowerCase();
+    const payload = await body(request);
+    const address = String(payload.address ?? '').trim().toLowerCase();
     if (!address || !isAddress(address)) return json({ error: 'Invalid address' }, 400);
-    const player = await getOrCreatePlayer(db, address);
-    const nonce = [...crypto.getRandomValues(new Uint8Array(16))]
-      .map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    await setPlayerNonce(db, address, nonce);
-    // ⛔ Message format is a wire contract with the wallet UI. Do not reword.
-    return json({ message: `Degenerette login\nNonce: ${nonce}`, address: player.eth_address });
+    const chainId = Number(payload.chainId);
+    const now = Date.now();
+    const message = signInMessage({
+      domain: url.host,
+      uri: url.origin,
+      address: getAddress(address),
+      chainId: Number.isSafeInteger(chainId) && chainId > 0 ? chainId : 1,
+      nonce: randomHex(16),
+      issuedAt: new Date(now).toISOString(),
+      expirationTime: new Date(now + LOGIN_TTL_SECONDS * 1000).toISOString(),
+    });
+    // The pending sign-in lives in THIS browser's signed cookie, not in a row keyed by address:
+    // asking for a nonce writes nothing to the database, and nobody can replace (and so break)
+    // another person's pending sign-in. The player row is created only after a valid signature.
+    const next = { ...session, login: { address, message, exp: Math.floor(now / 1000) + LOGIN_TTL_SECONDS } };
+    return withSession(json({ message, address: getAddress(address) }), env, next);
   }
 
   if (route === '/api/wallet/verify' && request.method === 'POST') {
     const payload = await body(request);
-    const address = String(payload.address ?? '').toLowerCase();
+    const address = String(payload.address ?? '').trim().toLowerCase();
     const signature = String(payload.signature ?? '');
     if (!address || !isAddress(address) || !signature) return json({ error: 'Invalid payload' }, 400);
 
-    const player = await getPlayerByAddress(db, address);
-    if (!player?.nonce) return json({ error: 'No nonce for address' }, 400);
+    const login = session.login;
+    if (!login || login.address !== address || typeof login.message !== 'string'
+      || !(Number(login.exp) * 1000 > Date.now())) {
+      return json({ error: 'Sign-in expired. Try again.' }, 400);
+    }
 
     let recovered;
-    try { recovered = verifyMessage(`Degenerette login\nNonce: ${player.nonce}`, signature); }
+    try { recovered = verifyMessage(login.message, signature); }
     catch { return json({ error: 'Invalid signature' }, 400); }
     if (recovered.toLowerCase() !== address) return json({ error: 'Signature mismatch' }, 401);
 
-    // ⛔ Single use. The nonce is cleared before anything else can fail, so a replay of the same
-    // signature cannot authenticate twice even if a later step throws.
-    await clearPlayerNonce(db, address);
-
+    await getOrCreatePlayer(db, address);
     const referrerCode = String(payload.referrerCode ?? '').trim();
     if (referrerCode) await setReferrerCode(db, address, referrerCode);
 
-    const next = { ...session, walletAddress: address };
+    // ⛔ Single use: the response's cookie no longer carries the pending sign-in.
+    const { login: _used, ...rest } = session;
+    const next = { ...rest, walletAddress: address, walletLinkId: crypto.randomUUID() };
     if (next.user) await updatePlayerDiscord(db, address, next.user);
 
     return withSession(json({
       player: sanitizePlayer(await getPlayerByAddress(db, address)),
-      discordLinkToken: await issueWalletLinkTicket(env, address),
+      discordLinkToken: await issueWalletLinkTicket(env, address, next.walletLinkId),
     }), env, next);
   }
 
   if (route === '/api/wallet/logout' && request.method === 'POST') {
-    return new Response(null, { status: 204, headers: { 'set-cookie': clearCookieHeader() } });
+    return empty({ 'set-cookie': clearCookieHeader() });
   }
 
   // ---- player reads -------------------------------------------------------
@@ -239,11 +282,14 @@ export async function onRequest(context) {
     return json({ player: sanitizePlayer(await getPlayerByAddress(db, session.walletAddress)) });
   }
 
+  // Public: a Discord ID to the wallet that linked it, for gifting from the deity desk. Only the
+  // public profile fields: balances, scores, referral codes and the row id stay private.
   const byDiscord = route.match(/^\/api\/player\/by-discord\/([0-9]{1,32})$/);
   if (byDiscord && request.method === 'GET') {
     const player = await getPlayerByDiscordId(db, byDiscord[1]);
     if (!player) return json({ player: null }, 404);
-    return json({ player: sanitizePlayer(player) });
+    const profile = { eth_address: player.eth_address, discord_name: player.discord_name, discord_avatar: player.discord_avatar };
+    return json({ address: player.eth_address, player: profile });
   }
 
   if (route === '/api/profiles' && (request.method === 'GET' || request.method === 'POST')) {

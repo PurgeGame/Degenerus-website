@@ -1,0 +1,17 @@
+# Vendored scripts for the information pages (whitepaper). Served from this origin so no
+# third-party host can change what runs here. Verify before replacing a file:
+#   npm pack <pkg>@<version>  -> compare the tarball's sha512 with `npm view <pkg>@<version> dist.integrity`
+# chart-4.4.7.umd.js = chart.js@4.4.7 package/dist/chart.umd.js, with only its trailing
+# sourceMappingURL comment removed (the map is not shipped).
+# npm integrity  sha512-pwkcKfdzTMAU/+jNosKhNL2bHtJc/sSmYgVbuGTEDhzkrhmyihmP7vUc/5ZK9WopidMDHNe3Wm7jOd/WhuHWuw==
+# upstream file  sha256 2812cb8825fdc57469eb2f7bb055e9429244e599920511ee477e828499b632cb  package/dist/chart.umd.js
+# shipped file   sha256 a8a8394868880f26e315dd16632497b4544e3c799d25510d1086ad117210bf7e  chart-4.4.7.umd.js
+# License: MIT (c) 2014-2024 Chart.js Contributors, kept in the file's own header.
+
+# katex-0.16.9/ = katex@0.16.9 package/dist: katex.min.css, katex.min.js, contrib/auto-render.min.js
+# and fonts/*.woff2, byte-identical to the npm tarball (the .woff/.ttf fallbacks the CSS also
+# lists are not shipped; every browser that runs this site loads woff2 first). LICENSE is MIT.
+# npm integrity  sha512-fsSYjWS0EEOwvy81j3vRA8TEAhQhKiqO+FQaKWp0m39qwOzHVBgAUBIXWj1pB+O2W3fIpNa6Y9KSKCVbfPhyAQ==
+# sha256 505d5f829022bb7b4f24dfee0aa1141cd7bba67afe411d1240335f820960b5c3  katex.min.css
+# sha256 dc84b296ec3e884de093158f760fd9d45b6c7abe58b5381557f4e138f46a58ae  katex.min.js
+# sha256 9cb8dacfc086c2966c9ec4ba54f4a2dc43b7cbe2b33cec1a2743d886c7fb47a7  contrib/auto-render.min.js

@@ -20,3 +20,21 @@
 # Temporary: the homepage points at the game while the landing page is rebuilt.
 / /beta/ 302
 /index.html /beta/ 302
+
+# Retired 2026-12-04 (security review): legacy and development pages that rendered remote data
+# without escaping, loaded third-party scripts, or are no longer maintained. Old links land on
+# the game rather than on the site-wide fallback.
+/degenerette /beta/ 301
+/degenerette/* /beta/ 301
+/degenerette-feed /beta/ 301
+/degenerette-feed/* /beta/ 301
+/lootbox-feed /beta/ 301
+/lootbox-feed/* /beta/ 301
+/flip-animations /beta/ 301
+/flip-animations/* /beta/ 301
+/decimator-draw /beta/ 301
+/decimator-draw/* /beta/ 301
+/sepolia-sim-chart /beta/ 301
+/sepolia-sim-chart.html /beta/ 301
+/app/viewer /beta/ 301
+/app/viewer.html /beta/ 301

@@ -3,88 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Craps table (learn demo, inner frame)</title>
-  <link rel="stylesheet" href="/shared/nav.css">
-  <link rel="stylesheet" href="/app/styles/craps-table.css?v=result-card-20261012">
-  <!-- Same pins as /app/index.html so the table, engine and adapter load as the one set of modules the app uses. -->
-  <script type="importmap">
-  {
-    "imports": {
-      "ethers": "/app/vendor/ethers-app.mjs?v=mobile-perf-20260903",
-      "/app/vendor/ethers-app.mjs": "/app/vendor/ethers-app.mjs?v=mobile-perf-20260903",
-      "/app/craps/replay-contract.js": "/app/craps/replay-contract.js?v=craps-98cd2a78-82759b3c-final-ranks-20261010",
-      "/app/craps/replay-engine.js": "/app/craps/replay-engine.js?v=craps-98cd2a78-82759b3c-final-ranks-20261010",
-      "/app/craps/replay-adapter.js": "/app/craps/replay-adapter.js?v=craps-98cd2a78-82759b3c-final-ranks-20261010",
-      "/app/components/app-craps-table.js": "/app/components/app-craps-table.js?rev=result-card-20261012"
-    }
-  }
-  </script>
-  <script>
-    // The table's sound cues read the app-wide mute flag from localStorage on every cue. The demo
-    // keeps its own in-memory flag (muted until the reader turns it on) and never reads or writes
-    // that key, so using the demo cannot change the sound setting of the real app.
-    (function () {
-      var KEY = 'degenerus.sfxMuted';
-      var proto = window.Storage && window.Storage.prototype;
-      if (!proto) return;
-      var getItem = proto.getItem;
-      var setItem = proto.setItem;
-      var removeItem = proto.removeItem;
-      window.__crapsDemoSound = false;
-      proto.getItem = function (key) {
-        return key === KEY ? (window.__crapsDemoSound ? null : '1') : getItem.apply(this, arguments);
-      };
-      proto.setItem = function (key) {
-        if (key === KEY) return undefined;
-        return setItem.apply(this, arguments);
-      };
-      proto.removeItem = function (key) {
-        if (key === KEY) return undefined;
-        return removeItem.apply(this, arguments);
-      };
-    })();
-  </script>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Degenerus information pages are temporarily offline while they are reviewed and updated.">
+  <title>Information pages being revised · Degenerus</title>
+  <link rel="icon" type="image/svg+xml" href="/whitepaper/flame-logo.svg">
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 0;
-      height: 100%;
-      overflow: hidden;
-      background: #0d0d0d;
-    }
-
-    /* The table opens as a dialog. Sit it at the top of the frame with no backdrop, no close
-       control, no resolver toolbar and no EXIT/OBSERVE buttons on the cash-out card (the app's own goal screen stays): the shell page owns the one button. */
-    .craps-dialog {
-      place-items: start center !important;
-      padding: 0 !important;
-    }
-    .craps-dialog__backdrop,
-    .craps-dialog__close,
-    .craps-resolver-toolbar,
-    .craps-race-result [data-bind="craps-race-exit"],
-    .craps-race-result [data-bind="craps-race-observe"] {
-      display: none !important;
-    }
-    /* The app's cash-out / finished-battle card fills the viewport; keep it inside the table card. */
-    .craps-race-result {
-      position: absolute !important;
-      padding: 0.4rem !important;
-    }
-    .craps-race-result__card { max-height: 100% !important; }
-    /* Phone layouts size the card to the viewport (100dvh); here it sizes to its content. */
-    .craps-dialog__card,
-    .craps-dialog__card.is-resolving[data-screen="battle"] {
-      height: auto !important;
-      max-height: none !important;
-      animation: none !important;
-      box-shadow: none !important;
-    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #101116; color: #f2f0e9; font: 16px/1.6 system-ui, sans-serif; }
+    main { width: 100%; max-width: 540px; padding: clamp(24px, 6vw, 48px); border: 1px solid #34332c; border-radius: 20px; background: #191a1f; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 36px; color: #e8c783; font-size: 12px; font-weight: 800; letter-spacing: .18em; }
+    .brand img { width: 28px; height: 32px; object-fit: contain; }
+    h1 { margin: 0 0 18px; font-size: clamp(26px, 5vw, 36px); line-height: 1.2; letter-spacing: -.025em; }
+    p { margin: 0 0 14px; color: #babcc3; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 30px; }
+    a { color: #e8c783; text-underline-offset: 4px; }
+    .play { display: inline-block; padding: 11px 20px; border-radius: 8px; background: #e8c783; color: #171715; font-weight: 750; text-decoration: none; }
+    a:focus-visible { outline: 2px solid #f7e6c1; outline-offset: 5px; }
   </style>
 </head>
 <body>
-  <app-craps-table></app-craps-table>
-  <script type="module" src="/learn/demos/craps-table.js"></script>
+  <main data-info-pages-paused="2026-10-06">
+    <div class="brand"><img src="/whitepaper/flame-logo.svg" alt="">DEGENERUS</div>
+    <h1>Information pages are being revised.</h1>
+    <p>Our guides, whitepaper, and other information pages are temporarily offline while we review and update them.</p>
+    <p>Previously published versions are out of date.</p>
+    <nav aria-label="Available links">
+      <a class="play" href="/beta/">Open the game</a>
+      <a href="https://discord.gg/DfbYAn8DAn" target="_blank" rel="noopener">Discord</a>
+    </nav>
+  </main>
 </body>
 </html>

@@ -2,7 +2,10 @@
 (function () {
   'use strict';
 
-  var API = 'https://api.degener.us';
+  // The Discord + wallet session service, a Pages Function on THIS origin
+  // (functions/session/). It was api.degener.us until that host was destroyed;
+  // a dead hostname must never be trusted for the text a wallet is asked to sign.
+  var API = '/session';
   var REFERRER_KEY = 'degenerette_referrer_code';
 
   // State
@@ -144,7 +147,12 @@
         var addr = accounts && accounts[0];
         if (!addr) throw new Error('No account');
         address = addr;
-        return api('/api/wallet/nonce', { method: 'POST', body: { address: addr } });
+        return ethereum.request({ method: 'eth_chainId' }).catch(function () { return null; });
+      })
+      .then(function (chainHex) {
+        // The chain id goes into the EIP-4361 sign-in text the wallet shows.
+        var chainId = chainHex ? parseInt(chainHex, 16) : undefined;
+        return api('/api/wallet/nonce', { method: 'POST', body: { address: address, chainId: chainId } });
       })
       .then(function (resp) {
         return window.ethereum.request({
@@ -299,7 +307,6 @@
       { key: 'app', label: 'Play', href: '/beta/' },
       { key: 'whitepaper', label: 'Whitepaper', href: '/whitepaper/' },
       { key: 'theory', label: 'Game Theory', href: '/theory/' },
-      { key: 'viewer', label: 'Viewer', href: '/app/viewer.html' },
     ];
 
     // Left side

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["testnet-chains.js"],
+  "sourcesContent": ["// Chains where a browser-held key and other test-only conveniences are acceptable.\n//\n// An explicit list, not \"anything that is not Ethereum mainnet\": a value-bearing chain this\n// file has never heard of (an L2 mainnet, a sidechain) must read as production. The device\n// wallet keeps a plain private key in localStorage and signs without a prompt, which is only\n// defensible where the funds are worthless.\n//\n// Keep in step with TESTNET_CHAIN_IDS in db/build-discord-roster.mjs.\nconst TESTNET_CHAIN_IDS = new Set([\n  5,          // Goerli (retired, kept so an old profile still reads as a testnet)\n  17000,      // Holesky\n  560048,     // Hoodi\n  11155111,   // Ethereum Sepolia\n  84532,      // Base Sepolia\n  421614,     // Arbitrum Sepolia\n  11155420,   // OP Sepolia\n  1337, 31337 // local development chains\n]);\n\nexport function isTestnetChain(chainId) {\n  const id = Number(chainId);\n  return Number.isSafeInteger(id) && TESTNET_CHAIN_IDS.has(id);\n}\n"],
+  "mappings": "+EAQA,MAAMA,EAAoB,IAAI,IAAI,CAChC,EACA,KACA,OACA,SACA,MACA,OACA,SACA,KAAM,KACR,CAAC,EAEM,gBAAS,eAAeC,EAAS,CACtC,MAAMC,EAAK,OAAOD,CAAO,EACzB,OAAO,OAAO,cAAcC,CAAE,GAAKF,EAAkB,IAAIE,CAAE,CAC7D,CAHgBC,EAAA",
+  "names": ["TESTNET_CHAIN_IDS", "chainId", "id", "__name"]
+}

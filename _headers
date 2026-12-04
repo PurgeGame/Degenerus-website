@@ -1,25 +1,49 @@
 # Site-wide security baseline (2026-08-14 launch-readiness round). Additive
 # header names only — these never collide with the Cache-Control rules below.
-# HSTS: 180 days after a 30-day soak (2026-08-14 -> 2026-09-10). No
-# includeSubDomains, no preload. (It used to be excluded because api.degener.us
-# was a separate host; that host is gone and the session service is same-origin
-# now, but adding includeSubDomains is still its own soak and its own decision.)
+# HSTS: 180 days after a 30-day soak (2026-08-14 -> 2026-09-10). includeSubDomains
+# since 2026-12-04: no subdomain serves plain HTTP (api.degener.us, the last
+# separate host, is destroyed). Still no preload.
+#
+# Content-Security-Policy BASELINE (2026-12-04 security review) for every page
+# that is not the game: the papers, /learn/, /affiliates/ and the rest. They share
+# the game's origin, so a script injected into any of them could frame /beta/,
+# read its storage and rewrite what a wallet is asked to sign. This baseline
+# allows scripts from this origin only (plus the zone's analytics beacon) and
+# refuses plugins, foreign framing and base/form hijacks. 'unsafe-inline' stays
+# here because these pages carry authored inline scripts and are published by a
+# different script (db/publish-info.sh) than the hashing step; none of them builds
+# markup from outside data. /app/* and /beta/* DETACH this header (`!`) and send
+# their own stricter, hash-only policy: two CSP headers would be enforced together
+# and the intersection would break the wallet SDKs.
 /*
-  Strict-Transport-Security: max-age=15552000
+  Strict-Transport-Security: max-age=15552000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://cdn.discordapp.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://base-sepolia-rpc.publicnode.com https://base-sepolia.gateway.tenderly.co https://ethereum-rpc.publicnode.com https://eth.drpc.org https://cloudflare-eth.com https://cloudflareinsights.com; media-src 'self'; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+
 
 # CSP ENFORCING since 2026-08-15, after a full report-only pass (cold load,
 # every panel, replay/reveal overlays, settings, referrals, and the live
 # WalletConnect QR modal — 878-request esm.sh SDK graph + relay + web3modal)
 # surfaced exactly three missing origins, all added below.
-# Origins: publicnode/base.org = chain RPC (MAINNET CUTOVER: add the mainnet
-# RPC hosts here — prepare-chain-deployment.mjs --activate appends them); esm.sh =
-# lazy WalletConnect SDK; walletconnect/web3modal = WC relay, config, verify
-# iframe, wallet icons, RPC fallback; discord CDN = avatars; blob: = the badge bundle store;
+# Origins: publicnode/tenderly = chain RPC (MAINNET CUTOVER: add the mainnet
+# RPC hosts here — prepare-chain-deployment.mjs --activate appends them);
+# walletconnect/web3modal = WC relay, config, verify iframe, wallet icons, RPC
+# fallback; discord CDN = avatars; blob: = the badge bundle store;
 # cloudflareinsights = the zone's auto-injected Web Analytics beacon (script)
 # and its /cdn-cgi/rum POST target (connect).
+# REMOVED 2026-12-04: https://esm.sh from script-src AND connect-src. Every
+# browser library is vendored under /app/vendor/, and esm.sh serves any npm
+# package or GitHub repo on request, so allowing it turned any markup injection
+# into script execution. The pages that still imported from it (the viewer and
+# the *-demo pages) are no longer published. Also removed: sepolia.base.org,
+# ethereum-sepolia-rpc.publicnode.com and the bare gateway.tenderly.co, which
+# no shipped profile reads; activation appends the next run's RPC origins.
+# object-src 'none' added: the app embeds no plugins.
+# Ethereum mainnet RPCs (publicnode, drpc, cloudflare-eth) are js/ref.js's ENS lookups: a
+# ?ref=name.eth link that lands on the game resolves the name on chain before storing it.
+# They were missing, so those links silently never resolved here.
 # REMOVED 2026-09-22: degenerus-db.fly.dev (the indexer API) and api.degener.us
 # (the session server). Both hosts were destroyed; the app reads chain state
 # over RPC and the session service is same-origin ('self') at /session/*. A CSP
@@ -41,10 +65,12 @@
 # refuses (one CSP violation per load): turn that feature off in the
 # Cloudflare dashboard, or accept the console line.
 /app/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-+Te+YmK5L5InKJwo+f613GBnGEqfhS8mMDnTUeb9yzg=' 'sha256-+Wd4gdh9FkAUiIZVnjJhZUmcowIGQEGS9Bgi0RG9wmc=' 'sha256-1G2fMp6/MqPuOP9+uKqscNhJPSMrXFL02DUcalVfHog=' 'sha256-96XaUl1cbJGGQNQ5fQmLtZB1wz1fR2mgn+HkBoLAdTo=' 'sha256-Cm3cTiBANOZS4fJLNi1/Zo1OyM3mcI5n+lAaGnbCt6c=' 'sha256-E8oH0rozZwIN5L3rkgYP9t16Y7qvtdjerULMqsQWs2U=' 'sha256-FVJ4ohSu6yat6jPaXf4hnFfT6KGF24IOp1SuOXEGcLw=' 'sha256-HyW4LSx5Wj+gUaDrYiKL5yctjTAjOC01hhma0xJi690=' 'sha256-NdVnihs/rDSvaTCW94ILdeJbUSEZCcj9PCsMTtIafNc=' 'sha256-TI+d70zUIcApUDqUkkLu7o9cGjyKq8fdCRzEmFRaqno=' 'sha256-Tdzb/ejH26E+L9a4e4FXv26U8MiHK4XKz9QftGSh2Qc=' 'sha256-k1SQAUFCOWljxtCdNFbAekLJcIl3D7nTGLG/fP6QDQQ=' 'sha256-pUMnpEaskxm5LEpUQfFMfwysYWz6z4A8rjyC99uHRnY=' 'sha256-v1+wB3OLaIXqg+NMDvmCNIe/VbUgGJA9pJCUD2r2vp4=' 'sha256-vRxzTWeVkv45TVYWjNehbx6sHxisQqeg0iWO1CP9xY4=' 'report-sample' https://esm.sh https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://base-sepolia-rpc.publicnode.com https://sepolia.base.org https://rpc.walletconnect.org https://esm.sh https://api.web3modal.org https://pulse.walletconnect.org https://cloudflareinsights.com wss://relay.walletconnect.com wss://relay.walletconnect.org wss://mm-sdk-relay.api.cx.metamask.io https://keys.coinbase.com https://rpc.wallet.coinbase.com https://ethereum-sepolia-rpc.publicnode.com https://gateway.tenderly.co https://base-sepolia.gateway.tenderly.co; img-src 'self' data: blob: https://cdn.discordapp.com https://api.web3modal.org https://imagedelivery.net; media-src 'self'; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-9qQmLnIN0iU2WrReV1dfNEXwBpjK14gCTU2FT96BSMc=' 'sha256-E8oH0rozZwIN5L3rkgYP9t16Y7qvtdjerULMqsQWs2U=' 'sha256-NdVnihs/rDSvaTCW94ILdeJbUSEZCcj9PCsMTtIafNc=' 'sha256-k1SQAUFCOWljxtCdNFbAekLJcIl3D7nTGLG/fP6QDQQ=' 'sha256-pUMnpEaskxm5LEpUQfFMfwysYWz6z4A8rjyC99uHRnY=' 'sha256-vRxzTWeVkv45TVYWjNehbx6sHxisQqeg0iWO1CP9xY4=' 'report-sample' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://base-sepolia-rpc.publicnode.com https://base-sepolia.gateway.tenderly.co https://rpc.walletconnect.org https://api.web3modal.org https://pulse.walletconnect.org https://cloudflareinsights.com wss://relay.walletconnect.com wss://relay.walletconnect.org wss://mm-sdk-relay.api.cx.metamask.io https://keys.coinbase.com https://rpc.wallet.coinbase.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://cloudflare-eth.com; img-src 'self' data: blob: https://cdn.discordapp.com https://api.web3modal.org https://imagedelivery.net; media-src 'self'; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
 
 /beta/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-96XaUl1cbJGGQNQ5fQmLtZB1wz1fR2mgn+HkBoLAdTo=' 'sha256-E8oH0rozZwIN5L3rkgYP9t16Y7qvtdjerULMqsQWs2U=' 'sha256-NdVnihs/rDSvaTCW94ILdeJbUSEZCcj9PCsMTtIafNc=' 'sha256-k1SQAUFCOWljxtCdNFbAekLJcIl3D7nTGLG/fP6QDQQ=' 'sha256-pUMnpEaskxm5LEpUQfFMfwysYWz6z4A8rjyC99uHRnY=' 'sha256-vRxzTWeVkv45TVYWjNehbx6sHxisQqeg0iWO1CP9xY4=' 'report-sample' https://esm.sh https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://base-sepolia-rpc.publicnode.com https://sepolia.base.org https://rpc.walletconnect.org https://esm.sh https://api.web3modal.org https://pulse.walletconnect.org https://cloudflareinsights.com wss://relay.walletconnect.com wss://relay.walletconnect.org wss://mm-sdk-relay.api.cx.metamask.io https://keys.coinbase.com https://rpc.wallet.coinbase.com https://ethereum-sepolia-rpc.publicnode.com https://gateway.tenderly.co https://base-sepolia.gateway.tenderly.co; img-src 'self' data: blob: https://cdn.discordapp.com https://api.web3modal.org https://imagedelivery.net; media-src 'self'; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-9qQmLnIN0iU2WrReV1dfNEXwBpjK14gCTU2FT96BSMc=' 'sha256-E8oH0rozZwIN5L3rkgYP9t16Y7qvtdjerULMqsQWs2U=' 'sha256-NdVnihs/rDSvaTCW94ILdeJbUSEZCcj9PCsMTtIafNc=' 'sha256-k1SQAUFCOWljxtCdNFbAekLJcIl3D7nTGLG/fP6QDQQ=' 'sha256-pUMnpEaskxm5LEpUQfFMfwysYWz6z4A8rjyC99uHRnY=' 'sha256-vRxzTWeVkv45TVYWjNehbx6sHxisQqeg0iWO1CP9xY4=' 'report-sample' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://base-sepolia-rpc.publicnode.com https://base-sepolia.gateway.tenderly.co https://rpc.walletconnect.org https://api.web3modal.org https://pulse.walletconnect.org https://cloudflareinsights.com wss://relay.walletconnect.com wss://relay.walletconnect.org wss://mm-sdk-relay.api.cx.metamask.io https://keys.coinbase.com https://rpc.wallet.coinbase.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://cloudflare-eth.com; img-src 'self' data: blob: https://cdn.discordapp.com https://api.web3modal.org https://imagedelivery.net; media-src 'self'; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
 
 /index.html
   Cache-Control: no-store
@@ -98,6 +124,13 @@
 /shared/fonts/*
   ! Cache-Control
   Cache-Control: public, max-age=604800, immutable
+
+# Third-party libraries for the information pages, vendored with their version in
+# the path (shared/vendor/MANIFEST.txt records each file's npm integrity). A new
+# version is a new path, never an in-place edit.
+/shared/vendor/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
 
 # App ES modules had NO rule here, so they fell back to the 4h default
 # (max-age=14400). That bit on 2026-08-05: the RPC endpoint in
@@ -204,6 +237,10 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+/js/cache-*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 # Content-addressed copies of the app's ES modules, made by db/hash-publish-modules.mjs. The
 # entry HTML (no-cache) carries the import map that points every importer at them, so a
 # returning player re-requests no module until a publish changes it. Every directory that
@@ -269,6 +306,46 @@
   X-Robots-Tag: noindex, nofollow
 
 /shared/score-info.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/learn
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/learn/*
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/whitepaper
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/whitepaper/*
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/investors
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/investors/*
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/agents
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/agents/*
   ! Cache-Control
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow

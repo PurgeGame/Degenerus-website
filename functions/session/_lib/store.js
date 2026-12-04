@@ -3,9 +3,21 @@
 // D1 is SQLite, so every statement here is the original statement. What changed is only the
 // driver: better-sqlite3's synchronous `.get()/.all()/.run()` become awaited D1 calls.
 
-/** ⛔ Must match the old generator exactly: 8 chars, base36, uppercase. Codes are user-visible. */
+const CODE_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/**
+ * ⛔ Same shape as the old generator: 8 chars, base36, uppercase. Codes are user-visible.
+ * Drawn from crypto.getRandomValues (Math.random is predictable); bytes >= 252 are rejected so
+ * every character is equally likely.
+ */
 function generateReferralCode() {
-  return Math.random().toString(36).slice(2, 10).toUpperCase();
+  let code = '';
+  while (code.length < 8) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(16))) {
+      if (byte < 252 && code.length < 8) code += CODE_ALPHABET[byte % 36];
+    }
+  }
+  return code;
 }
 
 const PLAYER_FIELDS = ['id', 'eth_address', 'discord_id', 'discord_name', 'discord_avatar',
