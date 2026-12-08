@@ -1,3 +1,12 @@
+# Keep retired development URLs off the public surface even while old assets are cached.
+/.planning/* /beta/ 302
+/CLAUDE.md /beta/ 302
+/db/* /beta/ 302
+/package.json /beta/ 302
+/event-indexer/* /beta/ 302
+/app/degenerette-demo /beta/ 302
+/app/degenerette-demo.html /beta/ 302
+
 # Public app entry. Assets keep their stable /app/... URLs.
 # No query or fragment on the destination: referral/view links retain both.
 /app /beta/ 301
