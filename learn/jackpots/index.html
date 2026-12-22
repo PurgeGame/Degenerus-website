@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Jackpots · Degenerus Mechanics</title>
   <meta name="description"
-    content="How Degenerus jackpots work: daily prizes while a pool fills, a three-day jackpot phase when it does, and a target ratchet that resets after each century level." />
+    content="How Degenerus jackpots work: daily prizes while the pool fills, then the big payout." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,98 +21,43 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>The Jackpots</h1>
-  <p class="lede">The game runs in levels. During the main game, purchase-phase draws reward ticket holders while the pool fills. The jackpot phase then distributes the active budget across ETH prizes and future tickets before the next level begins.</p>
+  <p class="lede">There's a draw every day. When a level's prize pool fills up, it's paid out over three jackpot days.</p>
 
   <iframe class="embed" src="/learn/demos/jackpot.html" style="height: 560px;" loading="lazy"
     title="Interactive jackpot draw demo"></iframe>
-  <p class="figcap">A day of draws, playable. Your ticket's four traits against the day's drawn traits: pop the
-    bubbles to reveal prizes.</p>
+  <p class="figcap">A simulated draw with real odds and prizes. You hold 25 of the level's 7,000 tickets.</p>
 
-  <h2>The level cycle</h2>
-  <p>During the <strong>purchase phase</strong>, ticket sales fill the prize pool toward its target. Once the pool exceeds that target, the advance process closes purchases and starts the jackpot phase. Mining transactions move each stage forward; reaching a target alone does not execute a draw.</p>
-  <p>After an x00 century level the target resets to 40% of the futurepool, and ticket prices drop back to 0.04
-    ETH. The ladder begins again from the bottom rather than climbing forever. What does not reset is the
-    century itself: each x00 has to clear a multiple of the previous century's pool, so the cycles keep growing even
-    as the levels inside them get cheap again.</p>
+  <h2>How you win</h2>
+  <p>Each draw picks four <a href="/learn/tickets/">traits</a>. Winners are picked at random from the tickets that match, so more matching tickets means more chances. One trait each day is the solo prize: a single winner takes the biggest share.</p>
 
-  <h2>Nothing waits for the level to finish</h2>
-  <p>Purchase-phase draws run on logical game days. After level 1, the futurepool funds a daily drip; level 1 instead has a trait-matched FLIP draw once the main game begins on day 9. Buying early creates more opportunities to participate if the level lasts longer, alongside the risk that it never completes.</p>
-
-  <h2>Who wins</h2>
-  <p>Winners are ticket holders whose <a href="/learn/tickets/">traits</a> match the drawn ones. Each bucket's slice
-    spreads across many winners at descending prize sizes, so a draw is not one person taking everything. There is
-    exactly one exception, the solo bucket, which is a single winner taking the largest share of the day, and it is
-    the reason the finale is worth waiting for.</p>
-
-  <h2>The exact numbers</h2>
+  <h2>What gets paid</h2>
   <table>
-    <tr>
-      <th>Draw</th>
-      <th>When</th>
-      <th>What it pays</th>
-    </tr>
-    <tr>
-      <td>Daily drip</td>
-      <td>Every purchase-phase day</td>
-      <td>4% of the futurepool: 75% moves into the level's pool and backs bonus tickets for trait-matched holders, 23%
-        pays them ETH, and 2% goes to the yield accumulator. Level 1 has no drip; its purchase days pay a trait-matched
-        FLIP draw instead</td>
-    </tr>
-    <tr>
-      <td>Jackpot battle</td>
-      <td>Every day, both phases</td>
-      <td>One <a href="/learn/craps/">craps battle</a> for FLIP the game adds: paid entrants and day-pass holders play
-        alongside seats awarded to holders of future-level tickets</td>
-    </tr>
-    <tr>
-      <td>Early-bird</td>
-      <td>First jackpot day of a level</td>
-      <td>3% of the futurepool, paid as next-level tickets to trait-matched holders of next-level tickets</td>
-    </tr>
-    <tr>
-      <td>Jackpot days 1&ndash;2</td>
-      <td>Jackpot phase</td>
-      <td>A random 6&ndash;14% of the pool on day 1, then 12&ndash;28% of what remains on day 2. One-fifth becomes next-level tickets;
-        the ETH portion is split across four trait buckets, with the solo bucket receiving the remainder</td>
-    </tr>
-    <tr>
-      <td>Jackpot day 3</td>
-      <td>Jackpot phase finale</td>
-      <td>The remaining active pool budget; one-fifth becomes next-level tickets and 60% of the ETH portion goes to
-        the solo trait bucket</td>
-    </tr>
+    <tr><th>When</th><th>Prizes</th></tr>
+    <tr><td>While the pool fills</td><td>ETH and bonus tickets every day. Level 1 pays FLIP instead</td></tr>
+    <tr><td>Jackpot day 1</td><td>6&ndash;14% of the pool</td></tr>
+    <tr><td>Jackpot day 2</td><td>12&ndash;28% of what's left</td></tr>
+    <tr><td>Jackpot day 3</td><td>Everything left</td></tr>
   </table>
-  <p>And how a day's winners are spread:</p>
-  <table>
-    <tr>
-      <th>Winners per bucket</th>
-      <th>Prize size</th>
-    </tr>
-    <tr>
-      <td>32</td>
-      <td>Small</td>
-    </tr>
-    <tr>
-      <td>16</td>
-      <td>Medium</td>
-    </tr>
-    <tr>
-      <td>4</td>
-      <td>Large</td>
-    </tr>
-    <tr>
-      <td>1 solo winner</td>
-      <td>The largest single ETH share: the remainder after the other buckets, typically 40% of the ETH portion on days 1&ndash;2, and 60% on the finale</td>
-    </tr>
-  </table>
-  <p class="fine">Base winner counts scale with the ETH budget; the solo slot stays one winner. Its quadrant is random, favoring gold drawn traits when present. On a jackpot-phase ETH draw with no active Decimator plan, a drawn Orange King (Cards, orange King) moves half of Cards' share to the solo quadrant, or, when Cards is the solo quadrant, half of each other quadrant's share to Cards. The phase normally runs three logical days. An eligible fast-fill level can compress it into one; x0 milestones are excluded from that early turbo rule. Every x5 level except x95 also runs turbo and feeds the <a href="/learn/decimator/">Decimator</a>.</p>
+  <p>On jackpot days, a fifth of the prizes are tickets for the next level and the rest is ETH. Some levels pay all three days at once.</p>
 
-  <p class="fine">The <a href="/learn/degenerette/">Degenerette hero</a> can override one non-Dice symbol in the daily draw, except in a quadrant reserved for an armed golden ticket. Colors remain random. No eligible prior-day wagers means no hero override.</p>
+  <h2>How the ETH is split</h2>
+  <table>
+    <tr><th>Winners</th><th>Days 1&ndash;2</th><th>Day 3</th></tr>
+    <tr><td>1 solo winner</td><td>40%</td><td>60%</td></tr>
+    <tr><td>4 winners</td><td>20%</td><td>13%</td></tr>
+    <tr><td>16 winners</td><td>20%</td><td>13%</td></tr>
+    <tr><td>32 winners</td><td>20%</td><td>13%</td></tr>
+  </table>
+  <p class="fine">Bigger jackpots have more winners and small ones have fewer, but there is only ever one solo winner.</p>
+
+  <h2>Reasons to buy early</h2>
+  <ul>
+    <li>Your tickets are in every daily draw for their level, so earlier tickets get more draws.</li>
+    <li>On jackpot day 1, players already holding next-level tickets can win more of them.</li>
+    <li>Players holding tickets for future levels can win free seats in a daily <a href="/learn/craps/">craps battle</a> for FLIP.</li>
+  </ul>
 
   <div class="cta">
-    <strong>Then there are the big ones.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Every ten levels, the special event jackpots fire on top of all of
-      this.</p>
     <a class="btn" href="/learn/decimator/">The Decimator</a>
     <a class="btn ghost" href="/learn/baf/">Big Ass Flip</a>
   </div>

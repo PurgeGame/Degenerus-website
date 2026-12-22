@@ -1,7 +1,7 @@
 // /learn/demos/jackpot.js: embeddable demo of the app's current Daily Drawing.
 //
 // It mounts the app's real <replay-panel single-button> inside the same
-// .jackpot-hero__machine markup index.html uses, and feeds it canned draws
+// .jackpot-hero__machine markup index.html uses, and feeds it simulated draws
 // through the panel's tutorial-fixture hook. No wallet, no RPC, no indexer.
 //
 // Classic script on purpose: an import map is ignored once any module has
@@ -21,8 +21,6 @@
     '/app/styles/daily-drawing.css', '/app/styles/jackpot-processing.css',
   ];
   var PLAYER = '0x0000000000000000000000000000000000000001';
-  var OTHER = ['0x0000000000000000000000000000000000000002',
-    '0x0000000000000000000000000000000000000003'];
 
   var $ = function (bind) { return document.querySelector('[data-bind="' + bind + '"]'); };
   var machine = $('machine');
@@ -117,67 +115,120 @@
     return Promise.race([Promise.all(waits), timeout]);
   }
 
-  // ---- canned draws --------------------------------------------------------
-  // Quadrant N owns trait ids [64N, 64N + 63]. For each quadrant the outcome is
-  // set by ownership and by the win rows behind it:
-  //   not owned, no win               -> dull miss
-  //   owned, nobody wins              -> near miss
-  //   the player wins, 2+ rows        -> shared win
-  //   the player wins, exactly 1 row  -> solo win (the gold pop)
-    function buildDeck(ETH_DIVISOR) {
-    var eth = function (n) { return String(BigInt(Math.round(n * 1e6)) * 10n ** 12n / ETH_DIVISOR); };
-    var flip = function (n) { return String(BigInt(Math.round(n * 1e6)) * 10n ** 12n); };
-    var win = function (winner, traitId, amount, awardType) {
-      return { winner: winner, traitId: traitId, amount: amount, awardType: awardType };
+  // ---- simulated draws -----------------------------------------------------
+  // Every press rolls a fresh draw under the contract's rules for the middle
+  // jackpot day (JackpotBucketLib, DegenerusGameJackpotModule, JackpotTicketPlan):
+  //   board     4 traits, every symbol and color equally likely
+  //   tickets   symbols equally likely, colors weighted toward the common ones
+  //   pot       12-28% of the pool; one fifth buys next-level tickets, the rest is ETH
+  //   ETH       20% each to groups of up to 32, 16 and 4 winners in 0.1 ETH steps;
+  //             one solo winner takes everything left
+  //   tickets   up to 32 winners in each group except the solo one
+  // Left out: Degenerette hero symbols, Orange King, deity entries, golden tickets.
+  // The pool, field and holding are an example, not a forecast.
+  var EXAMPLE = { level: 3, price: 0.01, pool: 63, tickets: 7000, mine: 25 };
+  // Chance of each color on a minted ticket, out of 256 (DegenerusTraitUtils).
+  var COLOR_WEIGHTS = [64, 64, 64, 32, 16, 8, 6, 2];
+
+  function below(n) { return Math.floor(Math.random() * n); }
+
+  function rollColor() {
+    var roll = below(256);
+    for (var c = 0; c < 8; c += 1) { roll -= COLOR_WEIGHTS[c]; if (roll < 0) return c; }
+    return 7;
+  }
+
+  function rollTrait(q) { return q * 64 + rollColor() * 8 + below(8); }
+
+  function simulateDraw() {
+    var board = [0, 1, 2, 3].map(function (q) { return q * 64 + below(64); });
+    var mine = [0, 0, 0, 0];
+    var field = [0, 0, 0, 0];
+    var myTraits = {};
+    for (var t = 0; t < EXAMPLE.tickets; t += 1) {
+      for (var q = 0; q < 4; q += 1) {
+        var trait = rollTrait(q);
+        if (t < EXAMPLE.mine) myTraits[trait] = true;
+        if (trait !== board[q]) continue;
+        field[q] += 1;
+        if (t < EXAMPLE.mine) mine[q] += 1;
+      }
+    }
+
+    // A drawn gold always takes the solo slot; otherwise it lands on any quadrant.
+    var gold = [0, 1, 2, 3].filter(function (i) { return ((board[i] >> 3) & 7) === 7; });
+    var solo = board[3] === 253 ? 3 : gold.length ? gold[below(gold.length)] : below(4);
+    var pot = EXAMPLE.pool * (0.12 + Math.random() * 0.16);
+    var ethPot = pot * 0.8;
+    var share = ethPot * 0.2;
+    var soloPrize = ethPot - share * 3;
+    var ticketsEach = Math.floor(Math.floor(pot * 0.2 / EXAMPLE.price) / 96);
+
+    var wins = [];
+    function pay(q, type, amount) {
+      var isMine = below(field[q]) < mine[q];
+      wins.push({ quadrant: q, mine: isMine, type: type, amount: amount });
+    }
+    [32, 16, 4].forEach(function (target, i) {
+      var q = (solo + 3 - i) % 4;
+      if (!field[q]) return;
+      var units = Math.floor(share / 0.1 + 1e-9);
+      var count = Math.min(units, target);
+      var each = count ? Math.floor(units / count) / 10 : 0;
+      soloPrize += share - count * each;
+      for (var n = 0; n < count; n += 1) pay(q, 'eth', each);
+      if (ticketsEach) for (var k = 0; k < 32; k += 1) pay(q, 'tickets', ticketsEach * 4);
+    });
+    if (field[solo]) pay(solo, 'eth', soloPrize);
+    return { board: board, mine: mine, field: field, solo: solo, wins: wins,
+      traits: Object.keys(myTraits).map(Number) };
+  }
+
+  function describe(draw) {
+    var won = draw.wins.filter(function (w) { return w.mine; });
+    if (!won.length) {
+      var matches = draw.mine.filter(Boolean).length;
+      return matches
+        ? 'You matched ' + matches + (matches === 1 ? ' badge' : ' badges') + ', but other tickets were picked.'
+        : 'No match this time.';
+    }
+    var eth = 0, tickets = 0, solo = false;
+    won.forEach(function (w) {
+      if (w.type === 'eth') { eth += w.amount; if (w.quadrant === draw.solo) solo = true; }
+      else tickets += w.amount / 4;
+    });
+    var parts = [];
+    if (eth) parts.push(eth.toFixed(2) + ' ETH');
+    if (tickets) parts.push(tickets + (tickets === 1 ? ' ticket' : ' tickets') + ' for the next level');
+    return (solo ? 'You hit the solo prize: ' : 'You won ') + parts.join(' and ') + '.';
+  }
+
+  function makeScenario(ETH_DIVISOR) {
+    var draw = simulateDraw();
+    var stranger = 1;
+    return {
+      recap: describe(draw),
+      fixture: {
+        day: 42, level: EXAMPLE.level, purchaseLevel: EXAMPLE.level, player: PLAYER, dayInPhase: 2,
+        entryCount: EXAMPLE.mine * 4, bonusTraitDraw: false,
+        mainTraits: draw.board, bonusTraits: draw.board,
+        playerTraits: draw.traits, futureTraits: [], roll2Wins: [],
+        roll1Wins: draw.wins.map(function (w) {
+          stranger += 1;
+          return {
+            winner: w.mine ? PLAYER : '0x' + stranger.toString(16).padStart(40, '0'),
+            traitId: draw.board[w.quadrant], awardType: w.type,
+            amount: w.type === 'eth'
+              ? String(BigInt(Math.round(w.amount * 1e6)) * 10n ** 12n / ETH_DIVISOR) : String(w.amount),
+          };
+        }),
+      },
     };
-    var base = function (o) {
-      return Object.assign({
-        day: 42, level: 3, purchaseLevel: 3, player: PLAYER, dayInPhase: 5, entryCount: 8, bonusTraitDraw: false,
-        playerTraits: [], futureTraits: [], roll1Wins: [], roll2Wins: [],
-      }, o);
-    };
-    return [
-      {
-        recap: 'This draw: a shared ETH win and a solo ETH win.',
-        fixture: base({
-          mainTraits: [10, 70, 140, 200], bonusTraits: [20, 80, 150, 210],
-          playerTraits: [70, 140, 200],
-          roll1Wins: [
-            win(PLAYER, 140, eth(0.24), 'eth'), win(OTHER[0], 140, eth(0.16), 'eth'),
-            win(PLAYER, 200, eth(0.62), 'eth'),
-          ],
-          roll2Wins: [],
-        }),
-      },
-      {
-        recap: 'This draw: two solo ETH wins and a near miss.',
-        fixture: base({
-          mainTraits: [27, 85, 163, 226], bonusTraits: [41, 98, 171, 238],
-          playerTraits: [27, 85, 163],
-          roll1Wins: [win(PLAYER, 27, eth(0.48), 'eth'), win(PLAYER, 163, eth(0.31), 'eth')],
-          roll2Wins: [],
-        }),
-      },
-      {
-        recap: 'This draw: a three-way split, a solo ETH win, and the rest miss.',
-        fixture: base({
-          mainTraits: [5, 109, 133, 236], bonusTraits: [14, 74, 172, 215],
-          playerTraits: [5, 109, 236],
-          roll1Wins: [
-            win(PLAYER, 5, eth(0.2), 'eth'), win(OTHER[0], 5, eth(0.2), 'eth'),
-            win(OTHER[1], 5, eth(0.14), 'eth'),
-            win(PLAYER, 236, eth(0.55), 'eth'),
-          ],
-          roll2Wins: [],
-        }),
-      },
-    ];
   }
 
   // ---- demo controller -----------------------------------------------------
-  function start(sfx, deck) {
+  function start(sfx, nextScenario) {
     var panel = null;
-    var deckIndex = 0;
     var current = null;
     var started = false;   // the current panel has been spun at least once
     var finished = false;
@@ -213,7 +264,7 @@
       });
       panel.addEventListener('replay:scratch-complete', function (e) {
         finished = true;
-        setHint(current.recap + ' Press Run again for a different one.');
+        setHint(current.recap + ' Press Run again for a new draw.');
         measure();
       });
       machine.appendChild(panel);
@@ -230,8 +281,7 @@
     function run() {
       sfx.warmup();
       if (started || finished) {
-        deckIndex += 1;
-        mount(deck[deckIndex % deck.length]);
+        mount(nextScenario());
       }
       started = true;
       setHint('Drawing the day\'s badges...');
@@ -243,7 +293,7 @@
     window.addEventListener('resize', measure);
 
     applyMute();
-    mount(deck[0]);
+    mount(nextScenario());
     document.body.classList.remove('is-booting');
     setTimeout(measure, 800);
   }
@@ -267,6 +317,7 @@
       import('/app/app/chain-config.js'),
     ]);
   }).then(function (mods) {
-    start(mods[1], buildDeck(mods[2].ETH_DIVISOR));
+    var divisor = mods[2].ETH_DIVISOR;
+    start(mods[1], function () { return makeScenario(divisor); });
   }).catch(fail);
 }());

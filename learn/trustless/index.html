@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trust Model · Degenerus Mechanics</title>
   <meta name="description"
-    content="The immutable contract rules, DGVE vault governance, sDGNRS randomness recovery votes, native-ETH VRF funding and external dependencies." />
+    content="What the Degenerus creator can and can't do, how the randomness works, and what the game depends on." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,100 +21,58 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>Trust Model</h1>
-  <p class="lede">The contracts have no upgrade path or pause switch. Prize pools, reserves and terminal distributions follow fixed code. There are still bounded governance powers over protocol-owned assets, operational settings and emergency randomness recovery. This page describes those powers and their limits.</p>
-  <p>Immutability does not remove dependency or governance risk. A failed randomness supplier can halt progress, and an approved replacement controls future randomness. Vault governance can spend the Vault's own permitted budgets and positions.</p>
+  <p class="lede">The rules are locked in. Nobody can change them, including the creator.</p>
 
-  <h2>Who controls owner actions</h2>
-  <p>The owner executor uses escrowed DGVE, the Vault's ETH share token. An allowed proposal needs support exceeding 50.1% of live DGVE supply, assigned before the execution block, and expires after seven wall-clock days. Anyone can execute an approved proposal. Depositors can revoke votes and withdraw their own collateral; a voting delegate cannot withdraw it.</p>
-  <p>A caller controlling the same majority from prior-block deposits can directly run permitted Vault player actions or spend its restricted Degenesis budget. Other owner actions use the proposal path and fixed allowlist. This DGVE process is separate from the sDGNRS vote required to replace a stalled randomness coordinator.</p>
+  <h2>What the creator can't do</h2>
+  <ul>
+    <li>Change the odds, prizes or rules</li>
+    <li>Take money from the prize pools</li>
+    <li>Pause or upgrade the game</li>
+    <li>See or pick results</li>
+  </ul>
 
-  <h2>The one lever that matters</h2>
-  <p>Randomness comes from Chainlink VRF. Owner governance can propose a replacement coordinator and callback gas limit after 44 hours without an applied daily word. Independently, a holder of at least 0.5% of player-owned voting sDGNRS can propose after seven days. Execution needs sDGNRS approvals reaching a threshold that decays from 50% to 5% over seven days, with approvals greater than rejections. Recovery of the old VRF invalidates the proposal. A malicious replacement is therefore a risk of this explicit recovery vote.</p>
+  <h2>What the creator gets</h2>
+  <p>There's no rake. All the ETH from tickets and luckboxes goes into the game. The creator gets:</p>
+  <ul>
+    <li><strong>Reward for building the game:</strong> 25% of the money raised in <a href="/learn/presale-boxes/">Degenesis</a>, the launch event. It has to be spent in the game, on tickets, luckboxes or whale passes</li>
+    <li><strong>Staking:</strong> 25% of the yield earned on the game's staked ETH</li>
+    <li><strong>DGNRS:</strong> 20% of the supply. A quarter of that comes at launch and the rest over the first 30 levels</li>
+    <li><strong>FLIP:</strong> 200,000 a day for the first 20 days, which has to survive the daily <a href="/learn/coinflip/">coinflip</a>, plus half the <a href="/learn/affiliates/">commission</a> on players nobody referred</li>
+    <li><strong>Craps:</strong> 20 free day passes, plus a comp budget worth about 2% of what players bring to craps battles. Comps can only be used for free entries and battle prizes</li>
+    <li><strong>A deity pass</strong></li>
+    <li><strong>Unclaimed money:</strong> a share of whatever nobody claims <a href="#game-ends">if the game ever ends</a></li>
+  </ul>
 
-  <h2>Comps</h2>
-  <p>Craps activity accrues a bounded FLIP comp budget. Ordinary accounted bankroll contributes 2%; jackpot High Roller fees have a separate expected-loss allocation. Vault governance, or a delegate with an allowance, can spend the budget on entries for allocated accounts or eligible battle donations. Comps cost the paid door's FLIP price, cannot exceed the budget, and transfer no prize-pool ETH.</p>
+  <h2>How the randomness works</h2>
+  <p>Results come from <a href="https://chain.link/vrf">Chainlink VRF</a>, an outside service whose random numbers come with proof that nobody tampered with them. Every bet is locked in before its random number is requested. By the time anyone can see the number, it's too late to bet on it.</p>
 
-  <h2>Everything else is housekeeping</h2>
+  <h2>What the creator can do</h2>
+  <ul>
+    <li>Hand out craps comps from a limited budget</li>
+    <li>Run custom craps battles</li>
+    <li>Sell extra afKing subscriptions (a convenience feature with no claim on prize money) once the 5,000 free ones are gone, up to 10,002 in total</li>
+    <li>Help fund <a href="/learn/liquidation/">account loans</a></li>
+    <li>Choose the charities that <a href="/learn/sdgnrs/">sDGNRS</a> holders vote on</li>
+    <li>Convert up to 20% of their DGNRS, which can be sold but can't vote, into sDGNRS, which can vote but can't be sold</li>
+    <li>Handle upkeep: staking spare ETH, timing extra random number requests, and NFT art</li>
+  </ul>
+
+  <h2>What the game depends on</h2>
+  <p>The Ethereum protocol, Chainlink for random numbers, and Lido for staked ETH. If Lido breaks, the game's staked ETH could lose value or be left out of final payouts.</p>
+
+  <h2 id="game-ends">If the game ever ends</h2>
+  <p>No money gets stuck in the contracts forever. Everyone gets plenty of time to claim, then anything left is split between whoever still has a claim.</p>
   <table>
-    <tr>
-      <th>Control</th>
-      <th>What it does</th>
-    </tr>
-    <tr>
-      <td>Tune the luckbox reveal batch size</td>
-      <td>Changes the pending-volume threshold for an extra mid-day randomness request. It affects reveal timing and
-        gas, not payouts.</td>
-    </tr>
-    <tr>
-      <td>Retry stalled randomness and cap mid-day requests</td>
-      <td>May retry an unanswered VRF request once, after a 20-hour timeout, with the same committed inputs, and set
-        the basefee ceiling above which mid-day randomness requests are refused. This basefee ceiling does not gate the daily draw.</td>
-    </tr>
-    <tr>
-      <td>Recover retired VRF funds</td>
-      <td>After a coordinator swap, retired native-ETH subscription refunds go to the live subscription while the game is running, or the Vault after GAMEOVER</td>
-    </tr>
-    <tr>
-      <td>Declare a future &ldquo;thanos&rdquo; level</td>
-      <td>May flag a level at least three ahead so its entry counts, and those of every level after, divide by up to
-        256&times;. A redenomination for runaway demand: it cannot be declared unless 40M+ entries survive the
-        division, and it locks before any ticket for the level exists. Every holder's pot share is unchanged.</td>
-    </tr>
-    <tr>
-      <td>Back account loans with the Vault</td>
-      <td>May enable the Vault as fallback account-loan lender and set its reserve floor. It uses its own claimable and prepaid balances when sDGNRS cannot fund the principal</td>
-    </tr>
-    <tr>
-      <td>Sell afKing seats</td>
-      <td>May mint afKing seats once all 5,000 free seats are minted, only while seats in circulation plus active
-        subscriptions stay within 10,002, and may transfer seats the vault holds. A seat only starts a subscription.
-        It carries no odds and no payout.</td>
-    </tr>
-    <tr>
-      <td>Run the vault's own positions</td>
-      <td>May play and manage what the vault already holds, the same moves any holder can make with their own
-        assets: advance the game, buy tickets with FLIP, claim winnings, fund the vault's afKing subscription, enter
-        craps battles, deposit and claim coinflips, burn FLIP in the Decimator, and claim the vault's sDGNRS
-        redemptions. May send any token the vault holds except stETH, which backs vault shares, anywhere, including
-        its DGNRS allocation. May unwrap vault DGNRS into soulbound sDGNRS, which votes like any other, capped at 40B
-        over the vault's lifetime.</td>
-    </tr>
-    <tr>
-      <td>Manage Lido liquidity</td>
-      <td>May stake game ETH that the reserve calculation treats as excess, and may swap the admin's own ETH for an equal
-        amount of game-held stETH.</td>
-    </tr>
-    <tr>
-      <td>Open custom craps battles</td>
-      <td>May create craps battles with custom terms and let other addresses do the same. Nobody is entered
-        automatically; players choose whether to join.</td>
-    </tr>
-    <tr>
-      <td>Set NFT presentation</td>
-      <td>May change renderers and colors for deity passes, record trophies and afKing seats, and the icon art until
-        it is finalized. Presentation only, with a built-in fallback.</td>
-    </tr>
-    <tr>
-      <td>Curate the charity ballot</td>
-      <td>May fill the 20-address slate. Slots 0&ndash;2 lock once filled. sDGNRS holders vote on which address
-        wins.</td>
-    </tr>
-    <tr>
-      <td>Post-game GNRUS cleanup</td>
-      <td>After the final sweep, may redeem an inactive holder's GNRUS to that holder. Three years later, may sweep
-        the remaining GNRUS backing to the vault.</td>
-    </tr>
+    <tr><th>Who</th><th>Time to claim</th><th>Anything left after that</th></tr>
+    <tr><td>Players</td><td>30 days to claim winnings</td><td>Split equally between DGNRS holders, GNRUS holders and the creator</td></tr>
+    <tr><td>DGNRS and sDGNRS holders</td><td>1 year to cash in</td><td>Split equally between GNRUS holders and the creator</td></tr>
+    <tr><td>GNRUS (charity token) holders</td><td>3 more years to cash in</td><td>Goes to the creator</td></tr>
   </table>
+  <p class="fine">The 30 days and the year both start once the final jackpot is paid. Unused Chainlink funds also go to the creator.</p>
 
-  <h2>Who pays for randomness</h2>
-  <p>VRF is funded in native ETH. The top-up path uses untracked yield first, then sDGNRS claimable funds, then sDGNRS prepaid afKing funds, subject to available ETH. Distributed staking yield is net of those costs: 23% each to four recipients, with 8% retained as buffer.</p>
-  <p>Direct ETH donations to VRF funding earn credit equal to 25% of the donated wei for eligible mid-day requests; they do not mint FLIP. Daily and terminal requests use six confirmations, mid-day requests four. A mid-day request still needs work and its required credit; a donation cannot force an empty request.</p>
-
-  <h2>Zero rake, disclosed pay</h2>
-  <p>Ordinary ticket and luckbox ETH routes wholly into game pools. Protocol allocations include the Vault's deity pass, vested DGNRS allocation and 23% share of distributable staking yield. Degenesis has its own four equal allocations: the Vault's 25% is a restricted purchase budget, with governance able to choose any allocated recipient, not a live-game cash withdrawal.</p>
-
-  <h2>Who the protocol trusts</h2>
-  <p>The game depends on Chainlink for randomness, Lido for stETH and Ethereum for execution. If an stETH balance read fails, some terminal paths can use zero for that valuation and let ETH-only exits continue; this does not guarantee later recovery of the omitted stETH value. Read the source and check that any deployed addresses and bytecode match the version you intend to use.</p>
+  <h2>Emergency failsafes</h2>
+  <p><strong>If Chainlink stops working,</strong> the game stalls until it recovers or is replaced. The creator can propose a replacement after 44 hours, and anyone with 0.5% of player-held sDGNRS can after seven days. sDGNRS holders have to approve it. A bad replacement could control future results, so this vote matters.</p>
+  <p><strong>If the game gets wildly popular,</strong> the creator can raise ticket prices for future levels, at least three levels ahead. It only unlocks when a level's prize pool is worth at least 20 million tickets. Tickets already held for those levels are scaled down to match the new price, so everyone keeps the same share of the prizes.</p>
 
   <h2>WWXRP (Worthless Wrapped XRP)</h2>
   <p>WWXRP is a shitcoin that I am the God of and can do anything with, including burning your coins at my whim. It

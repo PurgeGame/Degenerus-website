@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Luckbox · Degenerus Mechanics</title>
   <meta name="description"
-    content="Degenerus luckbox: randomized tickets, tokens, and Degenerette cards. Contract face-value multipliers scale from 90% to a 145% cap with degen score." />
+    content="What's inside a Degenerus luckbox, what it costs, and how your degen score raises its value." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,118 +21,40 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>Luckbox</h1>
-  <p class="lede">A luckbox is an ETH-denominated box whose contents are decided by a random word that does not exist yet. How much
-    it is worth to open depends on how much you play.</p>
-
-  <h2>Nobody knows what is in it, including the protocol</h2>
-  <p>A luckbox is sealed against a random word that has not been generated yet. At the moment you buy, the contents
-    are not merely hidden from you, they do not exist. There is no seed to leak, no ordering to game, and nothing
-    for the protocol to know that you do not. The box is decided later, by Chainlink, for everyone at once.</p>
+  <p class="lede">A mystery box with one random prize. The higher your degen score, the more it's worth.</p>
 
   <h2>What's inside</h2>
-  <p class="fine">After the boon set-aside, each box resolves as one outcome roll. Ticket prizes generally target upcoming levels rather than paying withdrawable ETH.</p>
-  <p>A tenth of the box's prize budget (capped at 0.315 ETH) funds a side boon draw; the deposited ETH itself still
-    routes exactly as the table below shows. A <a href="/learn/boons/">boon</a> is a single-use bonus like free
-    tickets on your next buy, a pass discount, or a quest-streak shield.</p>
-
-  <h2>The payout curve is public</h2>
-  <p>The payout curve is fixed in the contract. The face-value multiplier runs from 90% at zero activity to 145% at the top. That measures nominal prizes, including tickets and other game assets; it does not promise a cash return or profit.</p>
-  <p>Your score is frozen when you buy. For ordinary boxes, the part above 100% applies fully to the first 10 ETH opened by an account at a level, tapers linearly to half strength at 20 ETH, and reaches zero at 40 ETH. The whole order uses the allowance at its opening level. Multipliers below 100% are not softened by the taper.</p>
-
-  <p>Daily afKing boxes are exempt from that allowance: they use the subscription's frozen score multiplier without consuming the ordinary-box allowance. Degenerette win-boxes share the ordinary taper; they have no separate 50 ETH allowance.</p>
-  <p>Buy 1&ndash;100 equal boxes per order. Small, medium and large boxes cost 1, 5 and 25 times the live ticket price. A custom box can cost 0.01&ndash;2,000 ETH in 0.001 ETH increments.</p>
-
-  <h2>The exact numbers</h2>
-  <p><strong>What's inside</strong></p>
   <table>
-    <tr>
-      <th>Chance</th>
-      <th>Prize</th>
-    </tr>
-    <tr>
-      <td>40%</td>
-      <td>Tickets, with a variance roll from about 0.6x the box's value up to 11x, or 19x when the roll lands on
-        far-future levels</td>
-    </tr>
-    <tr>
-      <td>15%</td>
-      <td>DGNRS, drawn from the luckbox allocation of the protocol token</td>
-    </tr>
-    <tr>
-      <td>5%</td>
-      <td>FLIP</td>
-    </tr>
-    <tr>
-      <td>10%</td>
-      <td><a href="/learn/craps/">Craps</a> day passes, priced from the FLIP budget</td>
-    </tr>
-    <tr>
-      <td>15%</td>
-      <td>A free <a href="/learn/degenerette/">Degenerette</a> card staking WWXRP</td>
-    </tr>
-    <tr>
-      <td>10%</td>
-      <td>Three FLIP Degenerette cards; a winning card must survive its own 50/50, then pays Coinflip credit that faces the daily flip</td>
-    </tr>
-    <tr>
-      <td>5%</td>
-      <td>An ETH Degenerette card</td>
-    </tr>
+    <tr><th>Chance</th><th>Prize</th></tr>
+    <tr><td>40%</td><td>Tickets, worth from about 0.6x the box up to 11x, or 19x for far-future levels</td></tr>
+    <tr><td>15%</td><td>DGNRS tokens</td></tr>
+    <tr><td>15%</td><td>A <a href="/learn/degenerette/">Degenerette</a> card playing for <a href="/learn/wwxrp/">WWXRP</a>, the joke token</td></tr>
+    <tr><td>10%</td><td>Three Degenerette cards playing for FLIP</td></tr>
+    <tr><td>10%</td><td><a href="/learn/craps/">Craps</a> day passes</td></tr>
+    <tr><td>5%</td><td>A Degenerette card playing for ETH</td></tr>
+    <tr><td>5%</td><td>FLIP</td></tr>
   </table>
-  <p><strong>The payout curve is public</strong></p>
+  <p>Every box also has a chance at a <a href="/learn/boons/">boon</a>, a one-time bonus like free tickets or a pass discount.</p>
+
+  <h2>Sizes</h2>
+  <p>Small, medium and large boxes cost 1, 5 and 25 tickets. Custom boxes start at 0.01 ETH.</p>
+
+  <h2>Your score sets the value</h2>
   <table>
-    <tr>
-      <th>Degen score</th>
-      <th>Contract face-value multiplier</th>
-    </tr>
-    <tr>
-      <td>0.00</td>
-      <td>90%</td>
-    </tr>
-    <tr>
-      <td>0.60</td>
-      <td>100%</td>
-    </tr>
-    <tr>
-      <td>1.00</td>
-      <td>~105%</td>
-    </tr>
-    <tr>
-      <td>2.00</td>
-      <td>~116%</td>
-    </tr>
-    <tr>
-      <td>3.00</td>
-      <td>~128%</td>
-    </tr>
-    <tr>
-      <td>4.00</td>
-      <td>139.5%</td>
-    </tr>
-    <tr>
-      <td>Cap</td>
-      <td>145%</td>
-    </tr>
+    <tr><th>Degen score</th><th>Average prize value</th></tr>
+    <tr><td>0</td><td>90%</td></tr>
+    <tr><td>0.60</td><td>100%</td></tr>
+    <tr><td>1.00</td><td>105%</td></tr>
+    <tr><td>2.00</td><td>116%</td></tr>
+    <tr><td>3.00</td><td>128%</td></tr>
+    <tr><td>4.00</td><td>139.5%</td></tr>
+    <tr><td>Maximum</td><td>145%</td></tr>
   </table>
-  <p><strong>Where the money goes</strong></p>
-  <table>
-    <tr>
-      <td>Futurepool, backing upcoming levels and daily prizes</td>
-      <td>90%</td>
-    </tr>
-    <tr>
-      <td>Pool for the level being filled</td>
-      <td>10%</td>
-    </tr>
-  </table>
-  <p class="fine">From a level's deadline day, the last day before the inactivity timeout can end the game, until its
-    target is met, box ETH goes 100% to the pool being filled and ticket prizes from those boxes carry a 25% bonus.</p>
+  <p class="fine">Value is a share of what you paid, and most prizes are tickets and tokens rather than cash. The bonus above 100% starts shrinking after you open 10 ETH of boxes in one level, and is gone at 40 ETH.</p>
+  <p class="fine">If a level is about to run out of time, ticket prizes from boxes are 25% bigger.</p>
 
   <div class="cta">
-    <strong>Want the score that unlocks the good boxes?</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Degen score comes from playing daily. Here is exactly how it
-      accrues.</p>
-    <a class="btn" href="/learn/quests/">Quests &amp; Degen Score</a>
+    <a class="btn" href="/learn/quests/">Raise your degen score</a>
     <a class="btn ghost" href="/tutorial/">Play the tutorial</a>
   </div>
 
