@@ -157,7 +157,7 @@ const LESSON_1_STEPS = [
     copy: 'Each quadrant has 8 unique symbols. The bottom-left quadrant’s theme is Cards.\n\nThey are all equally likely to be on a ticket and equally likely to win.',
     hint: '', action: 'continue-symbols', cta: 'Next', more: '/learn/tickets/' },
   { id: 'badge-colors', title: 'Colors work differently.',
-    copy: 'Common colors like Pink are much more likely to appear on your ticket than Silver. They are still equally likely to be drawn as the day’s winner.\nWhen a rare color wins, fewer tickets are competing for the prize money, so a Silver badge is worth more than 10x a Pink one.',
+    copy: 'Common colors like Pink are much more likely to appear on your ticket than Silver. They are still equally likely to be drawn as the day’s winner.\nWhen a rare color wins, fewer tickets are competing for the prize money, so a Silver badge on your ticket is worth more than 10x a Pink one.',
     hint: '', action: 'continue-colors', cta: 'Next', more: '/learn/tickets/' },
   { id: 'quest', title: 'Quest complete.',
     copy: 'Buying a ticket completed your first daily quest. That started your quest streak and placed 200 FLIP on today’s coinflip bet: 100 for buying the ticket, 100 for completing the quest.\n\nFLIP is the protocol reward token and can be redeemed for tickets or wagered in other games.',
