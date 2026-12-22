@@ -50,7 +50,15 @@
   </ul>
 
   <h2>What the game depends on</h2>
-  <p>The Ethereum protocol, Chainlink for random numbers, and Lido for staked ETH. If Lido breaks, the game's staked ETH could lose value or be left out of final payouts.</p>
+  <p>The Ethereum protocol, Chainlink for random numbers, and Lido, the largest and most trusted staking pool, for yield.</p>
+
+  <h2>Emergency failsafes</h2>
+  <p><strong>If Chainlink stops working,</strong> the game stalls until it recovers or is replaced. The creator can propose a replacement after 44 hours, and anyone with 0.5% of player-held sDGNRS can do the same after seven days. sDGNRS holders have to approve it.</p>
+  <p>This is the most fragile part of the game, but it's necessary. Without it, a permanent Chainlink failure would end the game, because 14 days without a random number triggers the ending. With it, the game can switch to a replacement and keep going.</p>
+  <p>A hostile replacement could supply chosen numbers instead of random ones and hand every jackpot to whoever it likes. That's the worst thing that could happen to the game, so it can't be done without a vote of sDGNRS holders, and that vote can't even start unless Chainlink has already stopped working. If Chainlink recovers before a replacement is approved, the vote is cancelled.</p>
+  <p>sDGNRS is soulbound, meaning it can't be sold or transferred. All of it is earned by playing the game, except what the creator converts from DGNRS, which is capped at 4% of the original supply. Its holders are the people with the most incentive to reject a corrupt replacement.</p>
+  <p>To pass, a replacement needs more votes for than against. The votes for it also have to add up to 50% of all player-held sDGNRS, not just 50% of the votes cast. That drops to 5% over seven days, so the game can't stay stuck due to inattention or lost tokens. If you hold sDGNRS, please verify the legitimacy of any proposal and vote against anything suspicious.</p>
+  <p><strong>If the game gets wildly popular,</strong> the creator can raise ticket prices for future levels, at least three levels ahead. It's only meant for the very unlikely event that the game gets so popular it overwhelms the capacity of the entire Ethereum network, and it only unlocks when a level's prize pool is worth at least 10 million tickets at the new, higher price. Tickets already held for those levels are scaled down to match the new price, so everyone keeps the same share of the prizes.</p>
 
   <h2 id="game-ends">If the game ever ends</h2>
   <p>No money gets stuck in the contracts forever. Everyone gets plenty of time to claim, then anything left is split between whoever still has a claim.</p>
@@ -61,14 +69,6 @@
     <tr><td>GNRUS (charity token) holders</td><td>About 4 years after GAMEOVER</td><td>Goes to the creator</td></tr>
   </table>
   <p class="fine">The 30 days and the year both start once the final jackpot is paid. Unused Chainlink funds also go to the creator.</p>
-
-  <h2>Emergency failsafes</h2>
-  <p><strong>If Chainlink stops working,</strong> the game stalls until it recovers or is replaced. The creator can propose a replacement after 44 hours, and anyone with 0.5% of player-held sDGNRS can do the same after seven days. sDGNRS holders have to approve it.</p>
-  <p>This is the most fragile part of the game, but it's necessary. Without it, a permanent Chainlink failure would end the game, because 14 days without a random number triggers the ending. With it, the game can switch to a replacement and keep going.</p>
-  <p>A hostile replacement could supply chosen numbers instead of random ones and hand every jackpot to whoever it likes. That's the worst thing that could happen to the game, so it can't be done without a vote of sDGNRS holders, and that vote can't even start unless Chainlink has already stopped working. If Chainlink recovers before a replacement is approved, the vote is cancelled.</p>
-  <p>sDGNRS is soulbound, meaning it can't be sold or transferred. All of it is earned by playing the game, except what the creator converts from DGNRS, which is capped at 4% of the original supply. Its holders are the people with the most incentive to reject a corrupt replacement.</p>
-  <p>To pass, a replacement needs more votes for than against. The votes for it also have to add up to 50% of all player-held sDGNRS, not just 50% of the votes cast. That drops to 5% over seven days, so the game can't stay stuck due to inattention or lost tokens. If you hold sDGNRS, please verify the legitimacy of any proposal and vote against anything suspicious.</p>
-  <p><strong>If the game gets wildly popular,</strong> the creator can raise ticket prices for future levels, at least three levels ahead. It's only meant for the very unlikely event that the game gets so popular it overwhelms the capacity of the entire Ethereum network, and it only unlocks when a level's prize pool is worth at least 10 million tickets at the new, higher price. Tickets already held for those levels are scaled down to match the new price, so everyone keeps the same share of the prizes.</p>
 
   <h2>WWXRP (Worthless Wrapped XRP)</h2>
   <p>WWXRP is a shitcoin that I am the God of and can do anything with, including burning your coins at my whim. It
