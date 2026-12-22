@@ -1004,7 +1004,12 @@ function updateSpotlight() {
   outer('coach-pointer').hidden = true;
   if (!frameReady || activeRevealKind || BADGE_STEPS.has(currentStep().id) || document.body.classList.contains('is-welcome')
     || document.body.classList.contains('is-finale') || battleTableOpen()) {
-    ring.classList.remove('is-visible'); resetCoachPosition(); return;
+    ring.classList.remove('is-visible'); resetCoachPosition();
+    // On desktop a Degenerette card's explainer sits beside the card, where the eye is while
+    // popping, rather than in the corner (its text changes with every bubble).
+    const card = frameReady && activeRevealKind && innerWidth >= 1100 ? dgnCardBounds() : null;
+    if (card) positionCoachNear(card);
+    return;
   }
   const target = spotlightElement();
   if (!target) { ring.classList.remove('is-visible'); resetCoachPosition(); return; }
@@ -1238,6 +1243,15 @@ async function skipStep() {
     render(true);
   }
 }
+function dgnCardBounds() {
+  if (!DGN_GUIDES[currentStep().id]) return null;
+  const cells = [0, 1, 2, 3].map(quadrant => frameQuery('reveal-overlay .dgn-pop__cell--q' + quadrant));
+  if (!cells.every(visible)) return null;
+  const rects = cells.map(cell => cell.getBoundingClientRect());
+  const left = Math.min(...rects.map(r => r.left)), top = Math.min(...rects.map(r => r.top));
+  const right = Math.max(...rects.map(r => r.right)), bottom = Math.max(...rects.map(r => r.bottom));
+  return { left, top, right, bottom, width: right - left, height: bottom - top };
+}
 function popNextBoardBubble(id) {
   const board = frameQuery(DRAW_BOARD);
   const next = tutorialPopQuadrants(id).find(quadrant => !state.popped.includes(quadrant));
@@ -1438,7 +1452,7 @@ setInterval(() => {
     key = [spotlightElement(), extraSpotlightElement()].map(node => {
       const box = node?.getBoundingClientRect();
       return box ? [box.left, box.top, box.width, box.height].map(Math.round).join(',') : '';
-    }).join('|');
+    }).join('|') + '|' + (activeRevealKind ? Object.values(dgnCardBounds() || {}).map(Math.round).join(',') : '');
   } catch { return; }
   if (key !== spotlightKey) { spotlightKey = key; updateSpotlight(); }
 }, 250);

@@ -160,3 +160,5 @@ html[data-degenerus-tutorial] .rvl-lootbox-flight--revealing .rvl-lootbox-flight
 /* Closeup pages (the ticket and its badges) hide the game's own menus: the account tools, Discord
    and settings in the top bar, and the phone's page dock. */
 html[data-degenerus-tutorial].tutorial-closeup :is(.unified-nav .nav-right, .mpager-dock) { visibility: hidden; }
+/* Once every bubble on the card is open, REVEAL CARD has nothing left to do. */
+html[data-degenerus-tutorial] reveal-overlay:not(:has(.dgn-pop__cell:not(.is-open))) .dgn-pop__all { visibility: hidden; }
