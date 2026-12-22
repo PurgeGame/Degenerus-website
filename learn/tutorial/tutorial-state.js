@@ -154,7 +154,7 @@ const LESSON_1_STEPS = [
     copy: 'Each badge is a separate entry in the daily drawing, and each can win on its own. Tickets are eligible to win in the drawing every day until their level is complete.',
     hint: '', action: 'collect-pack', cta: 'Next', more: '/learn/tickets/' },
   { id: 'badge-symbols', title: 'Eight symbols. 1 in 8 each.',
-    copy: 'Each quadrant has 8 themed symbols. They are all equally likely to be on a ticket and equally likely to win.',
+    copy: 'Each quadrant has 8 unique symbols. The bottom-left quadrant’s theme is Cards.\n\nThey are all equally likely to be on a ticket and equally likely to win.',
     hint: '', action: 'continue-symbols', cta: 'Next', more: '/learn/tickets/' },
   { id: 'badge-colors', title: 'Colors work differently.',
     copy: 'Common colors like Pink are much more likely to appear on your ticket than Silver. They are still equally likely to be drawn as the day’s winner.\nWhen a rare color wins, fewer tickets are competing for the prize money, so a Silver badge is worth more than 10x a Pink one.',
@@ -279,7 +279,7 @@ const LESSON_2_STEPS = [
     // The draw waits on Next once the last bubble opens (tutorial.js holdDraw): 'ready'.
     phases: {
       pop: { title: '30% of boxes contain a Degenerette ticket.',
-        copy: 'It plays like the one you bought, but all four badges are random, Champion included. Pop the bubbles, or click REVEAL CARD.' },
+        copy: 'It plays like the one you bought, but all four badges are random, and so is the currency it pays.\n\nPop the bubbles, or click REVEAL CARD.' },
       ready: { title: 'Luckbox cards draw their currency.',
         copy: 'Degenerette cards from Luckboxes can reward ETH, FLIP or WWXRP (the first W stands for Worthless). Click Next to see which currency your 3 point win will award.' },
       draw: { title: 'Drawing the currency.', copy: 'Your 3 points pay in whichever currency it lands on.' },
