@@ -1221,10 +1221,13 @@ async function skipStep() {
   if (id === 'l3-coin') { stopCoin(); dispatch('coin-lost'); tone('miss'); return; }
   if (id === 'l2-buy') { advanceBoxBuy(); return; }
   if (id === 'l2-dgn-buy') { dispatch('buy-dgn'); tone('reveal'); return; }
-  if (id === 'l2-dgn-ticket') { if (!tapBoxReveal()) { dispatch('dgn-opened'); tone('good'); } return; }
+  // The bought card's bubbles each have their own page text: Next pops one at a time.
+  if (id === 'l2-dgn-ticket') { if (!popNextDgnBubble() && !tapBoxReveal()) { dispatch('dgn-opened'); tone('good'); } return; }
   // Skip opens the box on screen too; the watcher marks the page open once its result shows.
   if (BOX_STEPS.has(id)) { if (!tapBoxReveal()) { dispatch('box-opened'); tone('reveal'); } return; }
   if (id === 'l3-battle') { openBattle(); render(); return; }
+  // A draw page pops its bubbles one per Next, on the board, as the player would.
+  if (!SPIN_STEPS.has(id) && popNextBoardBubble(id)) return;
   restoringPage = true;
   try {
     if (SPIN_STEPS.has(id)) dispatch('spin-complete');
@@ -1234,6 +1237,29 @@ async function skipStep() {
     restoringPage = false;
     render(true);
   }
+}
+function popNextBoardBubble(id) {
+  const board = frameQuery(DRAW_BOARD);
+  const next = tutorialPopQuadrants(id).find(quadrant => !state.popped.includes(quadrant));
+  if (!board || next == null) return false;
+  const tile = next === CENTER_POP ? board.querySelector('[data-bind="center"]') : board.querySelectorAll('.replay-tq')[next];
+  const bubble = tile?.querySelector('.replay-bubble-trigger');
+  if (!visible(bubble)) return false;
+  // The board's pop observer counts it once its result shows.
+  scriptedClick = true;
+  try { bubble.click(); } finally { scriptedClick = false; }
+  return true;
+}
+function popNextDgnBubble() {
+  const open = dgnOpenBubbles();
+  const quadrant = open ? open.indexOf(false) : -1;
+  if (quadrant < 0) return false;
+  const cell = frameQuery('reveal-overlay .dgn-pop__cell--q' + quadrant);
+  // As a player's tap does, so the draw waits on the last bubble's page for Next.
+  if (DGN_GUIDES[currentStep().id] && !reviewingPage() && !tutorialStepOpened(state)) armDrawHold();
+  scriptedClick = true;
+  try { (cell.querySelector('button') || cell).click(); } finally { scriptedClick = false; }
+  return true;
 }
 function openPracticeWallet() {
   if (currentStep().id !== 'buy-ticket' || outer('wallet-prompt').open) return;
