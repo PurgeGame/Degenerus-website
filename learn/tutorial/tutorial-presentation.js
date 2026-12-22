@@ -26,12 +26,25 @@ function paint(tag, key, fixture) {
 // the next level's pool filling toward its target while tickets sell, and the current pool being
 // paid out over the jackpot days.
 const TUTORIAL_JACKPOT_REMAINING_PERCENT = 38;
-let paintedThermometer = null;
+let paintedThermometer = null, thermometerHold = null;
 const poolHistory = () => [{ level: 1, poolWei: ethWei(TUTORIAL_LEVEL_POOLS_ETH[1]) }, { level: 2, poolWei: ethWei(TUTORIAL_LEVEL_POOLS_ETH[2]) }];
 function paintThermometer(key, { jackpot, purchaseDay, level }) {
   const thermo = document.querySelector('.concept-thermo'), progress = document.querySelector('app-pool-progress');
   if (!thermo || !progress || paintedThermometer === key) return;
   paintedThermometer = key;
+  // The game still answers its own chain reads (the public testnet's real pool can arrive after the
+  // lesson has painted) and site-preview.js repaints the thermometer with them: hold the lesson's
+  // figures by repainting whenever the game touches it, as tutorial.js holds the cabinet readouts.
+  thermometerHold?.observer.disconnect();
+  const hold = thermometerHold = { observer: new MutationObserver(() => repaint()) };
+  const repaint = () => {
+    hold.observer.disconnect();
+    drawThermometer(thermo, progress, { jackpot, purchaseDay, level });
+    if (thermometerHold === hold) hold.observer.observe(thermo, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'title', 'aria-busy', 'aria-valuenow'] });
+  };
+  repaint();
+}
+function drawThermometer(thermo, progress, { jackpot, purchaseDay, level }) {
   const set = (selector, text) => { const node = thermo.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; };
   const show = (selector, shown) => { const node = thermo.querySelector(selector); if (node) node.hidden = !shown; };
   let preview = null;

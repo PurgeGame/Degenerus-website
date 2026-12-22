@@ -106,6 +106,8 @@ function render(scroll = false) {
   document.body.dataset.step = step.id;
   document.body.dataset.lesson = String(step.lesson);
   document.body.classList.toggle('is-welcome', welcome);
+  // A lesson's ending is framed like its welcome: the game dims behind a centered summary.
+  document.body.classList.toggle('is-finale', complete && step.action === 'next-lesson');
   document.body.classList.toggle('is-badges', BADGE_STEPS.has(step.id));
   document.body.classList.toggle('is-frame-battle', battleTableOpen());
   setOuterText('coach-subject', TUTORIAL_LESSONS.find(entry => entry.lesson === step.lesson).subject);
@@ -176,8 +178,8 @@ function sealedCopy(step) {
   const left = all.filter(quadrant => !state.popped.includes(quadrant));
   if (left.length === all.length) return step.sealedCopy;
   const reds = left.filter(quadrant => quadrant !== CENTER_POP).length, center = left.includes(CENTER_POP);
-  if (reds === 2) return 'Now pop the two red bubbles to see what they paid.';
-  if (reds === 1) return center ? 'Pop the other red bubble and the center flame.' : 'Pop the last red bubble.';
+  if (reds === 2) return 'Now pop the two Red bubbles to see what they paid.';
+  if (reds === 1) return center ? 'Pop the other Red bubble and the center flame.' : 'Pop the last Red bubble.';
   return 'Now pop the center flame.';
 }
 function renderCoachMore(step) {
@@ -947,7 +949,7 @@ function updateSpotlight() {
   paintSpotlightDim([]);
   outer('coach-pointer').hidden = true;
   if (!frameReady || activeRevealKind || BADGE_STEPS.has(currentStep().id) || document.body.classList.contains('is-welcome')
-    || battleTableOpen()) {
+    || document.body.classList.contains('is-finale') || battleTableOpen()) {
     ring.classList.remove('is-visible'); resetCoachPosition(); return;
   }
   const target = spotlightElement();

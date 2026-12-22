@@ -116,12 +116,15 @@
 /learn/tutorial/*
   Cache-Control: no-cache, must-revalidate
 
-# The published tutorial: its lesson page and the practice game it frames.
+# The published tutorial: its lesson page and the practice game it frames. The practice game is
+# scripted and never reads a chain: its page refuses off-site requests itself, and this policy (enforced
+# together with the site baseline above) keeps the browser from connecting anywhere but this origin.
 /tutorial
   Cache-Control: no-cache, must-revalidate
 
 /tutorial/*
   Cache-Control: no-cache, must-revalidate
+  Content-Security-Policy: connect-src 'self' https://cloudflareinsights.com
 
 # Vendored font files are immutable (versioned filenames). Cloudflare MERGES
 # same-name headers across matching rules (verified live: the /shared/*

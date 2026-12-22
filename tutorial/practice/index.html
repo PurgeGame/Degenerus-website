@@ -2,6 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <script>
+    // Tutorial mode (?tutorial=1) is a scripted practice game: it never reads a chain or talks to
+    // any other site. Requests that would leave this origin fail at once, before the game's own
+    // code starts (its RPC reads otherwise return the live testnet's state over the lesson's).
+    (function () {
+      if (new URLSearchParams(location.search).get('tutorial') !== '1') return;
+      var refuse = function () { return new TypeError('The practice game is offline.'); };
+      var offsite = function (url) {
+        try { return new URL(String(url && url.url || url), location.href).origin !== location.origin; } catch (error) { return true; }
+      };
+      var fetchOnline = window.fetch;
+      window.fetch = function (input, init) { return offsite(input) ? Promise.reject(refuse()) : fetchOnline.call(this, input, init); };
+      var openOnline = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (method, url) { if (offsite(url)) throw refuse(); return openOnline.apply(this, arguments); };
+      window.WebSocket = function () { throw refuse(); };
+      window.EventSource = function () { throw refuse(); };
+      if (navigator.sendBeacon) { var beacon = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = function (url, data) { return !offsite(url) && beacon(url, data); }; }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>Degenerus App</title>
   <link rel="icon" type="image/svg+xml" href="/whitepaper/flame-logo.svg">
