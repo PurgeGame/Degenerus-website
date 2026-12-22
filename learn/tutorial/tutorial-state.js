@@ -168,7 +168,7 @@ const LESSON_1_STEPS = [
   // replay-panel: blue (POSSIBLE_WIN_COVER_FILL) covers a quadrant the viewer's
   // entries match; red (NO_WIN_COVER_FILL) covers one they cannot win.
   { id: 'bubbles', title: 'Blue can win. Red can’t.',
-    copy: 'Blue bubbles cover quadrants where one of your tickets matches the winning badge, so you are eligible to win there. Red bubbles cover quadrants you can’t win.',
+    copy: 'The bubbles cover today’s winning badges. The two on the left match your ticket, so they’re blue: you can win there. The two on the right don’t, so they’re red: you can’t.',
     hint: '', target: '#site-draw-board .replay-ticket', action: 'continue-bubbles', cta: 'Next', more: '/learn/jackpots/' },
   { id: 'pop-common', sealedTitle: 'Pop the Green Ethereum.', sealedCopy: 'It matches your ticket. Pop the bubble to see if your entry won.',
     title: 'A match is a chance, not a win.',
@@ -178,10 +178,10 @@ const LESSON_1_STEPS = [
     title: 'One entry. Two wins.',
     copy: 'Silver Heart selected four winners and your single entry was drawn twice for a big win.',
     hint: '', target: '#site-draw-board [data-tutorial-quadrant="2"]', action: 'continue-pop', cta: 'Next', more: '/learn/jackpots/' },
-  { id: 'pop-rest', sealedTitle: 'Pop the rest.', sealedCopy: 'Neither of the other two quadrants matches your ticket. See what they paid, then pop the center flame.',
+  { id: 'pop-rest', sealedTitle: 'Pop the rest.', sealedCopy: 'Neither of the other two quadrants matches your ticket. Pop them to see what they paid.',
     title: 'Every quadrant pays differently.',
     copy: 'Each quadrant has its own number of winners and prize size. One always has a single winner, who takes the biggest prize. If a Gold badge is drawn, a Gold quadrant gets that prize.',
-    hint: '', target: '#site-draw-board :is([data-tutorial-quadrant="1"], [data-tutorial-quadrant="3"], [data-bind="center"])', action: 'continue-pop', cta: 'Next', more: '/learn/jackpots/' },
+    hint: '', target: '#site-draw-board :is([data-tutorial-quadrant="1"], [data-tutorial-quadrant="3"])', action: 'continue-pop', cta: 'Next', more: '/learn/jackpots/' },
   // Coinflip: one communal result per day (rngWord & 1); a win pays the stake plus
   // stake x rewardPercent / 100 (FlipRoundLib: 78-115 most days, 50 or 150 rarely).
   { id: 'coin', sealedTitle: 'Daily Coinflip',
@@ -373,7 +373,7 @@ export function tutorialDay(state) { return tutorialLesson(state) >= 2 ? TUTORIA
 // popped from any of its pages without turning the page, and where Next goes once all are open.
 const DRAWS = Object.freeze([
   { entry: 'bubbles', entryEvent: 'continue-bubbles', after: 'coin',
-    pages: { 'pop-common': [COMMON_QUADRANT], 'pop-silver': [SILVER_QUADRANT], 'pop-rest': [...OTHER_QUADRANTS, CENTER_POP] },
+    pages: { 'pop-common': [COMMON_QUADRANT], 'pop-silver': [SILVER_QUADRANT], 'pop-rest': [...OTHER_QUADRANTS] },
     free: [], visit: new Set(['bubbles', 'pop-common', 'pop-silver', 'pop-rest']) },
   { entry: 'l3-spin', entryEvent: 'spin-complete', after: 'l3-battle',
     pages: { 'l3-quadrant': [LESSON_3_BLUE_QUADRANT], 'l3-center': [CENTER_POP] },

@@ -3,7 +3,7 @@ import {
   TUTORIAL_TICKET_PRICE_ETH, TUTORIAL_COINFLIP_PERCENT, TUTORIAL_STATE_VERSION, applyTutorialEvent, createInitialTutorialState,
   hydrateTutorialState, previousTutorialPage, CENTER_POP, tutorialDrawFixture, tutorialLesson3DrawFixture, tutorialPopQuadrants,
   tutorialStepOpened, tutorialLesson, tutorialLessonStart, tutorialDay, tutorialMoreLinks, LESSON_2_BOX_COUNT, LESSON_2_RECYCLE_FLIP, LESSON_2_DGN_STAKE_FLIP } from './tutorial-state.js?v=85';
-import { renderBadgeLesson } from './tutorial-traits.js?v=85';
+import { renderBadgeLesson, badgeDetail } from './tutorial-traits.js?v=85';
 
 // The published page (/tutorial/) sets these on <html>: how many lessons are open, and the page that
 // serves the practice game. Locally every lesson is open and the game is the app at /app/.
@@ -170,6 +170,7 @@ function render(scroll = false) {
     }
   }
   paintDgnChart();
+  syncTicketPeek();
   if (frameReady) {
     applyFramePresentation();
     if (scroll) scrollToCurrentTarget();
@@ -183,10 +184,7 @@ function sealedCopy(step) {
   const all = tutorialPopQuadrants(step.id);
   const left = all.filter(quadrant => !state.popped.includes(quadrant));
   if (left.length === all.length) return step.sealedCopy;
-  const reds = left.filter(quadrant => quadrant !== CENTER_POP).length, center = left.includes(CENTER_POP);
-  if (reds === 2) return 'Now pop the two Red bubbles to see what they paid.';
-  if (reds === 1) return center ? 'Pop the other Red bubble and the center flame.' : 'Pop the last Red bubble.';
-  return 'Now pop the center flame.';
+  return left.length ? 'Pop the other Red bubble.' : step.sealedCopy;
 }
 function renderCoachMore(step) {
   const host = outer('coach-more');
@@ -460,7 +458,8 @@ function allowedSelectorsForStep(id) {
   // The battle opens from the craps dice in the center, or the cabinet's battle key.
   if (id === 'l3-battle') return state.battleOpened || battleOpening ? [] : [BATTLE_CENTER, SPIN_BUTTON];
   // Any remaining bubble of the draw pops from the bubble-color page or any pop page.
-  const pops = (id === 'bubbles' || tutorialPopQuadrants(id).length ? [0, 1, 2, 3, CENTER_POP] : [])
+  // Lesson 1 leaves the center flame for later lessons.
+  const pops = (id === 'bubbles' || tutorialPopQuadrants(id).length ? [0, 1, 2, 3, ...(tutorialLesson(state) === 1 ? [] : [CENTER_POP])] : [])
     .filter(quadrant => !state.popped.includes(quadrant));
   if (pops.length) return pops.map(quadrant => quadrant === CENTER_POP ? DRAW_BOARD + ' .replay-bubble-trigger--center'
     : DRAW_BOARD + ' [data-tutorial-quadrant="' + quadrant + '"] .replay-bubble-trigger');
@@ -1243,6 +1242,43 @@ async function skipStep() {
     render(true);
   }
 }
+// Lesson 1's bubble pages keep the player's ticket in view to compare with the board; each pop
+// page brings forward the ticket's badge in the quadrants it pops.
+const TICKET_PEEK = { bubbles: [], 'pop-common': [0], 'pop-silver': [2], 'pop-rest': [1, 3] };
+function syncTicketPeek() {
+  const peek = outer('ticket-peek');
+  const focus = frameReady ? TICKET_PEEK[currentStep().id] : null;
+  peek.hidden = !focus;
+  if (!focus) return;
+  if (!peek.firstChild) {
+    peek.innerHTML = '<span class="tut-ticket-peek__label">Your ticket</span><div class="tut-ticket-peek__grid">'
+      + ACTIVE_TICKET_TRAITS.map((id, quadrant) => {
+        const badge = badgeDetail(id);
+        return '<img data-quadrant="' + quadrant + '" src="' + badge.image + '" alt="' + badge.name + '" title="' + badge.name + '">';
+      }).join('') + '</div>';
+  }
+  peek.classList.toggle('has-focus', focus.length > 0);
+  for (const img of peek.querySelectorAll('img')) img.classList.toggle('is-focus', focus.includes(Number(img.dataset.quadrant)));
+  placeTicketPeek();
+}
+// Desktop: above the explainer, beside the board. Phone: above the board, where the
+// jackpot header sits.
+function placeTicketPeek() {
+  const peek = outer('ticket-peek');
+  if (peek.hidden) return;
+  const size = peek.getBoundingClientRect(), gap = 10, topEdge = 50;
+  let left, top;
+  const board = frameQuery('#site-draw-board .replay-ticket')?.getBoundingClientRect();
+  if (innerWidth > 760) {
+    const coach = outer('coach').getBoundingClientRect();
+    left = coach.left; top = coach.top - size.height - gap;
+    if (top < topEdge) top = coach.bottom + gap <= innerHeight - size.height - 8 ? coach.bottom + gap : topEdge;
+  } else if (board?.width) {
+    left = board.right - size.width; top = Math.max(topEdge, board.top - size.height - 8);
+  } else { peek.hidden = true; return; }
+  peek.style.left = Math.round(Math.max(8, Math.min(innerWidth - size.width - 8, left))) + 'px';
+  peek.style.top = Math.round(top) + 'px';
+}
 function dgnCardBounds() {
   if (!DGN_GUIDES[currentStep().id]) return null;
   const cells = [0, 1, 2, 3].map(quadrant => frameQuery('reveal-overlay .dgn-pop__cell--q' + quadrant));
@@ -1441,7 +1477,7 @@ document.addEventListener('click', event => {
 outer('wallet-prompt').addEventListener('cancel', event => {
   event.preventDefault(); closePracticeWallet();
 });
-window.addEventListener('resize', () => { paintDgnChart(); syncCoachHeight(); updateSpotlight(); positionWalletCoach(); fitBadgePanel(); });
+window.addEventListener('resize', () => { paintDgnChart(); syncCoachHeight(); updateSpotlight(); positionWalletCoach(); fitBadgePanel(); placeTicketPeek(); });
 // The game moves things after a page renders (a toast slides in, a panel fills in): the
 // spotlight follows what it lights.
 let spotlightKey = '';
@@ -1455,6 +1491,7 @@ setInterval(() => {
     }).join('|') + '|' + (activeRevealKind ? Object.values(dgnCardBounds() || {}).map(Math.round).join(',') : '');
   } catch { return; }
   if (key !== spotlightKey) { spotlightKey = key; updateSpotlight(); }
+  placeTicketPeek();
 }, 250);
 window.addEventListener('pagehide', () => { releaseDraw(); clearActiveReveal(); });
 frame.addEventListener('load', onFrameLoad);
