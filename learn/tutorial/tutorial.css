@@ -202,16 +202,24 @@ button { -webkit-tap-highlight-color: transparent; }
 .tut-dgn-chart tr.is-lit td { background: #f6c45326; color: #ffe39a; }
 .tut-dgn-chart tr.is-lit td:first-child { border-radius: 6px 0 0 6px; box-shadow: inset 3px 0 #f6c453; }
 .tut-dgn-chart tr.is-lit td:last-child { border-radius: 0 6px 6px 0; }
-/* Lesson 1's bubble pages: the player's ticket, to compare with the board. */
-.tut-ticket-peek { position: fixed; z-index: 49; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px 10px; border: 1px solid rgba(226, 184, 106, 0.65); border-radius: 12px; background: linear-gradient(168deg, rgba(36, 18, 32, 0.96), rgba(16, 11, 22, 0.98) 72%); box-shadow: rgba(0, 0, 0, 0.6) 0px 12px 30px; pointer-events: none; }
-.tut-ticket-peek[hidden] { display: none; }
-.tut-ticket-peek__label { color: var(--tut-gold-2); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; line-height: 1; text-transform: uppercase; }
-.tut-ticket-peek__grid { display: grid; grid-template-columns: repeat(2, 48px); gap: 4px; padding: 5px; border-radius: 9px; background: linear-gradient(145deg, #f4efe6, #d9d2c6); }
-.tut-ticket-peek__grid img { display: block; width: 48px; height: 48px; transition: opacity 0.25s, filter 0.25s, transform 0.25s; }
-.tut-ticket-peek.has-focus img:not(.is-focus) { opacity: 0.3; filter: grayscale(0.7); }
-.tut-ticket-peek.has-focus img.is-focus { transform: scale(1.06); }
-@media (max-width: 760px) {
-  .tut-ticket-peek { padding: 6px 8px 8px; gap: 5px; }
-  .tut-ticket-peek__grid { grid-template-columns: repeat(2, 38px); gap: 3px; padding: 4px; }
-  .tut-ticket-peek__grid img { width: 38px; height: 38px; }
-}
+/* The lesson and step in the coach's header open the lesson menu. */
+.tut-coach__speaker button.tut-coach__step { display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px 2px 0; border: 0; border-radius: 5px; background: none; color: rgb(183, 161, 176); font: inherit; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-align: left; cursor: pointer; }
+.tut-coach__speaker button.tut-coach__step[hidden] { display: none; }
+.tut-coach__speaker button.tut-coach__step::after { content: ""; width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-top: 4px solid currentColor; }
+.tut-coach__speaker button.tut-coach__step:hover, .tut-coach__speaker button.tut-coach__step[aria-expanded="true"] { color: var(--tut-gold-2); }
+.tut-lessons { position: fixed; z-index: 70; overflow: auto; padding: 6px; border: 1px solid rgba(226, 184, 106, 0.65); border-radius: 12px; background: linear-gradient(168deg, rgba(36, 18, 32, 0.98), rgba(16, 11, 22, 0.99) 72%); box-shadow: rgba(0, 0, 0, 0.7) 0px 18px 48px; }
+.tut-lessons[hidden] { display: none; }
+.tut-lessons button { font: inherit; cursor: pointer; }
+.tut-lessons button:disabled { cursor: default; }
+.tut-lessons__lesson { display: flex; align-items: stretch; gap: 4px; }
+.tut-lessons__name { flex: 1; min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: rgb(255, 246, 229); font-size: 13px; font-weight: 650; text-align: left; }
+.tut-lessons__name span { display: block; color: var(--tut-gold-2); font-size: 9.5px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
+.tut-lessons__name em { color: rgb(183, 161, 176); font-size: 11px; font-style: normal; font-weight: 600; }
+.tut-lessons__name:disabled { opacity: 0.5; }
+.tut-lessons__lesson.is-current .tut-lessons__name { background: rgba(245, 166, 35, 0.1); }
+.tut-lessons__name:not(:disabled):hover, .tut-lessons__expand:hover, .tut-lessons__steps button:hover { background: rgba(255, 217, 125, 0.12); }
+.tut-lessons__expand { flex: 0 0 38px; border: 0; border-radius: 8px; background: none; color: var(--tut-gold-2); font-size: 15px; font-weight: 800; transition: transform 0.15s; }
+.tut-lessons__expand.is-open { transform: rotate(90deg); }
+.tut-lessons__steps { margin: 2px 0 6px 10px; padding: 0 0 0 8px; border-left: 1px solid rgba(226, 184, 106, 0.3); list-style: none; }
+.tut-lessons__steps button { display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: rgb(222, 206, 214); font-size: 12px; text-align: left; }
+.tut-lessons__steps button.is-current { color: var(--tut-gold-2); font-weight: 750; background: rgba(245, 166, 35, 0.12); }

@@ -115,9 +115,10 @@ function render(scroll = false) {
   document.body.classList.toggle('is-frame-battle', battleTableOpen());
   setOuterText('coach-subject', TUTORIAL_LESSONS.find(entry => entry.lesson === step.lesson).subject);
   // Each lesson counts its own pages: the welcome is not a step, the last page completes it.
-  setOuterText('coach-step', welcome ? ''
-    : complete ? 'LESSON COMPLETE' : 'STEP ' + page + ' OF ' + (lessonSteps.length - 2));
-  outer('coach-step').hidden = welcome;
+  // The lesson and step open the lesson menu.
+  setOuterText('coach-step', 'LESSON ' + step.lesson + (welcome ? '' : complete ? ' · COMPLETE' : ' · STEP ' + page + ' OF ' + (lessonSteps.length - 2)));
+  outer('coach-step').hidden = false;
+  if (!outer('lesson-menu').hidden) renderLessonMenu();
   // A lesson's last page continues to the next; Play stays one click away.
   outer('coach-play').hidden = !(complete && step.action === 'next-lesson');
   // Before the game opens, Play is greyed out.
@@ -707,8 +708,14 @@ function autoOpenBox(key, tries = 0) {
   try { vessel.click(); } finally { scriptedClick = false; }
 }
 // A box is open once its result shows: the receipt, or a spin card's TAKE THE WIN.
-// The whale pass boon reads as a discount, "20% OFF", where the app's card shows "−20%".
+// The whale pass boon reads as a discount, "20% OFF", where the app's card shows "−20%". It
+// points up, as a benefit, and carries the whale pass mark instead of the ETH badge.
 function relabelWhaleBoon() {
+  frameDocument.querySelectorAll('reveal-overlay .rvl-card--boon[data-boon-product="whale"]').forEach(card => {
+    if (card.dataset.boonDirection !== 'up') card.dataset.boonDirection = 'up';
+    const img = card.querySelector('.rvl-card-icon img');
+    if (img && !img.src.endsWith('/app/assets/whale-pass-mark.svg')) img.src = '/app/assets/whale-pass-mark.svg';
+  });
   frameDocument.querySelectorAll('reveal-overlay .rvl-card--boon .rvl-card-value').forEach(node => {
     const discount = /^[−-](\d+(?:\.\d+)?)%$/.exec(node.textContent.trim());
     if (discount && /WHALE PASS BOON/.test(node.closest('.rvl-card')?.textContent || '')) node.textContent = discount[1] + '% OFF';
@@ -954,6 +961,8 @@ function extraSpotlightElement() {
 function paintSpotlightDim(boxes) {
   const dim = outer('spot-dim');
   if (!boxes.length) { dim.classList.remove('is-visible'); return; }
+  const peekBox = ticketPeekBox();
+  if (peekBox) boxes = [...boxes, peekBox];
   // Overlapping holes would cancel each other under the even-odd fill and dim what both light,
   // so boxes that touch are lit as one.
   boxes = boxes.map(box => ({ ...box }));
@@ -1036,6 +1045,10 @@ function updateSpotlight() {
     ring.classList.add('is-multi');
     paintSpotlightDim([{ left, top, right, bottom }, box]);
     lit = { left: Math.min(left, box.left), top: Math.min(top, box.top), right: Math.max(right, box.right), bottom: Math.max(bottom, box.bottom) };
+  } else if (ticketPeekBox()) {
+    // The ring's own shadow would dim the ticket beside the board: dim through holes instead.
+    ring.classList.add('is-multi');
+    paintSpotlightDim([{ left, top, right, bottom }]);
   }
   // The multiplier bar's highlight is drawn inside the frame (tutorial-frame.css) so
   // the bar's 210% readout can sit on top of its line.
@@ -1245,27 +1258,33 @@ async function skipStep() {
 // Lesson 1's bubble pages keep the player's ticket in view to compare with the board; each pop
 // page brings forward the ticket's badge in the quadrants it pops.
 const TICKET_PEEK = { bubbles: [], 'pop-common': [0], 'pop-silver': [2], 'pop-rest': [1, 3] };
+function ticketPeek() {
+  const peek = frameDocument?.querySelector('.tut-ticket-peek');
+  return peek?.isConnected ? peek : null;
+}
 function syncTicketPeek() {
-  const peek = outer('ticket-peek');
   const focus = frameReady ? TICKET_PEEK[currentStep().id] : null;
-  peek.hidden = !focus;
-  if (!focus) return;
-  if (!peek.firstChild) {
-    peek.innerHTML = '<span class="tut-ticket-peek__label">Your ticket</span><div class="tut-ticket-peek__grid">'
-      + ACTIVE_TICKET_TRAITS.map((id, quadrant) => {
-        const badge = badgeDetail(id);
-        return '<img data-quadrant="' + quadrant + '" src="' + badge.image + '" alt="' + badge.name + '" title="' + badge.name + '">';
-      }).join('') + '</div>';
+  let peek = ticketPeek();
+  if (!focus) { if (peek) peek.hidden = true; return; }
+  if (!peek) {
+    // The app's own paper ticket, as the ticket pages show it.
+    peek = frameDocument.createElement('aside');
+    peek.className = 'tut-ticket-peek';
+    peek.setAttribute('aria-label', 'Your ticket');
+    peek.innerHTML = '<span class="tut-ticket-peek__label">Your ticket</span>';
+    peek.appendChild(frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.buildPaperTicket(ACTIVE_TICKET_TRAITS, false));
+    frameDocument.body.appendChild(peek);
   }
+  peek.hidden = false;
   peek.classList.toggle('has-focus', focus.length > 0);
-  for (const img of peek.querySelectorAll('img')) img.classList.toggle('is-focus', focus.includes(Number(img.dataset.quadrant)));
+  peek.querySelectorAll('.trait-quadrant').forEach((cell, quadrant) => cell.classList.toggle('is-focus', focus.includes(quadrant)));
   placeTicketPeek();
 }
 // Desktop: above the explainer, beside the board. Phone: above the board, where the
-// jackpot header sits.
+// jackpot header sits. The frame fills the window, so its coordinates are the page's.
 function placeTicketPeek() {
-  const peek = outer('ticket-peek');
-  if (peek.hidden) return;
+  const peek = ticketPeek();
+  if (!peek || peek.hidden) return;
   const size = peek.getBoundingClientRect(), gap = 10, topEdge = 50;
   let left, top;
   const board = frameQuery('#site-draw-board .replay-ticket')?.getBoundingClientRect();
@@ -1278,6 +1297,13 @@ function placeTicketPeek() {
   } else { peek.hidden = true; return; }
   peek.style.left = Math.round(Math.max(8, Math.min(innerWidth - size.width - 8, left))) + 'px';
   peek.style.top = Math.round(top) + 'px';
+}
+// The dimming is drawn over the frame: the ticket gets its own lit hole.
+function ticketPeekBox() {
+  const peek = ticketPeek();
+  if (!peek || peek.hidden) return null;
+  const r = peek.getBoundingClientRect();
+  return r.width ? { left: r.left - 2, top: r.top - 2, right: r.right + 2, bottom: r.bottom + 2 } : null;
 }
 function dgnCardBounds() {
   if (!DGN_GUIDES[currentStep().id]) return null;
@@ -1360,9 +1386,9 @@ function closePracticeWallet(confirm = false) {
     dispatch('buy'); tone('reveal');
   } else targetElement()?.focus({ preventScroll: true });
 }
-async function navigateTutorial(action) {
+async function navigateTutorial(action, target = null) {
   if (!frameReady || restoringPage) return;
-  const next = applyTutorialEvent(state, action);
+  const next = target || applyTutorialEvent(state, action);
   if (next.step === state.step) return;
   const generation = loadGeneration;
   restoringPage = true;
@@ -1465,6 +1491,9 @@ document.addEventListener('click', event => {
   else if (action === 'wallet-reject') closePracticeWallet();
   else if (outer('wallet-prompt').open) return;
   else if (action === 'previous' || action === 'next-page') void navigateTutorial(action);
+  else if (action === 'lesson-menu') toggleLessonMenu();
+  else if (action === 'expand-lesson') { lessonMenuOpen = lessonMenuOpen === Number(control.dataset.lesson) ? 0 : Number(control.dataset.lesson); renderLessonMenu(); }
+  else if (action === 'jump') { toggleLessonMenu(false); jumpToStep(Number(control.dataset.step)); }
   else if (action === 'restart') restartTutorial();
   else if (action === 'skip') void skipStep();
   else if (action === 'release-draw') { getAudioContext(); releaseDraw(); tone('spin'); render(); }
@@ -1474,10 +1503,65 @@ document.addEventListener('click', event => {
     dispatch(action); frameWindow?.__DEGENERUS_TUTORIAL_REVEAL__?.setSound?.(state.sound);
   } else if (frameReady) { getAudioContext(); dispatch(action); tone('tap'); }
 });
+// The lesson menu: each lesson starts from its welcome; its > lists the lesson's pages.
+let lessonMenuOpen = 0;
+const plainTitle = step => (step.sealedTitle || step.title || '').replace(/[.:]$/, '');
+function toggleLessonMenu(open = outer('lesson-menu').hidden) {
+  const menu = outer('lesson-menu');
+  menu.hidden = !open;
+  outer('coach-step').setAttribute('aria-expanded', String(open));
+  if (open) { lessonMenuOpen = currentStep().lesson; renderLessonMenu(); }
+}
+function renderLessonMenu() {
+  const menu = outer('lesson-menu');
+  const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  menu.innerHTML = TUTORIAL_LESSONS.map(({ lesson, subject }) => {
+    const locked = lesson > RELEASED_LESSONS;
+    const steps = TUTORIAL_STEPS.map((step, index) => ({ step, index })).filter(entry => entry.step.lesson === lesson);
+    const current = currentStep().lesson === lesson;
+    const open = lessonMenuOpen === lesson && !locked;
+    const head = '<div class="tut-lessons__lesson' + (current ? ' is-current' : '') + '">'
+      + '<button type="button" class="tut-lessons__name" data-action="jump" data-step="' + steps[0].index + '"' + (locked ? ' disabled' : '') + '>'
+      + '<span>Lesson ' + lesson + '</span>' + esc(subject) + (locked ? ' <em>Coming soon</em>' : '') + '</button>'
+      + (locked ? '' : '<button type="button" class="tut-lessons__expand' + (open ? ' is-open' : '') + '" data-action="expand-lesson" data-lesson="' + lesson
+        + '" aria-expanded="' + open + '" aria-label="Lesson ' + lesson + ' steps">&gt;</button>') + '</div>';
+    if (!open) return head;
+    return head + '<ol class="tut-lessons__steps">' + steps.map(({ step, index }, page) => {
+      const label = page === 0 ? 'Welcome' : page === steps.length - 1 ? 'Lesson complete' : page + '. ' + plainTitle(step);
+      return '<li><button type="button" data-action="jump" data-step="' + index + '"' + (index === state.step ? ' class="is-current" aria-current="step"' : '') + '>' + esc(label) + '</button></li>';
+    }).join('') + '</ol>';
+  }).join('');
+  placeLessonMenu();
+}
+// Below the coach's header, or above it when the coach sits low (phones dock it at the bottom).
+function placeLessonMenu() {
+  const menu = outer('lesson-menu');
+  if (menu.hidden) return;
+  const anchor = outer('coach-step').getBoundingClientRect(), coach = outer('coach').getBoundingClientRect();
+  const width = Math.min(340, innerWidth - 20);
+  const left = Math.max(10, Math.min(innerWidth - width - 10, coach.left));
+  menu.style.width = width + 'px'; menu.style.left = left + 'px';
+  const below = innerHeight - anchor.bottom - 16, above = anchor.top - 16;
+  if (below >= Math.min(menu.scrollHeight, 360) || below >= above) {
+    menu.style.top = (anchor.bottom + 6) + 'px'; menu.style.bottom = 'auto'; menu.style.maxHeight = below + 'px';
+  } else {
+    menu.style.top = 'auto'; menu.style.bottom = (innerHeight - anchor.top + 6) + 'px'; menu.style.maxHeight = above + 'px';
+  }
+}
+// A page opens as Back opens one: as if arriving for the first time, from its checkpoint.
+function jumpToStep(index) {
+  if (!Number.isInteger(index) || index === state.step || (TUTORIAL_STEPS[index]?.lesson || 99) > RELEASED_LESSONS) return;
+  getAudioContext(); tone('tap');
+  void navigateTutorial('jump', hydrateTutorialState({ version: TUTORIAL_STATE_VERSION, step: index, furthestStep: index, sound: state.sound }));
+}
+document.addEventListener('pointerdown', event => {
+  if (!outer('lesson-menu').hidden && !event.target.closest('[data-bind="lesson-menu"], [data-bind="coach-step"]')) toggleLessonMenu(false);
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !outer('lesson-menu').hidden) toggleLessonMenu(false); });
 outer('wallet-prompt').addEventListener('cancel', event => {
   event.preventDefault(); closePracticeWallet();
 });
-window.addEventListener('resize', () => { paintDgnChart(); syncCoachHeight(); updateSpotlight(); positionWalletCoach(); fitBadgePanel(); placeTicketPeek(); });
+window.addEventListener('resize', () => { paintDgnChart(); syncCoachHeight(); updateSpotlight(); positionWalletCoach(); fitBadgePanel(); placeTicketPeek(); placeLessonMenu(); });
 // The game moves things after a page renders (a toast slides in, a panel fills in): the
 // spotlight follows what it lights.
 let spotlightKey = '';
@@ -1488,7 +1572,7 @@ setInterval(() => {
     key = [spotlightElement(), extraSpotlightElement()].map(node => {
       const box = node?.getBoundingClientRect();
       return box ? [box.left, box.top, box.width, box.height].map(Math.round).join(',') : '';
-    }).join('|') + '|' + (activeRevealKind ? Object.values(dgnCardBounds() || {}).map(Math.round).join(',') : '');
+    }).join('|') + '|' + Object.values(ticketPeekBox() || {}).map(Math.round).join(',') + '|' + (activeRevealKind ? Object.values(dgnCardBounds() || {}).map(Math.round).join(',') : '');
   } catch { return; }
   if (key !== spotlightKey) { spotlightKey = key; updateSpotlight(); }
   placeTicketPeek();

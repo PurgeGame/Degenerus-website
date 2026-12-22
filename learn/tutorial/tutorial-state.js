@@ -285,7 +285,7 @@ const LESSON_2_STEPS = [
       draw: { title: 'Drawing the currency.', copy: 'Your 3 points pay in whichever currency it lands on.' },
     } },
   { id: 'l2-complete', title: 'Lesson complete.',
-    copy: 'You spent 1.25 ETH and 100 FLIP on five large Luckboxes and a Degenerette card, and received 12,700 FLIP as a bonus for buying in with recycled winnings and completing both daily quests.\nThe boxes held 14 Level 5 tickets, 16,600 FLIP and a whale pass boon, 15.9M DGNRS, entries into tomorrow’s Craps Battles, and a Degenerette card that returned 0.1281 ETH.',
+    copy: 'You spent 1.25 ETH and 100 FLIP on five large Luckboxes and a Degenerette card, and received 12,500 FLIP as a bonus for buying in with recycled winnings, plus another 200 for completing both daily quests.\nThe boxes held 14 Level 5 tickets, 16,600 FLIP and a whale pass boon, 15.9M DGNRS, entries into tomorrow’s Craps Battles, and a Degenerette card that returned 0.1281 ETH.',
     hint: '', action: 'next-lesson', cta: 'Next: Lesson 3', more: '/learn/lootboxes/' },
 ];
 const LESSON_3_STEPS = [

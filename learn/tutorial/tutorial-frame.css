@@ -162,3 +162,17 @@ html[data-degenerus-tutorial] .rvl-lootbox-flight--revealing .rvl-lootbox-flight
 html[data-degenerus-tutorial].tutorial-closeup :is(.unified-nav .nav-right, .mpager-dock) { visibility: hidden; }
 /* Once every bubble on the card is open, REVEAL CARD has nothing left to do. */
 html[data-degenerus-tutorial] reveal-overlay:not(:has(.dgn-pop__cell:not(.is-open))) .dgn-pop__all { visibility: hidden; }
+/* Lesson 2's whale pass boon: the whale mark, wider than the square badge it replaces, in the up arrow's shaft. */
+html[data-degenerus-tutorial] reveal-overlay .rvl-card--boon[data-boon-product="whale"] .rvl-card-icon img { width: 66%; height: 44%; object-fit: contain; bottom: 2%; }
+/* Lesson 1's bubble pages: the player's paper ticket, to compare with the board. Each pop page
+   brings forward the badges in the quadrants it pops. */
+html[data-degenerus-tutorial] .tut-ticket-peek { position: fixed; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px 10px; border: 1px solid rgba(226, 184, 106, 0.65); border-radius: 12px; background: linear-gradient(168deg, rgba(36, 18, 32, 0.96), rgba(16, 11, 22, 0.98) 72%); box-shadow: rgba(0, 0, 0, 0.6) 0px 12px 30px; pointer-events: none; }
+html[data-degenerus-tutorial] .tut-ticket-peek[hidden] { display: none; }
+html[data-degenerus-tutorial] .tut-ticket-peek__label { color: #ffd97d; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; line-height: 1; text-transform: uppercase; }
+html[data-degenerus-tutorial] .tut-ticket-peek .rvl-paper { width: 118px; }
+html[data-degenerus-tutorial] .tut-ticket-peek .trait-quadrant img { transition: opacity 0.25s, filter 0.25s; }
+html[data-degenerus-tutorial] .tut-ticket-peek.has-focus .trait-quadrant:not(.is-focus) img { opacity: 0.25; filter: grayscale(0.8); }
+@media (max-width: 760px) {
+  html[data-degenerus-tutorial] .tut-ticket-peek { padding: 6px 8px 8px; gap: 5px; }
+  html[data-degenerus-tutorial] .tut-ticket-peek .rvl-paper { width: 86px; }
+}
