@@ -32,17 +32,8 @@
     <li>See or pick results</li>
   </ul>
 
-  <h2>What the creator gets</h2>
-  <p>There's no rake. All the ETH from tickets and luckboxes goes into the game. The creator gets:</p>
-  <ul>
-    <li><strong>Reward for building the game:</strong> 25% of the money raised in <a href="/learn/presale-boxes/">Degenesis</a>, the launch event. It has to be spent in the game, on tickets, luckboxes or whale passes</li>
-    <li><strong>Staking:</strong> 25% of the yield earned on the game's staked ETH</li>
-    <li><strong>DGNRS:</strong> 20% of the supply. A quarter of that comes at launch and the rest over the first 30 levels</li>
-    <li><strong>FLIP:</strong> 200,000 a day for the first 20 days, which has to survive the daily <a href="/learn/coinflip/">coinflip</a>, plus half the <a href="/learn/affiliates/">commission</a> on players nobody referred</li>
-    <li><strong>Craps:</strong> 20 free day passes, plus a comp budget worth about 2% of what players bring to craps battles. Comps can only be used for free entries and battle prizes</li>
-    <li><strong>A deity pass</strong></li>
-    <li><strong>Unclaimed money:</strong> a share of whatever nobody claims <a href="#game-ends">if the game ever ends</a></li>
-  </ul>
+  <h2>No rake</h2>
+  <p>All the ETH from tickets and luckboxes goes into the game. See <a href="/learn/creator/">what the creator gets</a>.</p>
 
   <h2>How the randomness works</h2>
   <p>Results come from <a href="https://chain.link/vrf">Chainlink VRF</a>, an outside service whose random numbers come with proof that nobody tampered with them. Every bet is locked in before its random number is requested. By the time anyone can see the number, it's too late to bet on it.</p>
@@ -53,7 +44,7 @@
     <li>Run custom craps battles</li>
     <li>Sell extra afKing subscriptions (a convenience feature with no claim on prize money) once the 5,000 free ones are gone, up to 10,002 in total</li>
     <li>Help fund <a href="/learn/liquidation/">account loans</a></li>
-    <li>Choose the charities that <a href="/learn/sdgnrs/">sDGNRS</a> holders vote on</li>
+    <li>Choose the charities that <a href="/learn/sdgnrs/">sDGNRS</a> holders vote to fund, three of which can't be changed once chosen</li>
     <li>Convert up to 20% of their DGNRS, which can be sold but can't vote, into sDGNRS, which can vote but can't be sold</li>
     <li>Handle upkeep: staking spare ETH, timing extra random number requests, and NFT art</li>
   </ul>
@@ -72,7 +63,11 @@
   <p class="fine">The 30 days and the year both start once the final jackpot is paid. Unused Chainlink funds also go to the creator.</p>
 
   <h2>Emergency failsafes</h2>
-  <p><strong>If Chainlink stops working,</strong> the game stalls until it recovers or is replaced. The creator can propose a replacement after 44 hours, and anyone with 0.5% of player-held sDGNRS can after seven days. sDGNRS holders have to approve it. A bad replacement could control future results, so this vote matters.</p>
+  <p><strong>If Chainlink stops working,</strong> the game stalls until it recovers or is replaced. The creator can propose a replacement after 44 hours, and anyone with 0.5% of player-held sDGNRS can after seven days. sDGNRS holders have to approve it.</p>
+  <p>This is the most fragile part of the game, but it's necessary. Without it, a permanent Chainlink failure would end the game, because 14 days without a random number triggers the ending. With it, the game can switch to a replacement and keep going.</p>
+  <p>A hostile replacement could supply chosen numbers instead of random ones and hand every jackpot to whoever it likes. That's the worst thing that could happen to the game, so it can't be done without a vote of sDGNRS holders, and that vote can't even start unless Chainlink has already stopped working. If Chainlink recovers before a replacement is approved, the vote is cancelled.</p>
+  <p>sDGNRS is soulbound, meaning it can't be sold or transferred. All of it is earned by playing the game, except what the creator converts from DGNRS, which is capped at 4% of the original supply. Its holders are the people with the most reason to reject a corrupt replacement.</p>
+  <p>To pass, a replacement needs more votes for than against. It also needs support from 50% of voting sDGNRS at first, falling to 5% over seven days so the game can't stay stuck. If you hold sDGNRS, vote against anything suspicious.</p>
   <p><strong>If the game gets wildly popular,</strong> the creator can raise ticket prices for future levels, at least three levels ahead. It only unlocks when a level's prize pool is worth at least 20 million tickets. Tickets already held for those levels are scaled down to match the new price, so everyone keeps the same share of the prizes.</p>
 
   <h2>WWXRP (Worthless Wrapped XRP)</h2>
