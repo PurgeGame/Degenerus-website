@@ -156,3 +156,7 @@ html[data-degenerus-tutorial] .rvl-lootbox-flight--revealing .rvl-lootbox-flight
 @media (prefers-reduced-motion: reduce) {
   html[data-degenerus-tutorial] .rvl-stage .rvl-vessel--lootbox .rvl-chest-lid { transition: none; }
 }
+
+/* Closeup pages (the ticket and its badges) hide the game's own menus: the account tools, Discord
+   and settings in the top bar, and the phone's page dock. */
+html[data-degenerus-tutorial].tutorial-closeup :is(.unified-nav .nav-right, .mpager-dock) { visibility: hidden; }

@@ -110,6 +110,8 @@ function render(scroll = false) {
   // coinflip result keep pointing at the bet that won or lost instead.
   document.body.classList.toggle('is-finale', complete && step.action === 'next-lesson' && !COIN_STEPS.has(step.id));
   document.body.classList.toggle('is-badges', BADGE_STEPS.has(step.id));
+  // Closeup pages (the ticket and its badges) hide the game's own menus (tutorial-frame.css).
+  frameDocument?.documentElement.classList.toggle('tutorial-closeup', BADGE_STEPS.has(step.id));
   document.body.classList.toggle('is-frame-battle', battleTableOpen());
   setOuterText('coach-subject', TUTORIAL_LESSONS.find(entry => entry.lesson === step.lesson).subject);
   // Each lesson counts its own pages: the welcome is not a step, the last page completes it.
@@ -162,7 +164,10 @@ function render(scroll = false) {
   const badges = frameQuery('[data-bind="badges"]');
   if (badges) {
     badges.hidden = !BADGE_STEPS.has(step.id);
-    if (BADGE_STEPS.has(step.id)) renderBadgeLesson(badges, step.id, state.selectedBadgeId, frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.buildPaperTicket, { opened: !sealed });
+    if (BADGE_STEPS.has(step.id)) {
+      renderBadgeLesson(badges, step.id, state.selectedBadgeId, frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.buildPaperTicket, { opened: !sealed });
+      fitBadgePanel();
+    }
   }
   paintDgnChart();
   if (frameReady) {
@@ -213,6 +218,23 @@ function renderCoachMore(step) {
     anchor.textContent = link.label;
     host.append(anchor);
   });
+}
+// The closeup panel never scrolls: when a phone's coach leaves it too little room, its content is
+// scaled down to fit (the art and fonts load late, so it is fitted again once they have).
+let badgeFitTimers = [];
+function fitBadgePanel() {
+  const panel = frameQuery('[data-bind="badges"]');
+  badgeFitTimers.forEach(clearTimeout);
+  const fit = () => {
+    if (!panel || panel.hidden) return;
+    for (const child of panel.children) child.style.zoom = '';
+    for (let pass = 0; pass < 3 && panel.scrollHeight > panel.clientHeight + 1; pass++) {
+      const zoom = Number(panel.firstElementChild?.style.zoom || 1) * panel.clientHeight / panel.scrollHeight * 0.99;
+      for (const child of panel.children) child.style.zoom = String(Math.max(0.55, zoom));
+    }
+  };
+  fit();
+  badgeFitTimers = [300, 1200].map(delay => setTimeout(fit, delay));
 }
 function syncCoachHeight() {
   const coachHeight = outer('coach').getBoundingClientRect().height + 'px';
@@ -909,13 +931,28 @@ function spotlightElement() {
 // and the quest cards).
 const QUEST_STEPS = new Set(['quest', 'l2-quests-done']);
 function extraSpotlightElement() {
-  if (QUEST_STEPS.has(currentStep().id)) return frameQuery('.quest-banner');
+  // The quest panel itself: on a phone its page goes on to show the referral strip below it.
+  if (QUEST_STEPS.has(currentStep().id)) return frameQuery('.quest-banner app-quest-panel') || frameQuery('.quest-banner');
   return null;
 }
 // One dim with a rounded hole per lit box, so neither box darkens the other.
 function paintSpotlightDim(boxes) {
   const dim = outer('spot-dim');
   if (!boxes.length) { dim.classList.remove('is-visible'); return; }
+  // Overlapping holes would cancel each other under the even-odd fill and dim what both light,
+  // so boxes that touch are lit as one.
+  boxes = boxes.map(box => ({ ...box }));
+  for (let merged = true; merged;) {
+    merged = false;
+    for (let i = 0; i < boxes.length && !merged; i++) for (let j = i + 1; j < boxes.length && !merged; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) {
+        boxes.splice(j, 1);
+        boxes[i] = { left: Math.min(a.left, b.left), top: Math.min(a.top, b.top), right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) };
+        merged = true;
+      }
+    }
+  }
   const hole = ({ left, top, right, bottom }) => {
     const r = Math.min(12, (right - left) / 2, (bottom - top) / 2);
     return 'M' + (left + r) + ' ' + top + 'H' + (right - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + right + ' ' + (top + r)
@@ -1348,7 +1385,21 @@ document.addEventListener('click', event => {
 outer('wallet-prompt').addEventListener('cancel', event => {
   event.preventDefault(); closePracticeWallet();
 });
-window.addEventListener('resize', () => { paintDgnChart(); syncCoachHeight(); updateSpotlight(); positionWalletCoach(); });
+window.addEventListener('resize', () => { paintDgnChart(); syncCoachHeight(); updateSpotlight(); positionWalletCoach(); fitBadgePanel(); });
+// The game moves things after a page renders (a toast slides in, a panel fills in): the
+// spotlight follows what it lights.
+let spotlightKey = '';
+setInterval(() => {
+  if (!frameReady || document.hidden) return;
+  let key = '';
+  try {
+    key = [spotlightElement(), extraSpotlightElement()].map(node => {
+      const box = node?.getBoundingClientRect();
+      return box ? [box.left, box.top, box.width, box.height].map(Math.round).join(',') : '';
+    }).join('|');
+  } catch { return; }
+  if (key !== spotlightKey) { spotlightKey = key; updateSpotlight(); }
+}, 250);
 window.addEventListener('pagehide', () => { releaseDraw(); clearActiveReveal(); });
 frame.addEventListener('load', onFrameLoad);
 frame.src = FRAME_URL;
