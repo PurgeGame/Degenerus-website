@@ -190,8 +190,7 @@ function sealedCopy(step) {
 function renderCoachMore(step) {
   const host = outer('coach-more');
   if (!host) return;
-  // The guides are offline while the published preview runs.
-  const links = PREVIEW_RELEASE ? [] : tutorialMoreLinks(step);
+  const links = tutorialMoreLinks(step);
   const key = links.map(link => link.href + '|' + link.label).join(';');
   if (key === renderedMoreKey) return;
   renderedMoreKey = key;
