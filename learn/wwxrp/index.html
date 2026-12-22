@@ -32,13 +32,9 @@
     path, those percentages are not monetary returns.</p>
 
   <h2>The daily burn draw</h2>
-  <p>Burn at least 25 WWXRP to enter that day's draw. Your weight is the whole WWXRP you burned, scaled by your
-    degen score, and you can enter as many times a day as you like. A WWXRP <a href="/learn/boons/">boon</a>
-    adds 4%, 8%, or 12% to one burn's weight; the burn itself is unchanged. Each day rolls two gates: a 1-in-365 BIG
-    prize, and failing that a 1-in-30 SMALL prize. When a gate hits and the winning bucket holds entries, one
-    weighted entrant takes it. BIG pays 100,000 FLIP, SMALL pays 10,000 FLIP, both credited as a
-    <a href="/learn/coinflip/">coinflip</a> stake rather than a wallet payout. A win has to be claimed within two days of the draw; anyone can submit the claim, and it always pays the winner. An empty winning bucket is a dud
-    day, so the joke token still has to show up to win.</p>
+  <p>Burn at least 25 WWXRP to enter the day's draw. Whole-token burn weight scales with degen score, and a boon can add 4%, 8% or 12% to one burn's weight. Each day tries a 1-in-365 BIG gate, then a 1-in-30 SMALL gate if BIG misses. A selected bucket must contain entries: an empty bucket pays nothing. BIG credits 100,000 FLIP and SMALL 10,000 FLIP into the daily Coinflip.</p>
+
+  <p>For an entry on logical day D, the result belongs to D+1. Claim while the latest resolved daily result is D+1 or D+2; once D+3 resolves, the claim is closed. Anyone can submit the claim, but it credits the winner. This is a result-based window, not a promise of 48 wall-clock hours.</p>
 
   <h2>The century incinerator</h2>
   <p>Every hundredth level triggers a special event. WWXRP burned during a century's x99 jackpot days or x00 purchase phase can turn into FLIP,
@@ -67,8 +63,8 @@
         1)</td>
     </tr>
     <tr>
-      <td><a href="/learn/presale-boxes/">Presale boxes</a></td>
-      <td>A 1-in-10 roll pays a flat 1 WWXRP, whatever the box cost</td>
+      <td><a href="/learn/presale-boxes/">Degenesis</a></td>
+      <td>A 10% primary roll pays 1 WWXRP credit regardless of order size; dust and depleted-allocation fallbacks can also pay WWXRP</td>
     </tr>
     <tr>
       <td>A skipped <a href="/learn/baf/">Big-Ass Flip</a></td>

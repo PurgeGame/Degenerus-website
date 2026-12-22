@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Presale Boxes · Degenerus Mechanics</title>
+  <title>Degenesis · Degenerus Mechanics</title>
   <meta name="description"
-    content="Presale boxes are a play-gated early sale capped at 50 ETH of total box volume, with FLIP, DGNRS, or WWXRP outcomes." />
+    content="Degenesis: seven logical launch-day cohorts, earned purchase credit, random FLIP, sDGNRS and WWXRP rewards, plus four equal proceeds allocations." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -20,62 +20,39 @@
 
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
-  <h1>Presale Boxes</h1>
-  <p class="lede">A capped early-sale mechanic. Spend on the game while the window is open and you earn credit toward a box; the
-    earliest boxes are the richest ones anybody will ever open.</p>
+<h1>Degenesis</h1>
+  <p class="lede">The launch sale runs for seven logical game days. Playing earns permission to buy in; a separate payment buys an order in that day's reward cohort.</p>
 
-  <h2>You cannot just buy one</h2>
-  <p>Box capacity is earned rather than purchased. Every ETH spent on tickets, luckboxes, foil packs and passes while the
-    window is open earns a quarter of its value in box credit, and the credit is what buys the box. Taking the whole
-    50 ETH tranche means putting 200 ETH into the game itself.</p>
+  <h2>Credit opens the door</h2>
+  <p>Eligible ticket, luckbox, foil-pack, lazy-pass, whale-pass and deity-pass purchase value earns 25% as Degenesis credit during the window. Credit is an allowance, not money: spending 1 ETH on eligible purchases permits up to 0.25 ETH of Degenesis orders, which you pay for separately. Automated afKing buys do not earn this credit.</p>
+  <p>The seven cohorts occupy logical days 2 through 8. The main game starts on day 9. These days advance with the game's daily randomness process, so a stalled request can stretch the window in wall-clock time. There is no 50 ETH lifetime sales cap.</p>
 
-  <h2>Earliest is richest</h2>
-  <p>The DGNRS inside is front-loaded, so the boxes bought at the start of the window hold materially more than the
-    ones bought at the end. The schedule is public before the window opens.</p>
+  <h2>What an order rolls</h2>
+  <table>
+    <tr><th>Chance</th><th>Primary result</th></tr>
+    <tr><td>50%</td><td>A FLIP-valued reward. Half of these results convert into Craps day passes; large capped pass awards can leave a remainder as Coinflip credit</td></tr>
+    <tr><td>40%</td><td>sDGNRS from the launch allocation, scaled by your order's share of the day's volume and a random multiplier</td></tr>
+    <tr><td>10%</td><td>WWXRP credit; dust outcomes or an exhausted sDGNRS allocation can also fall back to WWXRP</td></tr>
+  </table>
+  <p>Each order also rolls up to three boons. Their combined budget is 20% of the order, capped at 1 ETH, with prices normalized to level 1. Those rolls are additional to the primary result.</p>
+
+  <h2>Earlier helps; the cohort still matters</h2>
+  <p>The FLIP schedule declines across the seven days. A bonus also fades over the first six hours from each cohort's opening request, while larger total daily volume dilutes the reward per ETH. The sDGNRS side shares a 100 billion-token launch allocation across the cohorts. Your share depends on that day's volume and available inventory, so buying earlier does not guarantee a richer outcome.</p>
 
   <h2>Where the money goes</h2>
-  <p>If the full 50 ETH sells, 40 ETH routes to the vault and 10 ETH to sDGNRS claimable backing. The Vault's
-    separate DGNRS allocation vests through level 30, which is the mechanism that keeps the Vault's owner holding an
-    interest in the game still being alive at level 30.</p>
-
-  <h2>The exact numbers</h2>
-  <p><strong>The deal</strong></p>
   <table>
-    <tr>
-      <td>Access</td>
-      <td>Box credit only: 25% of eligible ticket, luckbox, foil-pack, lazy-pass, whale-pass, and deity-pass purchase
-        value while the window is open</td>
-    </tr>
-    <tr>
-      <td>Minimum box</td>
-      <td>0.01 ETH</td>
-    </tr>
-    <tr>
-      <td>Lifetime cap</td>
-      <td>50 ETH, then closed forever</td>
-    </tr>
-    <tr>
-      <td>Contents</td>
-      <td>50% FLIP, half of it paid as Craps day passes / 40% DGNRS / 10% WWXRP, selected by a verifiable random roll</td>
-    </tr>
-    <tr>
-      <td>DGNRS curve</td>
-      <td>The first 10 ETH of boxes pay 3x the base DGNRS rate, stepping down to 1x by the final tier</td>
-    </tr>
-    <tr>
-      <td>The closing box</td>
-      <td>The closing box burns every DGNRS left in the presale pool</td>
-    </tr>
-    <tr>
-      <td>Proceeds</td>
-      <td>80% vault, 20% <a href="/learn/sdgnrs/">sDGNRS</a></td>
-    </tr>
+    <tr><th>Share</th><th>Destination</th></tr>
+    <tr><td>25%</td><td>Futurepool</td></tr>
+    <tr><td>25%</td><td>The segregated yield and insurance accumulator</td></tr>
+    <tr><td>25%</td><td>A restricted Vault purchase budget</td></tr>
+    <tr><td>25%</td><td>sDGNRS's prepaid afKing balance</td></tr>
   </table>
+  <p>The Vault's budget can fund permitted game purchases for any allocated recipient account. Governance chooses the recipient, but cannot withdraw this budget as cash during the live game. At GAMEOVER, the unused budget is released to the Vault and the sDGNRS prepaid balance is released to sDGNRS.</p>
+  <p class="fine">Minimum order: 0.01 ETH, in 0.0001 ETH increments. Orders need both available credit and payment. Degenesis orders pay no affiliate commission.</p>
 
   <div class="cta">
     <strong>The credit comes from playing.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Tickets, luckbox, and pass purchases earn it while the window
-      is open.</p>
+    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Eligible purchases earn credit during the seven-day launch window. The order itself needs a separate payment.</p>
     <a class="btn" href="/learn/tickets/">Tickets</a>
     <a class="btn ghost" href="/learn/lootboxes/">Luckbox</a>
   </div>

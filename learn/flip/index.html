@@ -21,8 +21,7 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>FLIP</h1>
-  <p class="lede">FLIP is the protocol's reward token and its burn token. It is earned by playing and it is destroyed by playing,
-    and the thing it always buys is a ticket.</p>
+  <p class="lede">FLIP is the protocol's reward and burn token. It is earned by playing and destroyed by playing, with a fixed ticket redemption rate during each level's redemption window.</p>
 
   <h2>Where FLIP comes from</h2>
   <p>Protocol reward paths mint FLIP through affiliate commissions, quests, coinflip bonuses, jackpot side-prizes,
@@ -35,11 +34,7 @@
     multiplier. Red, it burns.</p>
 
   <h2>The ratchet</h2>
-  <p>1,000 FLIP redeems for one ticket during each level's redemption window, the stretch from the moment the
-    pool hits its target through the jackpot days, so FLIP's utility value rides the
-    ticket price curve. A stash earned at level 3 buys the same tickets at level 90, when each one costs 16x more ETH.
-    If FLIP trades below that utility benchmark, buyers may prefer FLIP-funded tickets. Whether market arbitrage
-    closes the gap still depends on liquidity, timing, ticket demand, and game risk.</p>
+  <p>1,000 FLIP redeems for one ticket once the purchase pool exceeds its target and through the eligible jackpot window. Its ticket utility follows the ETH ticket-price curve: at level 90, a ticket costs sixteen times its level-3 ETH price. Whether a market price tracks that utility depends on liquidity, timing, demand and game risk.</p>
 
   <h2>The exact numbers</h2>
   <p><strong>Where FLIP goes to die</strong></p>
@@ -63,7 +58,7 @@
     </tr>
     <tr>
       <td>RNG nudge</td>
-      <td>100 FLIP, compounding 50% per nudge already queued</td>
+      <td>100 FLIP initially, increasing 50% per queued nudge with integer rounding; affects only the daily Coinflip</td>
     </tr>
     <tr>
       <td>Decurse a cursed player</td>
@@ -74,6 +69,8 @@
       <td>200 FLIP</td>
     </tr>
   </table>
+
+  <p>A growth <a href="/learn/side-bets/">side bet</a> burns 1,000 FLIP. Nudge burns change the daily Coinflip input only: they do not reshuffle jackpots, BAF, boxes or other raw-word draws. Coinflip stakes and auto-rebuy carry have a 90-resolved-day settlement window.</p>
 
   <div class="cta">
     <strong>Earning FLIP is a job. Several, actually.</strong>

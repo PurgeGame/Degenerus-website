@@ -21,8 +21,7 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>The Jackpots</h1>
-  <p class="lede">The game runs in levels. While a level's pool fills, draws pay out every single day. When it
-    fills, the whole pool goes out the door and the next level starts.</p>
+  <p class="lede">The game runs in levels. During the main game, purchase-phase draws reward ticket holders while the pool fills. The jackpot phase then distributes the active budget across ETH prizes and future tickets before the next level begins.</p>
 
   <iframe class="embed" src="/learn/demos/jackpot.html" style="height: 560px;" loading="lazy"
     title="Interactive jackpot draw demo"></iframe>
@@ -30,19 +29,14 @@
     bubbles to reveal prizes.</p>
 
   <h2>The level cycle</h2>
-  <p>During the <strong>purchase phase</strong>, ticket sales fill the level's prize pool. The moment it reaches what
-    the previous level <em>raised</em>, the <strong>jackpot phase</strong> begins and pays that pool out. So each
-    level has to match the one before it, which is what makes the ladder climb.</p>
+  <p>During the <strong>purchase phase</strong>, ticket sales fill the prize pool toward its target. Once the pool exceeds that target, the advance process closes purchases and starts the jackpot phase. Mining transactions move each stage forward; reaching a target alone does not execute a draw.</p>
   <p>After an x00 century level the target resets to 40% of the futurepool, and ticket prices drop back to 0.04
     ETH. The ladder begins again from the bottom rather than climbing forever. What does not reset is the
     century itself: each x00 has to clear a multiple of the previous century's pool, so the cycles keep growing even
     as the levels inside them get cheap again.</p>
 
   <h2>Nothing waits for the level to finish</h2>
-  <p>A level can take days or weeks, but the game does not go quiet while it fills. Every purchase-phase day runs
-    its own draws out of the futurepool, so a ticket bought early is not a bet parked until the level ends. It is
-    working the entire time, and it accumulates more draws the longer the level takes. Slow levels are better for
-    the people already holding tickets, not worse.</p>
+  <p>Purchase-phase draws run on logical game days. After level 1, the futurepool funds a daily drip; level 1 instead has a trait-matched FLIP draw once the main game begins on day 9. Buying early creates more opportunities to participate if the level lasts longer, alongside the risk that it never completes.</p>
 
   <h2>Who wins</h2>
   <p>Winners are ticket holders whose <a href="/learn/tickets/">traits</a> match the drawn ones. Each bucket's slice
@@ -108,13 +102,12 @@
     </tr>
     <tr>
       <td>1 solo winner</td>
-      <td>The largest single share: 40% of the day's pool on days 1&ndash;2, 60% on the day-3 finale</td>
+      <td>The largest single ETH share: the remainder after the other buckets, typically 40% of the ETH portion on days 1&ndash;2, and 60% on the finale</td>
     </tr>
   </table>
-  <p class="fine">Base winner counts scale with the ETH budget; the solo slot stays one winner. Which quadrant is
-    solo is random, with gold drawn traits favored when present. The jackpot phase runs three days; a level whose pool
-    fills within a day runs it all in one (turbo). Every x5 level except x95 also runs turbo, and its jackpot day
-    feeds the <a href="/learn/decimator/">Decimator</a>.</p>
+  <p class="fine">Base winner counts scale with the ETH budget; the solo slot stays one winner. Its quadrant is random, favoring gold drawn traits when present. On a jackpot-phase ETH draw with no active Decimator plan, a drawn Orange King (Cards, orange King) moves half of Cards' share to the solo quadrant, or, when Cards is the solo quadrant, half of each other quadrant's share to Cards. The phase normally runs three logical days. An eligible fast-fill level can compress it into one; x0 milestones are excluded from that early turbo rule. Every x5 level except x95 also runs turbo and feeds the <a href="/learn/decimator/">Decimator</a>.</p>
+
+  <p class="fine">The <a href="/learn/degenerette/">Degenerette hero</a> can override one non-Dice symbol in the daily draw, except in a quadrant reserved for an armed golden ticket. Colors remain random. No eligible prior-day wagers means no hero override.</p>
 
   <div class="cta">
     <strong>Then there are the big ones.</strong>

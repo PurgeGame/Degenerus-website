@@ -26,17 +26,15 @@
 
   <h2>One level</h2>
   <p>A level is the game's basic loop, and it has no fixed length. During the <strong>purchase phase</strong>, sales
-    fill the prize pool toward a target: whatever the previous level raised. The moment the target is met, the
+    fill the prize pool toward a target: whatever the previous level raised. Once the target is exceeded and the advance process closes purchases, the
     <strong>jackpot phase</strong> runs three days of trait draws, one day at turbo levels, that pay out the active pool, partly as ETH
     and partly as next-level tickets. Then the level advances and the prior level's tickets expire.</p>
-  <p>A fast level compresses the whole loop into days. A slow one leans on the drip, which can close a funded level's
-    gap by itself over time. The only hard boundary is the deadline: 30 days without completion at any level past
-    the first ends the game, the scenario covered in <a href="/learn/endgame/">the endgame</a>.</p>
+  <p>A fast level compresses the loop into a few processed days. A slower level can receive purchase-phase drips. If its target remains unmet beyond the 30-logical-day purchase deadline, the ordinary ending can trigger. The opening level starts that clock on day 9, after Degenesis. A separate 14-wall-clock-day randomness stall can end the game across phases; see <a href="/learn/endgame/">the endgame</a>.</p>
 
   <h2>One hundred levels</h2>
   <p>The century is the game's season. Ticket prices climb a ladder inside it, 0.04 ETH at x01 up to 0.16 by x90, and
     each level's pool target must beat the last, so both stakes and jackpots ratchet upward for a hundred levels.
-    Because 1,000 FLIP always buys one ticket while the ETH price climbs, FLIP's purchasing power rises 6x inside
+    Because 1,000 FLIP buys one ticket during its redemption window while the ETH price climbs, FLIP's purchasing power rises 6x inside
     every cycle, 24x from level 1 to the first century.</p>
   <p>The result is by far the largest scheduled payout of the cycle, funded by a hundred levels of accumulated
     growth. After the crescendo, the ladder resets: tickets drop back to 0.04 ETH, the next target is set at
@@ -51,15 +49,15 @@
 
   <h2>The exact numbers</h2>
   <p><strong>One day</strong></p>
-  <p>Everything in Degenerus settles on a daily tick. Each processed day brings:</p>
+  <p>Many mechanics share a logical daily tick. A new daily request can advance it after the previous day's work finishes and a later 22:57 UTC wall-day boundary has passed; missed wall days are not replayed as catch-up days. Boxes and redemptions can also use mid-day requests. Each processed daily cycle brings:</p>
   <table>
     <tr>
       <td>The <a href="/learn/coinflip/">communal coinflip</a></td>
-      <td>Every FLIP reward earned that day, and every manual stake, rides one 50/50 for the whole game</td>
+      <td>Most FLIP rewards and manual stakes share a daily 50/50 result; some reward paths settle separately</td>
     </tr>
     <tr>
       <td>Two <a href="/learn/quests/">quest</a> slots</td>
-      <td>100 FLIP each; completing both adds 2 to your quest streak per day, worth one score point, uncapped</td>
+      <td>100 FLIP per completion; two completions add two streak steps, worth one raw score point. Total score and reward curves have caps</td>
     </tr>
     <tr>
       <td>The drip</td>
@@ -89,8 +87,7 @@
   <table>
     <tr>
       <td><a href="/learn/baf/">Big Ass Flip</a></td>
-      <td>At every x0 transition, a winning daily coinflip pays out 10% of the futurepool across coinflip leaders
-        and ticket samples, 20% at level 50 and x00; a losing one rolls it forward. The leaderboard resets each window</td>
+      <td>At each x0 transition, its own 50/50 roll can distribute 10% of the futurepool, or 20% at level 50 and x00. A loss leaves the funds in the futurepool. Coinflip nudges do not affect this roll</td>
     </tr>
     <tr>
       <td><a href="/learn/decimator/">The Decimator</a></td>
@@ -133,6 +130,8 @@
         tickets per player</td>
     </tr>
   </table>
+
+  <p class="fine">Degenesis occupies logical days 2&ndash;8; the main game begins on day 9. The one-time protocol FLIP seed runs on days 2&ndash;21 and never restarts at a century boundary.</p>
 
   <div class="cta">
     <strong>The crescendo pays the people already playing.</strong>

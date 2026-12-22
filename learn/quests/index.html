@@ -25,10 +25,7 @@
     directly by the odds and payout curves, so it is money.</p>
 
   <h2>Showing up is the edge</h2>
-  <p>Most games reward you for spending. This one rewards you for returning. The score is built out of daily
-    actions rather than daily amounts, so a player making small buys every day out-earns a player who arrives once
-    a month with the same total. That is deliberate: the protocol needs a heartbeat more than it needs a whale, and
-    it pays for the heartbeat.</p>
+  <p>Most games reward you for spending. This one also rewards you for returning. Daily completions build a streak, so repeated participation can earn a stronger score than putting the same total into one monthly buy. The effect depends on which score components and reward curves you use.</p>
 
   <h2>It compounds, and it decays</h2>
   <p>Streaks are the part that bites. A run of consecutive days is worth more than the same number of scattered
@@ -53,7 +50,7 @@
     </tr>
     <tr>
       <td>Streak</td>
-      <td>+1 per quest, +5 per level quest; a missed day resets it to zero</td>
+      <td>+1 per daily quest, +5 per level quest; missing the primary daily quest resets an unshielded streak</td>
     </tr>
     <tr>
       <td>Protection</td>
@@ -64,6 +61,10 @@
       <td>Winnings rolled back into tickets count the same as fresh ETH</td>
     </tr>
   </table>
+  <p>The clock is the logical game day, not every passing midnight. A day advances through the daily randomness process after the 22:57 UTC boundary. Stalled randomness does not create a string of missed quest days.</p>
+  <p>The level quest requires an active deity, whale or lazy pass, or at least one whole ticket purchased for the current or next ticket level together with a live five-level mint streak. An expired pass alone does not qualify. The secondary daily slot has its own progression gate, which afKing bypasses.</p>
+  <p>afKing starts buying and crediting its primary quest from the next logical day. On the day an ordinary player subscribes, they can still complete the primary manually for 100 FLIP and one streak step. On later days the subscription owns that primary reward; manual secondary and level completions still count.</p>
+
   <p><strong>How the score adds up</strong></p>
   <p>The score is a sum of components, displayed as points where 100 points equals 1.00:</p>
   <table>
@@ -109,7 +110,7 @@
     <tr>
       <td><a href="/learn/lootboxes/">Luckbox</a> payout</td>
       <td>90%</td>
-      <td>139.5% at 4.00, capping at 145%</td>
+      <td>139.5% at 4.00, capping at 145%; ordinary boxes taper the above-100% portion with opening volume</td>
     </tr>
     <tr>
       <td><a href="/learn/decimator/">Decimator</a></td>

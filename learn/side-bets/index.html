@@ -21,7 +21,7 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>The Side Bets</h1>
-  <p class="lede">A parimutuel book lets you bet on the game's own trajectory instead of on a draw. One fixed bet per address per
+  <p class="lede">A parimutuel book lets you bet on the game's own trajectory instead of on a draw. One fixed bet per account per
     round, OVER or UNDER, and the winning side splits everything the losing side put up.</p>
 
   <h2>The book</h2>
@@ -32,12 +32,11 @@
     UNDER, because what is scored is the rate.</p>
   <p>Betting is open during the jackpot phase, including while a day's random word is in flight, and the phase's
     final draw closes it. A turbo phase pays out in a single draw and has no betting window.</p>
-  <p>Placing the bet also completes a once-per-level betting quest, worth 150 FLIP until the second jackpot draw and 37 FLIP after
-    it. It moves your <a href="/learn/quests/">quest streak</a> by 1. The FLIP needs the level
-    quest's own gate, a whole ticket for this level plus either a five-level streak or any pass ever held, or an
-    active afKing subscription. Without that you can still bet, you just bet for nothing extra.</p>
+  <p>Placing an eligible bet also completes a once-per-level quest: 150 FLIP before the second jackpot draw, then 37 FLIP, plus one streak step. Rewards require an active pass, or a qualifying whole-ticket purchase and live five-level mint streak, or an active afKing subscription. An expired pass alone does not qualify. Purchase-history eligibility can still let you bet without earning the quest reward.</p>
   <p class="fine">Rounds at a century boundary are lopsided and known to be: the pool arithmetic at x99, x00 and x01
     is not the ordinary step. Price accordingly.</p>
+
+  <p class="fine">For completed pool totals P, OVER means P(L+1) &times; P(L&minus;1) &gt; P(L)&sup2;. Equality settles UNDER. These are the recorded pool totals, not a vote or a discretionary oracle.</p>
 
   <h2>Why the reward drops</h2>
   <p>A parimutuel book pays the last mover best, because the final bettor sees the whole board before committing.
@@ -51,9 +50,7 @@
     coinflip credit.</p>
 
   <h2>Who can bet</h2>
-  <p>Any wallet that has ever bought anything. One bet per address per round, with no amount to choose and no
-    averaging in, which is what makes committing early against a thin book a real decision instead of a mechanical
-    one.</p>
+  <p>The contract checks the game account's purchase history or reward eligibility. Each account can place one fixed-size bet per round, so there is no averaging in after seeing later bets.</p>
 
   <h2>The exact numbers</h2>
   <p><strong>The book</strong></p>

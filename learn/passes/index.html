@@ -30,8 +30,7 @@
     riding one draw. The less obvious purchase is a starting degen score. A new wallet begins at zero and climbs
     slowly; a pass drops you straight onto a floor that would otherwise take months of daily play to reach, and that
     floor immediately improves your luckbox payouts, Decimator odds, and Degenerette targets.</p>
-  <p>There are three of them, in escalating order of commitment: lazy covers ten levels, whale covers a hundred, and
-    deity is a permanent soulbound identity that only thirty-two wallets will ever hold.</p>
+  <p>There are three of them, in escalating order of commitment: lazy covers ten levels, whale covers a hundred, and deity is a permanent identity tied to one of thirty-two symbols.</p>
   <p>All three include a 100% mining bonus: earn twice the FLIP mining reward while your pass is active. Lazy and
     whale passes qualify while their coverage includes the current level; the deity bonus is permanent.</p>
 
@@ -40,7 +39,7 @@
     <li>Three boons every day, rolled by VRF: purchase discounts, activity boosts, quest-streak shields, and more. You
       hand them out, capped at 10 lifetime per recipient, and they expire at the end of the day if unused. The
       contract will not let a deity boon themselves.</li>
-    <li>Never expires, never transfers, a permanent identity rather than an item.</li>
+    <li>Never expires and cannot be freely transferred. Defaulting on an account loan can transfer the deity pass with the seized account.</li>
     <li>Your stored referrer gets the whale-pass ticket allocation and activity floor. The available DGNRS affiliate
       reserve also pays 0.5% to that referrer, 0.1% to its upline, and 0.05% to the next upline.</li>
   </ul>
@@ -48,7 +47,7 @@
   <h2>The afKing subscription</h2>
   <p>Spend a seat token to start an afKing subscription: the contract executes one configured ticket or luckbox buy per
     processed day from your deposited funds or claimable winnings while the balance lasts. Buying a pass mints you a
-    seat, once per account, while the 1,000-seat free tranche lasts. A seat is a transferable token that outlives the
+    seat, one free seat per account for life, while the 5,000-seat free tranche lasts. A seat is a transferable token that outlives the
     pass that earned it, and starting a subscription burns it.</p>
 
   <h2>The exact numbers</h2>
@@ -101,8 +100,8 @@
     <tr>
       <td>Supply</td>
       <td>Renewable, 10 levels at a time</td>
-      <td>Up to 100 per transaction</td>
-      <td>32 ever (30 for sale), one per symbol, one per wallet, soulbound</td>
+      <td>Up to 1,000 paid passes per transaction</td>
+      <td>32 ever (30 for sale), one per symbol, one per account; moves with a seized account</td>
     </tr>
   </table>
   <p class="fine">A valid one-use boon can discount a pass purchase. Lazy passes are normally sold through level
@@ -112,27 +111,29 @@
   <table>
     <tr>
       <td>What it does</td>
-      <td>Buys your chosen quantity of tickets, or a daily luckbox, every day</td>
+      <td>Starting the next logical game day, buys 1&ndash;8 tickets, or one luckbox costing 1&ndash;8 times that day's ticket price</td>
     </tr>
     <tr>
       <td>Funded by</td>
-      <td>ETH you deposit, or straight from your winnings</td>
+      <td>Claimable winnings first, then prepaid ETH, then approved stETH from the account payee for any shortfall</td>
     </tr>
     <tr>
       <td>Pays</td>
-      <td>The 100 FLIP daily quest reward, plus a 10% ticket bonus, 15% at 10+/day</td>
+      <td>Accrues 100 FLIP per funded box day, or 100 FLIP plus 100 FLIP per purchased ticket on each funded ticket day, as rewards you must settle into Coinflip credit</td>
     </tr>
     <tr>
       <td>Keeps</td>
-      <td>Your streaks alive; subscribers are immune to the cashout curse, as is anyone holding an active deity, whale,
-        or lazy pass</td>
+      <td>Builds the primary quest streak through funded days; manual secondary and level quests can add to it. Active subscribers and active pass holders are immune to the cashout curse</td>
     </tr>
     <tr>
       <td>Cap</td>
-      <td>2,000 live seats and subscriptions combined: 1,000 seats free to pass buyers, 2 held by the protocol, and the
-        Vault may sell more once the free seats are gone</td>
+      <td>10,002 live seats and subscriptions combined: 10,000 player places plus the Vault and sDGNRS subscriptions, which hold no seat. The first 5,000 seats are free to pass buyers, and the
+        Vault may sell more once all 5,000 are minted</td>
     </tr>
   </table>
+
+  <p class="fine">Claim afKing rewards while the subscription is funded. Ordinary subscriptions that run out of funding forfeit unsettled subscriber and affiliate rewards; collection also closes when the ending condition triggers. Daily boxes are exempt from the ordinary <a href="/learn/lootboxes/">luckbox bonus allowance</a>. The two protocol subscriptions pause when unfunded instead of expiring.</p>
+  <p class="fine">Whale purchases include a luckbox budget of 10% of the price, split into at most 100 rolls even when more passes are bought.</p>
 
   <div class="cta">
     <strong>The floors matter more than they look.</strong>

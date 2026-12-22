@@ -41,12 +41,12 @@
     if (current === 'playing') return 'Roll <b>' + rolls + '</b> of ' + facts.rolls;
     if (current === 'done') {
       var money = function (value) { return Number(value).toLocaleString('en-US'); };
-      return facts.seat + ' cashed out at ' + money(facts.payout) + ' FLIP on roll ' + facts.rolls +
+      return facts.seat + ' received ' + money(facts.payout) + ' FLIP credit on roll ' + facts.rolls +
         (facts.rank ? ' and finished #' + facts.rank + ' of ' + facts.players : '') + '. ' +
         (facts.winner ? facts.winner + ' won the battle and its ' + money(facts.winnerPrize) + ' FLIP prize.' : '');
     }
-    return 'A recorded testnet battle: <b>' + facts.players + ' players</b> on one set of dice. You follow ' +
-      facts.seat + '.';
+    return 'An archived testnet battle under its original rules: <b>' + facts.players + ' players</b> on one set of dice. You follow ' +
+      facts.seat + '. Current scheduled battles use a 2.5-board bankroll and a 5× goal.';
   }
 
   function render() {

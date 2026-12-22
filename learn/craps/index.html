@@ -38,11 +38,14 @@
 
   <h2>The two-minute version</h2>
   <ol>
-    <li>Choose anywhere from zero through seven chips. You can put up to three chosen chips on one betting spot.</li>
-    <li>The protocol scatters random chips until every entry has a ten-chip board. Leaving more to chance also raises
-      the odds of a Hot Shooter profit boost.</li>
-    <li>Pick a scheduled battle and burn the required FLIP to enter. Your finished board repeats for each shooter.</li>
-    <li>The run starts with enough bankroll for five base boards and targets 5× that starting bankroll.</li>
+    <li>Choose zero through seven chips. Each spot accepts up to three chosen chips, except Don’t Pass, which accepts five.</li>
+    <li>The protocol scatters random chips until every entry has a ten-chip board. Leaving more to chance raises the
+      size of your Hot Shooter profit boost after roll 12 of a hand, from 5% with seven chosen chips up to 30% with
+      zero chosen.</li>
+    <li>Enter a single scheduled battle or take a day entry, which covers all six scheduled battles of a day (five
+      ordinary battles and the daily jackpot battle), and burn the required FLIP. Your finished board repeats for each
+      shooter.</li>
+    <li>Scheduled battles start with a bankroll equal to 2.5 base boards: the first board costs two-fifths of the starting bankroll. The goal remains five times the starting bankroll.</li>
     <li>Reach the target to earn <strong>Goal</strong> status. Miss it and eventually stop as a <strong>Bust</strong>.
       Goal always ranks above Bust, but your run keeps going after Goal to establish its high point.</li>
   </ol>
@@ -50,8 +53,9 @@
   <h2>Build the board</h2>
   <p>The board supports Pass Line, Don&rsquo;t Pass, Place 4/5/6/8/9/10, Hard 4, and Hard 8. You cannot submit both
     Pass and Don&rsquo;t Pass on the same chosen board, although random scatter can create combinations you would not pick
-    yourself. Fewer chosen chips mean more variance and a better Hot Shooter chance; more chosen chips mean more
-    control over the strategy. Neither route guarantees a stronger run.</p>
+    yourself. Fewer chosen chips mean more variance and a larger Hot Shooter boost after roll 12 of a hand, scaling
+    from 5% at seven chosen chips to 30% at zero; more chosen chips mean more control over the strategy. Neither route
+    guarantees a stronger run.</p>
   <p class="fine">The odds below are profit odds. A 2:1 win adds two units of profit for each unit on the spot; the
     original stake remains part of the bankroll.</p>
 
@@ -95,7 +99,7 @@
   <h2>How the automated run works</h2>
   <p>Everybody in a battle receives the same shared dice sequence. That keeps the comparison clean, but it also means
     player outcomes are correlated: a rough sequence can punish much of the field at once. Each resolved board is
-    replayed across successive shooters, and the mandatory board cost doubles every three shooters. The longer the
+    replayed across successive shooters, and the mandatory board cost doubles every three shooters until shooter index 30, then every shooter, up to the engine’s cap. The longer the
     run lasts, the more bankroll it must put at risk.</p>
   <p>If your bankroll cannot fund the next board but can cover at least half, the engine gives it a fair
     <strong>survival flip</strong>. Win and the bankroll doubles so play can continue; lose and the run Busts at zero.
@@ -110,15 +114,18 @@
     field Busts, one entry still ranks first and wins the battle bounty.</p>
   <p>A Goal run&rsquo;s individual return is paid as <strong>Coinflip stake credit</strong>, not immediately liquid FLIP.
     That credit still faces the communal daily Coinflip before it can become claimable. A Bust pays zero even when its
-    recorded ending bankroll is above zero. Separately, the top-ranked entry wins the field&rsquo;s battle pot, built from
-    entrant bounties and any admitted boost or donation. A qualifying winner can also take a shot at the
-    <strong>Run It Up</strong> progressive.</p>
+    recorded ending bankroll is above zero. Separately, in scheduled battles the field&rsquo;s battle pot, built from
+    entrant bounties and any admitted boost or donation, splits 90% to the top-ranked entry and 10% to the named
+    shooter of the longest shared hand, even if that shooter&rsquo;s own run has already ended. A qualifying winner can
+    also take a shot at the <strong>Run It Up</strong> progressive.</p>
 
   <h2>High Roller</h2>
   <p>High Roller uses the day&rsquo;s 10&times; or 100&times; multiplier: it burns that multiple of the entry and scales the
     individual Goal return. It does not buy a luckier dice stream or a better board simulation. The same unscaled run
     establishes rank, while High Roller also competes on its sideboard. It magnifies exposure as directly as it
     magnifies a payable result.</p>
+
+  <p class="fine">Scheduled settlement and refund expiry use logical game days: an unresolved battle expires at its scheduled day + 30. Custom battles can have different declared terms; inspect the specific battle before entering.</p>
 
   <h2>What you can lose</h2>
   <p class="kicker">The entry is burned up front. A Bust returns nothing, a Goal can still miss the battle bounty, and

@@ -28,10 +28,7 @@
     title="Interactive coinflip demo"></iframe>
 
   <h2>One flip, everybody</h2>
-  <p>The outcome is communal: a single bit of the day's VRF word decides every stake in the game, and each player's
-    entire day, awards and manual stakes alike, rides that one bit. Total FLIP supply moves in lumps because of it: a
-    loss day burns the game's staked float at once, while a win day expands it according to the payout table. Other
-    reward paths add supply separately.</p>
+  <p>The outcome is communal: one bit of the day's VRF word, adjusted by queued Coinflip nudges, decides all of that day's stakes. A loss burns the staked float; a win expands it according to the payout table. Other reward paths add supply separately. BAF uses a separate roll from the unadjusted word.</p>
 
   <h2>Why it exists</h2>
   <p>The flip is a filter: issued FLIP usually takes coinflip risk before it becomes claimable, limiting passive
@@ -43,6 +40,8 @@
   <p>Winnings become claimable FLIP, or arm auto-rebuy and the contract rolls them into the next day's flip. Set a
     take-profit amount and every whole multiple of it banks to your balance on a win, leaving only the remainder to
     ride: set 1,000, win 2,500, and 2,000 is yours while 500 rolls. Rolled stakes earn a 0.75% bonus. One loss ends the run.</p>
+
+  <p class="fine">Settle within 90 resolved logical game days. Older unclaimed stakes and unsettled auto-rebuy carry can be forfeited; enabling auto-rebuy does not remove the settlement window. A logical day advances through the daily randomness process, so this is not a 90-calendar-day clock.</p>
 
   <h2>The exact numbers</h2>
   <p><strong>The daily flip</strong></p>

@@ -25,12 +25,7 @@
     ETH goes into the prize pools. Nothing is skimmed off the top.</p>
 
   <h2>What you get</h2>
-  <p>Each ticket rolls four traits, one per quadrant, and each trait is a symbol plus a color. The
-    <a href="/learn/jackpots/">jackpot draws</a> pay trait-matched holders, and rarer matches split the prize with
-    fewer people. One ticket counts as four jackpot entries; you can buy fractions, multiples, and future levels ahead
-    of time, which is how <a href="/learn/passes/">passes</a> work under the hood. Future-level tickets stay locked
-    in until their level's jackpot resolves; <a href="/learn/liquidation/">account liquidation</a> sells the
-    whole account, far-future tickets included, for ETH at a steep discount.</p>
+  <p>Each ticket rolls one trait per quadrant: a symbol plus a color. Trait-matched entries compete for jackpot prizes. A whole ticket supplies four entries, and fractional purchases are allowed. Passes queue entries for future levels. Far-future tickets can also back an <a href="/learn/liquidation/">account loan</a>; failure to repay risks the whole account, including the tickets.</p>
 
   <div class="figrow">
     <div class="tik" role="img" aria-label="Example ticket: gold Bitcoin, pink Gemini, blue spade, red six">
@@ -56,7 +51,7 @@
   <p>The ladder climbs through each 100-level cycle and then resets: a ticket at level 101 costs 0.04 ETH, the same as
     one at level 11. Price alone does not set the size of the prize. A level's <a href="/learn/jackpots/">pool target</a> is
     whatever the previous level raised, except for the target reset after each x00 century level. During a level's
-    redemption window, which opens once the pool hits its target and runs through the jackpot days, 1,000
+    redemption window, which opens once the pool exceeds its target and runs through the jackpot days, 1,000
     <a href="/learn/flip/">FLIP</a> buys one ticket instead of paying ETH.</p>
 
   <h2>The exact numbers</h2>
@@ -110,7 +105,7 @@
       <td>0.02 ETH</td>
     </tr>
     <tr>
-      <td>x01&ndash;x29 of each 100-level cycle</td>
+      <td>10&ndash;29 initially; x01&ndash;x29 in later cycles</td>
       <td>0.04 ETH</td>
     </tr>
     <tr>

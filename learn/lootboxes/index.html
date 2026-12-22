@@ -31,18 +31,16 @@
 
   <h2>What's inside</h2>
   <p class="fine">After the boon set-aside, each box resolves as one outcome roll. Ticket prizes generally target upcoming levels rather than paying withdrawable ETH.</p>
-  <p>A tenth of the box's prize budget (capped at 1 ETH) funds a side boon draw; the deposited ETH itself still
+  <p>A tenth of the box's prize budget (capped at 0.315 ETH) funds a side boon draw; the deposited ETH itself still
     routes exactly as the table below shows. A <a href="/learn/boons/">boon</a> is a single-use bonus like free
     tickets on your next buy, a pass discount, or a quest-streak shield.</p>
 
   <h2>The payout curve is public</h2>
-  <p>The whole curve is a constant in the contract, so the box is one of the few gambling products anywhere whose
-    house edge you can read before you play. It is also the product where engagement pays most directly: the
-    multiplier runs from 90% of the box's value at zero activity to 145% at the top, which means the same box is a
-    losing purchase for a tourist and a winning one for a regular.</p>
-  <p>Two limits shape that. Your score is frozen into each box when you buy it, so you cannot grind the
-    score up after the fact, and the portion above the neutral 100% applies to at most 10 ETH of luckbox deposits
-    per player per level. The bonus is real, and it is capped.</p>
+  <p>The payout curve is fixed in the contract. The face-value multiplier runs from 90% at zero activity to 145% at the top. That measures nominal prizes, including tickets and other game assets; it does not promise a cash return or profit.</p>
+  <p>Your score is frozen when you buy. For ordinary boxes, the part above 100% applies fully to the first 10 ETH opened by an account at a level, tapers linearly to half strength at 20 ETH, and reaches zero at 40 ETH. The whole order uses the allowance at its opening level. Multipliers below 100% are not softened by the taper.</p>
+
+  <p>Daily afKing boxes are exempt from that allowance: they use the subscription's frozen score multiplier without consuming the ordinary-box allowance. Degenerette win-boxes share the ordinary taper; they have no separate 50 ETH allowance.</p>
+  <p>Buy 1&ndash;100 equal boxes per order. Small, medium and large boxes cost 1, 5 and 25 times the live ticket price. A custom box can cost 0.01&ndash;2,000 ETH in 0.001 ETH increments.</p>
 
   <h2>The exact numbers</h2>
   <p><strong>What's inside</strong></p>
@@ -74,7 +72,7 @@
     </tr>
     <tr>
       <td>10%</td>
-      <td>Three FLIP Degenerette cards</td>
+      <td>Three FLIP Degenerette cards; a winning card must survive its own 50/50, then pays Coinflip credit that faces the daily flip</td>
     </tr>
     <tr>
       <td>5%</td>

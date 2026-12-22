@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Boons · Degenerus Mechanics</title>
   <meta name="description"
-    content="Boons: single-use bonuses that drop from luckbox or get handed out by deity pass holders. Coinflip boosts, bonus tickets, pass discounts, streak shields." />
+    content="Single-use bonuses from luckbox, Degenesis and deity draws: purchase boosts, pass discounts, Coinflip bonuses and quest-streak shields." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,21 +21,17 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>Boons</h1>
-  <p class="lede">Single-use bonuses that drop from luckbox or get handed to you by a deity. Bonus tickets, bigger coinflip stakes,
-    pass discounts, streak shields. Tied to your wallet, impossible to sell.</p>
+  <p class="lede">Single-use bonuses from luckbox, Degenesis and deity draws. Bonus tickets, bigger coinflip stakes, pass discounts and streak shields. Tied to your game account, impossible to sell separately.</p>
 
   <h2>Where they come from</h2>
-  <p>There are three sources.</p>
+  <p>There are four sources.</p>
   <p><strong>Luckbox.</strong> Every ETH luckbox sets aside 10% of its prize budget (capped at 1 ETH) to fund a
     boon draw. The draw is a real roll, not a guarantee: the chance scales with the box, and the menu is weighted so
     small boosts land often and the big rolls are rare. The flashiest result is a free whale pass.</p>
-  <p><strong>Deities.</strong> Every deity pass holder gets three boons a day, rolled by VRF from the same weighted
-    menu minus the decimator boosts and deity pass discounts, and their only move is to give them away. The contract will not let a deity boon themselves. A player
-    can receive one deity boon per day, from any deity, and any single deity can give one recipient at most 10
-    boons over the life of the game. Deity-granted boons expire at the end of the day they were granted.</p>
-  <p><strong>Protocol draws.</strong> The vault and sDGNRS hold deity symbols of their own. Each day each of them
-    awards three boons, drawn among the previous day's ETH Degenerette bettors on its symbol, weighted by stake and
-    degen score.</p>
+  <p><strong>Deities.</strong> Every deity gets three boons per logical day, rolled from the weighted menu minus Decimator boosts and deity discounts, to give away. A deity cannot boon its own account. The same recipient can receive several in one day, but each deity can give any one recipient at most ten over the game's lifetime. Gifts expire at the end of their grant day.</p>
+  <p><strong>Protocol draws.</strong> The Vault and sDGNRS hold deity symbols. Each draws three recipients from the previous day's ETH Degenerette bettors on its symbol, weighted by stake and score. Draws are with replacement, so the same recipient can be selected more than once; there is no one-boon-per-day recipient cap.</p>
+
+  <p><strong>Degenesis.</strong> Every launch order also rolls up to three boons, using a combined budget of 20% of its value, capped at 1 ETH and normalized to level-1 prices.</p>
 
   <h2>Why it exists</h2>
   <p>Boons do three jobs. They put a live discount economy inside luckbox: every box is a shot at cheap tickets
@@ -122,6 +118,8 @@
   </table>
   <p class="fine">You hold at most one boon per category. A better roll upgrades what you're holding; a worse or
     equal roll changes nothing.</p>
+
+  <p class="fine">Day-based shelf lives use logical game days. The 10 ETH boon sizing limits above are separate from the ordinary luckbox score-bonus taper.</p>
 
   <div class="cta">
     <strong>Boons drop from luckbox.</strong>

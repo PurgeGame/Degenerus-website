@@ -22,7 +22,7 @@
 
   <h1>Mining FLIP</h1>
   <p class="lede">The game has no server and no team pressing buttons. Every day it needs somebody to send a
-    transaction, and it pays FLIP to whoever does.</p>
+    transaction, and it pays FLIP for eligible live work by registered accounts.</p>
 
   <h2>Somebody has to press the button</h2>
   <p>An on-chain game does not run on its own. Advancing the day, paying the jackpots, rolling a level over, opening
@@ -30,10 +30,8 @@
     protocols hide this behind a company running a bot. Degenerus puts it in the open and pays a bounty, so the
     thing keeping the game alive is an incentive rather than a promise.</p>
 
-  <h2>Anyone can call it, and anyone is paid</h2>
-  <p>Calling <code>mineFlip()</code> is permissionless, and so is the bounty. There is no list of eligible callers,
-    no ticket you must have bought and no pass you must hold. If the game needs cranking and you crank it, you are
-    paid for the gas the call used.</p>
+  <h2>Registered accounts can earn the bounty</h2>
+  <p>Mining is permissionless, but the caller needs an existing game account ID to earn a bounty. The mining path does not register a first-time wallet. Eligible work above the gas threshold earns FLIP credit while the game is live; calls after a terminal condition has triggered earn no live mining bounty.</p>
   <p>An active pass doubles the reward. A deity pass always counts, and lazy and whale passes count while their
     coverage includes the current level. The reward also doubles when the daily RNG lock was already on at the start
     of your call, and the two stack.</p>
@@ -42,15 +40,11 @@
   <p>The bounty is pegged to the gas the call used, not to a yield target. The first 1,000,000 gas of every call is
     unpaid, and the rest is reimbursed at the block's base fee, capped at 0.5 gwei, times 30%. With a pass that is 60%,
     and in either case the reward only exists as FLIP coinflip credit, so it still has to survive the daily 50/50
-    like every other FLIP the protocol issues. This is deliberate. Mining is meant to be liveness work that somebody
+    like most FLIP rewards the protocol issues. This is deliberate. Mining is meant to be liveness work that somebody
     is always willing to do, not a farm worth building an operation around.</p>
 
   <h2>The longer it sits, the more it pays</h2>
-  <p>The clock starts at the latest randomness request or at the 22:57 UTC day reset, whichever is later. Every 30
-    minutes without a crank raises both the base fee cap and the share of gas reimbursed, up to four steps: 30% at
-    the start, then 75%, 120%, 165% and 210%, with the cap doubling from 0.5 gwei to 1, 2, 4 and 8. The game gets
-    more insistent the longer it is ignored, which means the scenario where nobody can be bothered is also the
-    scenario where cranking pays best.</p>
+  <p>The reward clock starts at the latest randomness request or the 22:57 UTC wall-day boundary, whichever is later. Every 30 minutes raises the reimbursement share and base-fee cap, up to four steps: 30%, 75%, 120%, 165% and 210%, with caps of 0.5, 1, 2, 4 and 8 gwei. Intervening mining calls do not themselves reset this clock.</p>
 
   <h2>You cannot farm it by splitting the work</h2>
   <p>Every call forfeits its first million gas. Slicing the work into many small calls only forfeits another
@@ -60,7 +54,7 @@
   <table>
     <tr>
       <td>Entrypoint</td>
-      <td><code>mineFlip()</code>, permissionless, for both the work and the bounty</td>
+      <td>Mine FLIP in the app; an existing game account ID is required for the bounty</td>
     </tr>
     <tr>
       <td>Paid in</td>
@@ -85,14 +79,11 @@
       <td>Share doubled when the lock was on at the start of the call; stacks with a pass</td>
     </tr>
   </table>
-  <p class="fine">The day resets at 22:57 UTC. Growth <a href="/learn/side-bets/">side-bet</a> settlement is one of
-    the stages a <code>mineFlip()</code> call runs, and its gas pays like any other. The crank pays nothing once the
-    game is over.</p>
+  <p class="fine">The 22:57 UTC boundary gates new daily requests. Logical game days advance only through accepted daily requests after prior work completes. Growth side-bet settlement and sDGNRS redemption work run in the mining pipeline too. Terminal work is unpaid.</p>
 
   <div class="cta">
     <strong>The game pays its own electricity bill.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">No server, no team, no scheduled job. Just a bounty that goes up
-      until somebody takes it.</p>
+    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Players submit the transactions that move the game forward. Eligible live work earns a gas-linked bounty.</p>
     <a class="btn" href="/learn/cycles/">The Cycles</a>
     <a class="btn ghost" href="/learn/trustless/">Trust Model</a>
   </div>

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trust Model · Degenerus Mechanics</title>
   <meta name="description"
-    content="Everything the Degenerus admin keys can do, and why none of it reaches the prize pools or the odds." />
+    content="The immutable contract rules, DGVE vault governance, sDGNRS randomness recovery votes, native-ETH VRF funding and external dependencies." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,41 +21,24 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>Trust Model</h1>
-  <p class="lede">The contracts are immutably deployed, with no upgrade path or pause switch. All prize pool money
-    must exit as player winnings, under rules defined by publicly verifiable code that can never change. The admin
-    keys do exist, and this page lists everything they can do. None of it reaches your money or your odds.</p>
-  <p>That was a design requirement, tested against the worst case: someone holding the creator's keys whose only
-    goal is to destroy the game or steal the money could do neither.</p>
+  <p class="lede">The contracts have no upgrade path or pause switch. Prize pools, reserves and terminal distributions follow fixed code. There are still bounded governance powers over protocol-owned assets, operational settings and emergency randomness recovery. This page describes those powers and their limits.</p>
+  <p>Immutability does not remove dependency or governance risk. A failed randomness supplier can halt progress, and an approved replacement controls future randomness. Vault governance can spend the Vault's own permitted budgets and positions.</p>
+
+  <h2>Who controls owner actions</h2>
+  <p>The owner executor uses escrowed DGVE, the Vault's ETH share token. An allowed proposal needs support exceeding 50.1% of live DGVE supply, assigned before the execution block, and expires after seven wall-clock days. Anyone can execute an approved proposal. Depositors can revoke votes and withdraw their own collateral; a voting delegate cannot withdraw it.</p>
+  <p>A caller controlling the same majority from prior-block deposits can directly run permitted Vault player actions or spend its restricted Degenesis budget. Other owner actions use the proposal path and fixed allowlist. This DGVE process is separate from the sDGNRS vote required to replace a stalled randomness coordinator.</p>
 
   <h2>The one lever that matters</h2>
-  <p>Randomness comes from Chainlink VRF. If Chainlink ever stops answering, the game needs a way to switch
-    suppliers, and a malicious supplier would control the draws. So the swap requires approval from the game's most committed players, the group with the most to lose from a
-    successful attack: <a
-    href="/learn/sdgnrs/">sDGNRS</a> holders. The admin can only
-    propose a new coordinator after 44 hours without a daily random word. Independently of the admin, any holder of
-    0.5% of player-owned sDGNRS can propose one after 7 days. Either way, the swap executes only
-    when approvals reach a threshold that starts at 50% of player-owned sDGNRS and decays to 5% over seven days, and
-    approvals must also outnumber rejections. The proposal dies the moment the old VRF recovers. Abusing it takes a
-    three-leg parlay: Chainlink fails, someone proposes a hostile coordinator, and sDGNRS holders approve it.</p>
+  <p>Randomness comes from Chainlink VRF. Owner governance can propose a replacement coordinator and callback gas limit after 44 hours without an applied daily word. Independently, a holder of at least 0.5% of player-owned voting sDGNRS can propose after seven days. Execution needs sDGNRS approvals reaching a threshold that decays from 50% to 5% over seven days, with approvals greater than rejections. Recovery of the old VRF invalidates the proposal. A malicious replacement is therefore a risk of this explicit recovery vote.</p>
 
-    <h2>Comps</h2>
-    <p>Every finished <a href="/learn/craps/">craps</a> battle adds 2% of its field's bankroll (~50% of expected losses) to a FLIP comp
-        budget. The admin, or a delegate given an allowance, may spend that budget on free craps battle entries for any player, or add it to an open battle's prize pool. Comps cost exactly what the paid entry
-        burns, can never exceed the budget, and move no ETH.</p>
-    
+  <h2>Comps</h2>
+  <p>Craps activity accrues a bounded FLIP comp budget. Ordinary accounted bankroll contributes 2%; jackpot High Roller fees have a separate expected-loss allocation. Vault governance, or a delegate with an allowance, can spend the budget on entries for allocated accounts or eligible battle donations. Comps cost the paid door's FLIP price, cannot exceed the budget, and transfer no prize-pool ETH.</p>
 
   <h2>Everything else is housekeeping</h2>
   <table>
     <tr>
       <th>Control</th>
       <th>What it does</th>
-    </tr>
-    <tr>
-      <td>Swap the LINK/ETH price feed</td>
-      <td>Proposable after the feed has been unhealthy for 2 days, under the same sDGNRS vote with a threshold
-        decaying from 50% to 15%. The feed only values LINK donations, and even a hostile one is capped: the contract
-        never values LINK above 0.05 ETH, rewards only real LINK donations, and pays them in FLIP credit, never
-        ETH.</td>
     </tr>
     <tr>
       <td>Tune the luckbox reveal batch size</td>
@@ -65,13 +48,11 @@
     <tr>
       <td>Retry stalled randomness and cap mid-day requests</td>
       <td>May retry an unanswered VRF request once, after a 20-hour timeout, with the same committed inputs, and set
-        the basefee ceiling above which mid-day randomness requests are refused. The daily draw is never gated.</td>
+        the basefee ceiling above which mid-day randomness requests are refused. This basefee ceiling does not gate the daily draw.</td>
     </tr>
     <tr>
-      <td>Recover LINK from retired subscriptions</td>
-      <td>After a coordinator swap, may cancel a retired VRF subscription and route its LINK to the live
-        subscription, or to the vault once the game is over. Gated only because the call reaches an address the
-        caller supplies.</td>
+      <td>Recover retired VRF funds</td>
+      <td>After a coordinator swap, retired native-ETH subscription refunds go to the live subscription while the game is running, or the Vault after GAMEOVER</td>
     </tr>
     <tr>
       <td>Declare a future &ldquo;thanos&rdquo; level</td>
@@ -80,22 +61,13 @@
         division, and it locks before any ticket for the level exists. Every holder's pot share is unchanged.</td>
     </tr>
     <tr>
-      <td>Raise a smurf allowance</td>
-      <td>May permanently raise how many smurfs (child accounts a main account opens and funds) a main account can
-        create. The base is zero, and activity score adds one per 120 points. A raise only goes up and never resets
-        the lifetime count. Each smurf costs its owner a full ticket at the current price to open and plays under its
-        own per-account caps, the same as a separate wallet would. No ETH moves and no odds change.</td>
-    </tr>
-    <tr>
-      <td>Back liquidations with the vault</td>
-      <td>Off by default. May let the vault buy a liquidated account when sDGNRS cannot fund the quote, at the same
-        price sDGNRS would pay, and set an ETH floor the vault never spends. The vault pays from its own balance; no
-        prize pool is touched.</td>
+      <td>Back account loans with the Vault</td>
+      <td>May enable the Vault as fallback account-loan lender and set its reserve floor. It uses its own claimable and prepaid balances when sDGNRS cannot fund the principal</td>
     </tr>
     <tr>
       <td>Sell afKing seats</td>
-      <td>May mint afKing seats once all 1,000 free seats are gone, only while seats in circulation plus active
-        subscriptions stay within 2,000, and may transfer seats the vault holds. A seat only starts a subscription.
+      <td>May mint afKing seats once all 5,000 free seats are minted, only while seats in circulation plus active
+        subscriptions stay within 10,002, and may transfer seats the vault holds. A seat only starts a subscription.
         It carries no odds and no payout.</td>
     </tr>
     <tr>
@@ -134,15 +106,15 @@
     </tr>
   </table>
 
+  <h2>Who pays for randomness</h2>
+  <p>VRF is funded in native ETH. The top-up path uses untracked yield first, then sDGNRS claimable funds, then sDGNRS prepaid afKing funds, subject to available ETH. Distributed staking yield is net of those costs: 23% each to four recipients, with 8% retained as buffer.</p>
+  <p>Direct ETH donations to VRF funding earn credit equal to 25% of the donated wei for eligible mid-day requests; they do not mint FLIP. Daily and terminal requests use six confirmations, mid-day requests four. A mid-day request still needs work and its required credit; a donation cannot force an empty request.</p>
+
   <h2>Zero rake, disclosed pay</h2>
-  <p>Nobody takes a cut of any wager. Ticket and luckbox ETH goes to the prize pools whole. What the creator gets is fixed in code and public: a deity pass held by the vault, a DGNRS allocation, 80% of presale-box ETH, and the vault's quarter of the staking
-    yield.</p>
+  <p>Ordinary ticket and luckbox ETH routes wholly into game pools. Protocol allocations include the Vault's deity pass, vested DGNRS allocation and 23% share of distributable staking yield. Degenesis has its own four equal allocations: the Vault's 25% is a restricted purchase budget, with governance able to choose any allocated recipient, not a live-game cash withdrawal.</p>
 
   <h2>Who the protocol trusts</h2>
-  <p>Chainlink for randomness and Lido for yield, the same infrastructure the rest of DeFi stands on, with Ethereum
-    under both. Past that, the only thing left to trust is the code itself, which is public and
-    finished. Don't take this page's word for any of it: read the source, then check that the deployed addresses and
-    bytecode match it.</p>
+  <p>The game depends on Chainlink for randomness, Lido for stETH and Ethereum for execution. If an stETH balance read fails, some terminal paths can use zero for that valuation and let ETH-only exits continue; this does not guarantee later recovery of the omitted stETH value. Read the source and check that any deployed addresses and bytecode match the version you intend to use.</p>
 
   <h2>WWXRP (Worthless Wrapped XRP)</h2>
   <p>WWXRP is a shitcoin that I am the God of and can do anything with, including burning your coins at my whim. It
