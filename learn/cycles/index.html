@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Cycles · Degenerus Mechanics</title>
   <meta name="description"
-    content="Degenerus runs on nested clocks: a daily heartbeat, the level loop, event milestones every ten levels, and a 100-level season ending in the century crescendo." />
+    content="What happens in Degenerus every day, every level, every 10 levels and every 100 levels." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,124 +21,43 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>The Cycles</h1>
-  <p class="lede">The game runs on nested clocks: a daily heartbeat, a level that ends when its pool fills, a ten-level event
-    rhythm, and a hundred-level cycle that resets the board.</p>
+  <p class="lede">The game runs on four cycles: one day, one level, 10 levels and 100 levels.</p>
+
+  <h2>One day</h2>
+  <p>A new day starts at 22:57 UTC. Every day has:</p>
+  <ul>
+    <li><strong><a href="/learn/jackpots/">Daily Drawing</a>:</strong> four winning badges are drawn, and matching tickets can win</li>
+    <li><strong><a href="/learn/coinflip/">Community Coinflip</a>:</strong> everyone's FLIP wins or loses together</li>
+    <li><strong><a href="/learn/quests/">Quests</a>:</strong> two new ones. Miss the first and your streak goes back to 0</li>
+    <li><strong><a href="/learn/craps/">Craps</a>:</strong> six scheduled battles, including the daily jackpot battle</li>
+  </ul>
 
   <h2>One level</h2>
-  <p>A level is the game's basic loop, and it has no fixed length. During the <strong>purchase phase</strong>, sales
-    fill the prize pool toward a target: whatever the previous level raised. Once the target is exceeded and the advance process closes purchases, the
-    <strong>jackpot phase</strong> runs three days of badge draws, one day at turbo levels, that pay out the active pool, partly as ETH
-    and partly as next-level tickets. Then the level advances and the prior level's tickets expire.</p>
-  <p>A fast level compresses the loop into a few processed days. A slower level can receive purchase-phase drips. If its target remains unmet beyond the 30-logical-day purchase deadline, the ordinary ending can trigger. The opening level starts that clock on day 9, after Degenesis. A separate 14-wall-clock-day randomness stall can end the game across phases; see <a href="/learn/endgame/">the endgame</a>.</p>
+  <p>A level has no fixed length. During the <strong>purchase phase</strong>, sales fill the prize pool toward a target: whatever the previous level raised. Once the target is beaten, the <strong>jackpot phase</strong> runs three days of jackpots. Then the level advances and the prior level's tickets expire.</p>
+  <p>A level can fill in a single day, activating <a href="/learn/jackpots/#turbo">turbo mode</a>, or take as long as 30 days. If a level hasn't filled by then, <a href="/learn/endgame/">the game ends</a>.</p>
 
-  <h2>One hundred levels</h2>
-  <p>The century is the game's season. Ticket prices climb a ladder inside it, 0.04 ETH at x01 up to 0.16 by x90, and
-    each level's pool target must beat the last, so both stakes and jackpots ratchet upward for a hundred levels.
-    Because 1,000 FLIP buys one ticket during its redemption window while the ETH price climbs, FLIP's purchasing power rises 6x inside
-    every cycle, 24x from level 1 to the first century.</p>
-  <p>The result is by far the largest scheduled payout of the cycle, funded by a hundred levels of accumulated
-    growth. After the crescendo, the ladder resets: tickets drop back to 0.04 ETH, the next target is set at
-    40% of the remaining futurepool, and the climb starts over. Neither prices nor targets rise forever.</p>
+  <h2>10 levels</h2>
+  <p>Part of the ETH from every level is saved in the future prize pool. Two big events pay it out:</p>
+  <ul>
+    <li><strong><a href="/learn/baf/">Big Ass Flip</a>, levels ending in 0:</strong> a 50/50 flip decides whether 10% of the future prize pool is paid out (20% at level 50). The higher your BAF score, the better your chance to win. Scores then start over</li>
+    <li><strong><a href="/learn/decimator/">The Decimator</a>, levels ending in 5, except 95:</strong> burn FLIP for a chance to win a share of 10% of the future prize pool</li>
+  </ul>
+  <p><a href="/learn/passes/">Lazy passes</a> also go on sale around every 10th level.</p>
 
-  <h2>Why the rhythm matters</h2>
-  <p>Each clock feeds the one above it. The daily tick is what the <a href="/learn/quests/">degen score</a>
-    measures, and score decides your cut of everything the longer clocks pay: BAF eligibility rides daily flips,
-    Decimator burn weight rides score, and the century's bonus mints and doubled BAF pay the players
-    who were there all season. The reset is the other half of the design: a pure ratchet would price everyone out,
-    so every hundred levels the game takes its biggest payday and then reopens the door at 0.04 ETH.</p>
-
-  <h2>The exact numbers</h2>
-  <p><strong>One day</strong></p>
-  <p>Many mechanics share a logical daily tick. A new daily request can advance it after the previous day's work finishes and a later 22:57 UTC wall-day boundary has passed; missed wall days are not replayed as catch-up days. Boxes and redemptions can also use mid-day requests. Each processed daily cycle brings:</p>
-  <table>
-    <tr>
-      <td>The <a href="/learn/coinflip/">communal coinflip</a></td>
-      <td>Most FLIP rewards and manual stakes share a daily 50/50 result; some reward paths settle separately</td>
-    </tr>
-    <tr>
-      <td>Two <a href="/learn/quests/">quest</a> slots</td>
-      <td>100 FLIP per completion; two completions add two streak steps, worth one raw score point. Total score and reward curves have caps</td>
-    </tr>
-    <tr>
-      <td>The drip</td>
-      <td>Every purchase-phase day after level 1, 4% of the futurepool drips out: 75% moves into the nextpool and backs
-        bonus tickets for badge-matched holders, 23% pays them ETH, and 2% goes to the yield accumulator</td>
-    </tr>
-    <tr>
-      <td>The jackpot battle</td>
-      <td>One craps jackpot battle runs every day, seating paid entrants, day-pass holders, and ticket holders drawn
-        from the next 99 levels; the game adds FLIP pegged to 0.5% of the previous level's prize pool</td>
-    </tr>
-    <tr>
-      <td>Draws and re-grades</td>
-      <td>Daily winning badges pay jackpot prizes, re-grade every live <a href="/learn/foil-packs/">foil ticket</a>,
-        and reveal pending <a href="/learn/lootboxes/">luckbox</a></td>
-    </tr>
-    <tr>
-      <td>Expiries</td>
-      <td>Deity-granted <a href="/learn/boons/">boons</a> die at day's end unused; a missed quest day resets an
-        unshielded streak</td>
-    </tr>
-  </table>
-  <p class="fine">The afKing subscription exists because of this clock: it executes one configured buy per processed
-    day so the streaks that ride the clock survive it.</p>
-  <p><strong>Ten levels</strong></p>
-  <p>Every tenth level is a checkpoint where the event layer fires on top of the base game:</p>
-  <table>
-    <tr>
-      <td><a href="/learn/baf/">Big Ass Flip</a></td>
-      <td>At each x0 transition, its own 50/50 roll can distribute 10% of the futurepool, or 20% at level 50 and x00. A loss leaves the funds in the futurepool. Coinflip nudges do not affect this roll</td>
-    </tr>
-    <tr>
-      <td><a href="/learn/decimator/">The Decimator</a></td>
-      <td>Fires at x05, x15 through x85 of each cycle, skipping x95, plus every x00. Burn FLIP to enter a craps battle
-        for 10% of the futurepool</td>
-    </tr>
-    <tr>
-      <td><a href="/learn/passes/">Lazy pass</a> windows</td>
-      <td>Sale windows open at levels 1&ndash;3 and around each x0 level; a pass queues a ticket per level for the
-        next ten</td>
-    </tr>
-  </table>
-  <p class="fine">The ten-level rhythm gives forward positions a payday cadence: future tickets and coinflip scores
-    are the raw material the BAF and Decimator draw from.</p>
-  <p><strong>One hundred levels</strong></p>
-  <p>Then the x00 level lands at 0.24 ETH, and everything fires at once:</p>
-  <table>
-    <tr>
-      <td>Accumulator release</td>
-      <td>40% of the segregated accumulator, stETH yield and insurance banked over the whole cycle, flows into the
-        futurepool</td>
-    </tr>
-    <tr>
-      <td>The transfer roll</td>
-      <td>A VRF roll keeps 50&ndash;80% of the enlarged futurepool for future levels and moves the rest into the
-        current pool for immediate jackpots</td>
-    </tr>
-    <tr>
-      <td>Century BAF</td>
-      <td>Doubled to 20% of the futurepool: a season-finale payout to the cycle's top flippers and ticket
-        holders</td>
-    </tr>
-    <tr>
-      <td>Century Decimator</td>
-      <td>Tripled to 30% of the futurepool</td>
-    </tr>
-    <tr>
-      <td>Bonus mints</td>
-      <td>Ticket buys at x00 mint up to 100% extra entries, scaled by degen score and capped at 20 ETH of bonus
-        tickets per player</td>
-    </tr>
-  </table>
-
-  <p class="fine">Degenesis occupies logical days 2&ndash;8; the main game begins on day 9. The one-time protocol FLIP seed runs on days 2&ndash;21 and never restarts at a century boundary.</p>
+  <h2>100 levels</h2>
+  <p>A <a href="/learn/tickets/">ticket</a> costs 0.01 ETH at level 1, climbs to 0.16 ETH by level 90, then jumps to 0.24 ETH at level 100. Tickets bought with <a href="/learn/flip/">FLIP</a> always cost 1,000 FLIP, so the same FLIP buys 24x as much ticket value at level 100 as at level 1.</p>
+  <p>Level 100 is the biggest scheduled payout of the cycle:</p>
+  <ul>
+    <li><strong>Big Ass Flip:</strong> still a 50/50, but for 20% of the future prize pool</li>
+    <li><strong>The Decimator:</strong> tripled to 30%</li>
+    <li><strong>Jackpots:</strong> 20&ndash;50% of what's left in the future prize pool is added to the level's jackpots</li>
+    <li><strong>Bonus tickets:</strong> up to 100% extra when you buy, depending on your <a href="/learn/degen-rating/">Degen Rating</a>. The most you can get is 20 ETH worth</li>
+  </ul>
+  <p>Then the ticket price drops to 0.04 ETH, the prize pool target resets, and the climb to 0.24 ETH starts again. From then on, FLIP's ticket value rises 6x each cycle.</p>
 
   <div class="cta">
-    <strong>The crescendo pays the people already playing.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Century bonuses scale with the score you build one day at a
-      time.</p>
-    <a class="btn" href="/learn/quests/">Quests &amp; Degen Score</a>
-    <a class="btn ghost" href="/learn/jackpots/">The Jackpots</a>
+    <a class="btn" href="/learn/degen-rating/">Degen Rating</a>
+    <a class="btn ghost" href="/learn/jackpots/">Daily Drawings</a>
   </div>
 
   <footer>

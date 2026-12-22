@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Coinflip · Degenerus Mechanics</title>
+  <title>Community Coinflip · Degenerus Mechanics</title>
   <meta name="description"
-    content="Most Degenerus reward-path FLIP enters a communal daily 50/50 coinflip. A win applies the day's multiplier; a loss burns the stake." />
+    content="The Community Coinflip: one daily 50/50 for the whole game. What a win pays, Reverse Flip and Auto Rebuy." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -20,70 +20,43 @@
 
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
-  <h1>The Coinflip</h1>
-  <p class="lede">Nearly every FLIP the protocol hands out arrives as a stake in one daily coinflip, and the whole game shares a
-    single outcome. Win together, lose together.</p>
+  <h1>Community Coinflip</h1>
+  <p class="lede">One coinflip a day for the whole game. Everyone who bets wins together or loses together.</p>
 
-  <iframe class="embed" src="/learn/demos/coinflip.html" style="height: 700px;" loading="lazy"
-    title="Interactive coinflip demo"></iframe>
+  <iframe class="embed" src="/learn/demos/coinflip.html" style="height: 682px;" loading="lazy"
+    title="Interactive Community Coinflip demo"></iframe>
+  <p class="figcap">A simulated game with real odds and payouts. You start with 5,000 FLIP and earn 1,000 a day.</p>
 
-  <h2>One flip, everybody</h2>
-  <p>The outcome is communal: one bit of the day's VRF word, adjusted by queued Coinflip nudges, decides all of that day's stakes. A loss burns the staked float; a win expands it according to the payout table. Other reward paths add supply separately. BAF uses a separate roll from the unadjusted word.</p>
+  <h2>All FLIP has to survive a flip</h2>
+  <p><a href="/learn/flip/">FLIP</a> doesn't exist until it survives a coinflip. When you earn some, it goes on the next day's flip as your bet. If the flip wins, you get about double. If it loses, it's gone.</p>
+  <p>You can add FLIP you already have to your bet too, 100 or more at a time.</p>
+  <p class="fine">FLIP you win in <a href="/learn/degenerette/">Degenerette</a> gets its own survival flip instead of waiting for the daily one.</p>
 
-  <h2>Why it exists</h2>
-  <p>The flip is a filter: issued FLIP usually takes coinflip risk before it becomes claimable, limiting passive
-    reward streams.</p>
-  <p class="fine">One more thing: cash out winnings after days of inactivity and the protocol may curse you, docking
-    degen score until someone pays 100 FLIP to lift it, or you buy a ticket. It is mostly a joke. Mostly.</p>
-
-  <h2>Let it ride</h2>
-  <p>Winnings become claimable FLIP, or arm auto-rebuy and the contract rolls them into the next day's flip. Set a
-    take-profit amount and every whole multiple of it banks to your balance on a win, leaving only the remainder to
-    ride: set 1,000, win 2,500, and 2,000 is yours while 500 rolls. Rolled stakes earn a 0.75% bonus. One loss ends the run.</p>
-
-  <p class="fine">Settle within 90 resolved logical game days. Older unclaimed stakes and unsettled auto-rebuy carry can be forfeited; enabling auto-rebuy does not remove the settlement window. A logical day advances through the daily randomness process, so this is not a 90-calendar-day clock.</p>
-
-  <h2>The exact numbers</h2>
-  <p><strong>The daily flip</strong></p>
+  <h2>What you win</h2>
+  <p>Every flip is 50/50. A win pays 1.97x on average:</p>
   <table>
-    <tr>
-      <td>Odds</td>
-      <td>True 50/50, decided once daily for everyone at once: the whole game wins together or loses together</td>
-    </tr>
-    <tr>
-      <td>Loss</td>
-      <td>Stake burns, 1 <a href="/learn/wwxrp/">WWXRP</a> consolation</td>
-    </tr>
-    <tr>
-      <td>Bonus days</td>
-      <td>Wins pay an extra 0.02x on level 1's purchase days, the second day of each jackpot phase, and the first
-        purchase day after a one-day turbo phase; 0.06x instead when that level is an x0 level</td>
-    </tr>
+    <tr><th>Chance on a win</th><th>You get</th></tr>
+    <tr><td>90%</td><td>1.78x&ndash;2.15x your bet</td></tr>
+    <tr><td>5%</td><td>1.5x</td></tr>
+    <tr><td>5%</td><td>2.5x</td></tr>
   </table>
-  <p><strong>What a win pays</strong></p>
-  <table>
-    <tr>
-      <th>Chance on a win</th>
-      <th>Total payout</th>
-    </tr>
-    <tr>
-      <td>90%</td>
-      <td>1.78x&ndash;2.15x your stake</td>
-    </tr>
-    <tr>
-      <td>5%</td>
-      <td>1.5x</td>
-    </tr>
-    <tr>
-      <td>5%</td>
-      <td>2.5x</td>
-    </tr>
-  </table>
+  <p>If you lose, you get 1 <a href="/learn/wwxrp/">WWXRP</a> as a consolation prize.</p>
+  <p class="fine">Wins pay an extra 0.02x while level 1 is filling, on the second jackpot day of a level, and on the first day after a one-day jackpot. On levels ending in 0, it's 0.06x.</p>
+
+  <h2>BAF score</h2>
+  <p>Winning flips builds your BAF score. The higher it is, the better your chance to win ETH in the <a href="/learn/baf/">Big Ass Flip</a> every 10 levels.</p>
+
+  <h2>Reverse Flip</h2>
+  <p>Anyone can pay to reverse the next flip, turning a win into a loss or a loss into a win. Nobody knows the result yet, so the odds stay 50/50.</p>
+  <p>The first reversal each day costs 100 FLIP, and each one after that costs 50% more. Two reversals cancel each other out.</p>
+
+  <h2>Auto Rebuy</h2>
+  <p>Turn this on to bet your winnings again automatically. Winnings you bet again earn a 0.75% bonus, but one loss takes all of it.</p>
+  <p>Set a take profit amount to keep some. At 1,000, a 2,500 FLIP win keeps 2,000 and bets the other 500.</p>
+
+  <p><strong>Collect your winnings within 90 days, or you lose them.</strong> That includes anything in Auto Rebuy.</p>
 
   <div class="cta">
-    <strong>The biggest flippers get their own jackpot.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Coinflip winnings feed the Big Ass Flip leaderboard every ten
-      levels.</p>
     <a class="btn" href="/learn/baf/">Big Ass Flip</a>
     <a class="btn ghost" href="/learn/flip/">What is FLIP?</a>
   </div>

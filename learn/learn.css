@@ -345,24 +345,21 @@ footer a:hover {
 }
 
 .tik .quad img {
-  width: 120%;
-  height: 120%;
+  flex: 0 0 auto;
+  width: 138%;
+  height: 138%;
+  max-width: none;
   object-fit: contain;
   display: block;
 }
-
-.tik .quad:nth-child(1) img { transform: translate(-3%, -3%); }
-.tik .quad:nth-child(2) img { transform: translate(3%, -3%); }
-.tik .quad:nth-child(3) img { transform: translate(-3%, 3%); }
-.tik .quad:nth-child(4) img { transform: translate(3%, 3%); }
 
 .tik .tik-center {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(45deg);
-  width: calc(31% / 1.4142);
-  height: calc(31% / 1.4142);
+  width: 20%;
+  height: 20%;
   background: #fff;
   border: 2px solid #8a8d8f;
   box-sizing: border-box;

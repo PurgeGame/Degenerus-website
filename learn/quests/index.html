@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quests &amp; Degen Score · Degenerus Mechanics</title>
+  <title>Quests · Degenerus Mechanics</title>
   <meta name="description"
-    content="Daily quests pay FLIP and build the degen score used by several Degenerus odds, weighting, and face-value payout curves." />
+    content="Daily and level quests: what they pay, how your quest streak works and how to protect it." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -20,125 +20,40 @@
 
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
-  <h1>Quests &amp; Degen Score</h1>
-  <p class="lede">Degen score is the game's measure of whether you actually show up. It is not a cosmetic level bar: it is read
-    directly by the odds and payout curves, so it is money.</p>
+  <h1>Quests</h1>
+  <p class="lede">Small goals that pay FLIP and build your quest streak, which raises your <a href="/learn/degen-rating/">Degen Rating</a>.</p>
 
-  <h2>Showing up is the edge</h2>
-  <p>Most games reward you for spending. This one also rewards you for returning. Daily completions build a streak, so repeated participation can earn a stronger score than putting the same total into one monthly buy. The effect depends on which score components and reward curves you use.</p>
+  <p>You get two quests every day, worth 100 FLIP and 1 point of streak each. The first is always to buy tickets or luckboxes. The second changes daily and only pays once the first is done. Each level also has one bigger quest, worth 800 FLIP and 5 points of streak.</p>
 
-  <h2>It compounds, and it decays</h2>
-  <p>Streaks are the part that bites. A run of consecutive days is worth more than the same number of scattered
-    days, which means the score you have built is a thing you can lose by getting bored for a week. Passes set a
-    floor under it and a streak shield can absorb one missed day, but nothing makes the score permanent. It is a
-    measure of current engagement, not a trophy for past engagement.</p>
-
-  <h2>What the score actually buys</h2>
-  <p>The pattern is deliberate. Several products give more engaged players a better contract-defined curve. Two
-    players can buy the same box, pack, or burn and receive different weighting or nominal expected value.</p>
-
-  <h2>The exact numbers</h2>
-  <p><strong>The daily quests</strong></p>
+  <h2>All the quests</h2>
   <table>
-    <tr>
-      <td>Slots</td>
-      <td>2 per day: an ETH-denominated purchase quest plus a gated random challenge</td>
-    </tr>
-    <tr>
-      <td>Reward</td>
-      <td>100 FLIP per daily completion; 800 FLIP for the level quest</td>
-    </tr>
-    <tr>
-      <td>Streak</td>
-      <td>+1 per daily quest, +5 per level quest; missing the primary daily quest resets an unshielded streak</td>
-    </tr>
-    <tr>
-      <td>Protection</td>
-      <td>Streak shields each absorb one missed day: <a href="/learn/boons/">boons</a> grant them, and every 100th streak step adds one. A foil pack lifts the streak to at least 12</td>
-    </tr>
-    <tr>
-      <td>Recycling</td>
-      <td>Winnings rolled back into tickets count the same as fresh ETH</td>
-    </tr>
+    <tr><th>Quest</th><th>Daily</th><th>Level</th></tr>
+    <tr><td>Buy tickets or luckboxes</td><td>1 ticket's worth</td><td>10 tickets' worth</td></tr>
+    <tr><td>Buy <a href="/learn/lootboxes/">luckboxes</a></td><td>2 tickets' worth</td><td>20 tickets' worth</td></tr>
+    <tr><td>Bet on the <a href="/learn/coinflip/">Community Coinflip</a></td><td>2,000 FLIP</td><td>20,000 FLIP</td></tr>
+    <tr><td>Bet FLIP in <a href="/learn/degenerette/">Degenerette</a></td><td>2,000 FLIP</td><td>20,000 FLIP</td></tr>
+    <tr><td>Bet ETH in Degenerette</td><td>2 tickets' worth</td><td>20 tickets' worth</td></tr>
+    <tr><td>Play <a href="/learn/craps/">craps</a></td><td>Join 1 battle</td><td>Buy a full day</td></tr>
+    <tr><td>Earn FLIP from <a href="/learn/affiliates/">referrals</a></td><td>600 FLIP</td><td>6,000 FLIP</td></tr>
+    <tr><td>Burn FLIP in the <a href="/learn/decimator/">Decimator</a>, while it's open</td><td>2,000 FLIP</td><td>20,000 FLIP</td></tr>
+    <tr><td>Buy tickets with FLIP, on a level's first jackpot day</td><td>1 ticket</td><td>&ndash;</td></tr>
+    <tr><td>Buy a <a href="/learn/foil-packs/">foil pack</a>, on a level's last jackpot day</td><td>1 pack</td><td>&ndash;</td></tr>
   </table>
-  <p>The clock is the logical game day, not every passing midnight. A day advances through the daily randomness process after the 22:57 UTC boundary. Stalled randomness does not create a string of missed quest days.</p>
-  <p>The level quest requires an active deity, whale or lazy pass, or at least one whole ticket purchased for the current or next ticket level together with a live five-level mint streak. An expired pass alone does not qualify. The secondary daily slot has its own progression gate, which afKing bypasses.</p>
-  <p>afKing starts buying and crediting its primary quest from the next logical day. On the day an ordinary player subscribes, they can still complete the primary manually for 100 FLIP and one streak step. On later days the subscription owns that primary reward; manual secondary and level completions still count.</p>
+  <p>Spending your winnings counts too.</p>
+  <p>Level quests are given to players who have been active in each of the last 5 levels or own a <a href="/learn/passes/">lazy, whale or deity pass</a>.</p>
 
-  <p><strong>How the score adds up</strong></p>
-  <p>The score is a sum of components, displayed as points where 100 points equals 1.00:</p>
-  <table>
-    <tr>
-      <th>Source</th>
-      <th>Max points</th>
-    </tr>
-    <tr>
-      <td>Quest streak, half a point per streak step; resets with the streak</td>
-      <td>Uncapped component; two daily completions add 1 raw point</td>
-    </tr>
-    <tr>
-      <td>Mint streak, 1 per consecutive level played</td>
-      <td>50</td>
-    </tr>
-    <tr>
-      <td>Referred volume, maxed at 25 ETH</td>
-      <td>50</td>
-    </tr>
-    <tr>
-      <td>Share of levels played so far</td>
-      <td>25</td>
-    </tr>
-    <tr>
-      <td><a href="/learn/passes/">Pass bonuses</a></td>
-      <td>10&ndash;80</td>
-    </tr>
-    <tr>
-      <td><a href="/learn/coinflip/">Cashout curse</a></td>
-      <td>&minus;20 at worst</td>
-    </tr>
-  </table>
-  <p class="fine">Passes floor several components, which is why a fresh deity wallet starts at 1.55 and an active
-    whale pass at 1.15. The quest component can keep growing, but total score is hard-capped at 655.34 and the shared
-    reward curves reach their effective cap at 300.00.</p>
-  <p><strong>What the score actually buys</strong></p>
-  <table>
-    <tr>
-      <th>Product</th>
-      <th>Score 0</th>
-      <th>High score</th>
-    </tr>
-    <tr>
-      <td><a href="/learn/lootboxes/">Luckbox</a> payout</td>
-      <td>90%</td>
-      <td>139.5% at 4.00, capping at 145%; ordinary boxes taper the above-100% portion with opening volume</td>
-    </tr>
-    <tr>
-      <td><a href="/learn/decimator/">Decimator</a></td>
-      <td>1.0x burn weight</td>
-      <td>1.9x burn weight at 5.00, 2.0x at the cap</td>
-    </tr>
-    <tr>
-      <td><a href="/learn/foil-packs/">Foil pack</a> rarity boost</td>
-      <td>2x</td>
-      <td>5&ndash;6x</td>
-    </tr>
-    <tr>
-      <td><a href="/learn/degenerette/">Degenerette</a> base payout target</td>
-      <td>90%</td>
-      <td>~99.9%, before the ETH bonus</td>
-    </tr>
-    <tr>
-      <td>Century-level bonus entries</td>
-      <td>None</td>
-      <td>Up to double</td>
-    </tr>
-  </table>
+  <h2>Your quest streak</h2>
+  <p>Every quest you finish adds to your streak, and every 2 points of streak add 1% to your Degen Rating. There's no limit, so the longer you keep it going, the better your odds get.</p>
+  <p><strong>Miss the first daily quest and your streak goes back to 0.</strong> A few things help:</p>
+  <ul>
+    <li><strong>Streak shields</strong> each cover one missed day. You get one for every 100 points of streak, and some <a href="/learn/boons/">boons</a> give them too</li>
+    <li><strong><a href="/learn/passes/">afKing subscriptions</a></strong> do the first daily quest for you every day and, while funded, will always maintain your streak</li>
+    <li><strong><a href="/learn/foil-packs/">Foil packs</a></strong> bring your streak up to 12 if it's lower</li>
+  </ul>
 
   <div class="cta">
-    <strong>Start the streak today.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Each completed daily slot credits a 100-FLIP coinflip stake.</p>
-    <a class="btn" href="/tutorial/">Play the tutorial</a>
-    <a class="btn ghost" href="/learn/passes/">Or buy a floor</a>
+    <a class="btn" href="/learn/degen-rating/">Degen Rating</a>
+    <a class="btn ghost" href="/tutorial/">Play the tutorial</a>
   </div>
 
   <footer>

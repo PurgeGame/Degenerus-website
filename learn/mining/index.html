@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mining FLIP · Degenerus Mechanics</title>
   <meta name="description"
-    content="The game has no server. Every daily advance, jackpot payout and box open is a transaction somebody has to send, and the protocol pays FLIP to whoever sends it." />
+    content="Earn FLIP by helping run Degenerus: how mining works and what it pays." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,69 +21,16 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>Mining FLIP</h1>
-  <p class="lede">The game has no server and no team pressing buttons. Every day it needs somebody to send a
-    transaction, and it pays FLIP for eligible live work by registered accounts.</p>
+  <p class="lede">Earn FLIP by helping run the game.</p>
 
-  <h2>Somebody has to press the button</h2>
-  <p>An on-chain game does not run on its own. Advancing the day, paying the jackpots, rolling a level over, opening
-    the queued boxes and settling Degenerette bets: each of those is a transaction that some address has to broadcast and pay gas for. Most
-    protocols hide this behind a company running a bot. Degenerus puts it in the open and pays a bounty, so the
-    thing keeping the game alive is an incentive rather than a promise.</p>
-
-  <h2>Registered accounts can earn the bounty</h2>
-  <p>Mining is permissionless, but the caller needs an existing game account ID to earn a bounty. The mining path does not register a first-time wallet. Eligible work above the gas threshold earns FLIP credit while the game is live; calls after a terminal condition has triggered earn no live mining bounty.</p>
-  <p>An active pass doubles the reward. A deity pass always counts, and lazy and whale passes count while their
-    coverage includes the current level. The reward also doubles when the daily RNG lock was already on at the start
-    of your call, and the two stack.</p>
-
-  <h2>It pays a share of your gas, not a profit</h2>
-  <p>The bounty is pegged to the gas the call used, not to a yield target. The first 1,000,000 gas of every call is
-    unpaid, and the rest is reimbursed at the block's base fee, capped at 0.5 gwei, times 30%. With a pass that is 60%,
-    and in either case the reward only exists as FLIP coinflip credit, so it still has to survive the daily 50/50
-    like most FLIP rewards the protocol issues. This is deliberate. Mining is meant to be liveness work that somebody
-    is always willing to do, not a farm worth building an operation around.</p>
-
-  <h2>The longer it sits, the more it pays</h2>
-  <p>The reward clock starts at the latest randomness request or the 22:57 UTC wall-day boundary, whichever is later. Every 30 minutes raises the reimbursement share and base-fee cap, up to four steps: 30%, 75%, 120%, 165% and 210%, with caps of 0.5, 1, 2, 4 and 8 gwei. Intervening mining calls do not themselves reset this clock.</p>
-
-  <h2>You cannot farm it by splitting the work</h2>
-  <p>Every call forfeits its first million gas. Slicing the work into many small calls only forfeits another
-    unpaid million per call, so the honest full-batch crank is the only version that pays well.</p>
-
-  <h2>The exact numbers</h2>
-  <table>
-    <tr>
-      <td>Entrypoint</td>
-      <td>Mine FLIP in the app; an existing game account ID is required for the bounty</td>
-    </tr>
-    <tr>
-      <td>Paid in</td>
-      <td>FLIP, credited as a <a href="/learn/coinflip/">coinflip</a> stake, converted at the current ticket price</td>
-    </tr>
-    <tr>
-      <td>Reward</td>
-      <td>(gas used &minus; 1,000,000) &times; the lower of the block base fee and the cap &times; the share
-        below</td>
-    </tr>
-    <tr>
-      <td>Stall ladder</td>
-      <td>Start: 0.5 gwei cap, 30%. After 30 minutes: 1 gwei, 75%. After 1 hour: 2 gwei, 120%. After 90 minutes:
-        4 gwei, 165%. After 2 hours: 8 gwei, 210%</td>
-    </tr>
-    <tr>
-      <td>Active <a href="/learn/passes/">pass</a></td>
-      <td>Share doubled: deity always, lazy and whale while their coverage includes the current level</td>
-    </tr>
-    <tr>
-      <td>Daily RNG lock</td>
-      <td>Share doubled when the lock was on at the start of the call; stacks with a pass</td>
-    </tr>
-  </table>
-  <p class="fine">The 22:57 UTC boundary gates new daily requests. Logical game days advance only through accepted daily requests after prior work completes. Growth side-bet settlement and sDGNRS redemption work run in the mining pipeline too. Terminal work is unpaid.</p>
+  <p>The game has no server, so players keep it moving. When there's work to do, like starting a new day or paying out a jackpot, press <strong>Mine FLIP</strong> in the app. You pay the gas and earn FLIP for it.</p>
+  <ul>
+    <li>If nobody clicks the button, the rewards go up until someone does</li>
+    <li>A <a href="/learn/passes/">pass</a> doubles your rewards</li>
+    <li>Very small jobs earn nothing, and neither do wallets that have never played</li>
+  </ul>
 
   <div class="cta">
-    <strong>The game pays its own electricity bill.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Players submit the transactions that move the game forward. Eligible live work earns a gas-linked bounty.</p>
     <a class="btn" href="/learn/cycles/">The Cycles</a>
     <a class="btn ghost" href="/learn/trustless/">Trust Model</a>
   </div>
