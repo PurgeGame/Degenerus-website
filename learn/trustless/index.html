@@ -29,11 +29,11 @@
     <li>Change the odds, prizes or rules</li>
     <li>Take money from the prize pools</li>
     <li>Pause or upgrade the game</li>
-    <li>See or pick results</li>
+    <li>Know results before anyone else, or influence them</li>
   </ul>
 
   <h2>No rake</h2>
-  <p>All the ETH from tickets and luckboxes goes into the game. See <a href="/learn/creator/">what the creator gets</a>.</p>
+  <p>All ETH from any game purchase enters the prize pools and must eventually be returned to players. See <a href="/learn/creator/">what the creator gets</a>.</p>
 
   <h2>How the randomness works</h2>
   <p>Results come from <a href="https://chain.link/vrf">Chainlink VRF</a>, an outside service whose random numbers come with proof that nobody tampered with them. Every bet is locked in before its random number is requested. By the time anyone can see the number, it's too late to bet on it.</p>
@@ -56,19 +56,19 @@
   <p>No money gets stuck in the contracts forever. Everyone gets plenty of time to claim, then anything left is split between whoever still has a claim.</p>
   <table>
     <tr><th>Who</th><th>Time to claim</th><th>Anything left after that</th></tr>
-    <tr><td>Players</td><td>30 days to claim winnings</td><td>Split equally between DGNRS holders, GNRUS holders and the creator</td></tr>
-    <tr><td>DGNRS and sDGNRS holders</td><td>1 year to cash in</td><td>Split equally between GNRUS holders and the creator</td></tr>
-    <tr><td>GNRUS (charity token) holders</td><td>3 more years to cash in</td><td>Goes to the creator</td></tr>
+    <tr><td>Players</td><td>30 days after GAMEOVER</td><td>Split equally between DGNRS holders, GNRUS holders and the creator</td></tr>
+    <tr><td>DGNRS and sDGNRS holders</td><td>1 year after GAMEOVER</td><td>Split equally between GNRUS holders and the creator</td></tr>
+    <tr><td>GNRUS (charity token) holders</td><td>About 4 years after GAMEOVER</td><td>Goes to the creator</td></tr>
   </table>
   <p class="fine">The 30 days and the year both start once the final jackpot is paid. Unused Chainlink funds also go to the creator.</p>
 
   <h2>Emergency failsafes</h2>
-  <p><strong>If Chainlink stops working,</strong> the game stalls until it recovers or is replaced. The creator can propose a replacement after 44 hours, and anyone with 0.5% of player-held sDGNRS can after seven days. sDGNRS holders have to approve it.</p>
+  <p><strong>If Chainlink stops working,</strong> the game stalls until it recovers or is replaced. The creator can propose a replacement after 44 hours, and anyone with 0.5% of player-held sDGNRS can do the same after seven days. sDGNRS holders have to approve it.</p>
   <p>This is the most fragile part of the game, but it's necessary. Without it, a permanent Chainlink failure would end the game, because 14 days without a random number triggers the ending. With it, the game can switch to a replacement and keep going.</p>
   <p>A hostile replacement could supply chosen numbers instead of random ones and hand every jackpot to whoever it likes. That's the worst thing that could happen to the game, so it can't be done without a vote of sDGNRS holders, and that vote can't even start unless Chainlink has already stopped working. If Chainlink recovers before a replacement is approved, the vote is cancelled.</p>
-  <p>sDGNRS is soulbound, meaning it can't be sold or transferred. All of it is earned by playing the game, except what the creator converts from DGNRS, which is capped at 4% of the original supply. Its holders are the people with the most reason to reject a corrupt replacement.</p>
-  <p>To pass, a replacement needs more votes for than against. It also needs support from 50% of voting sDGNRS at first, falling to 5% over seven days so the game can't stay stuck. If you hold sDGNRS, vote against anything suspicious.</p>
-  <p><strong>If the game gets wildly popular,</strong> the creator can raise ticket prices for future levels, at least three levels ahead. It only unlocks when a level's prize pool is worth at least 20 million tickets. Tickets already held for those levels are scaled down to match the new price, so everyone keeps the same share of the prizes.</p>
+  <p>sDGNRS is soulbound, meaning it can't be sold or transferred. All of it is earned by playing the game, except what the creator converts from DGNRS, which is capped at 4% of the original supply. Its holders are the people with the most incentive to reject a corrupt replacement.</p>
+  <p>To pass, a replacement needs more votes for than against. The votes for it also have to add up to 50% of all player-held sDGNRS, not just 50% of the votes cast. That drops to 5% over seven days, so the game can't stay stuck due to inattention or lost tokens. If you hold sDGNRS, please verify the legitimacy of any proposal and vote against anything suspicious.</p>
+  <p><strong>If the game gets wildly popular,</strong> the creator can raise ticket prices for future levels, at least three levels ahead. It's only meant for the very unlikely event that the game gets so popular it overwhelms the capacity of the entire Ethereum network, and it only unlocks when a level's prize pool is worth at least 10 million tickets at the new, higher price. Tickets already held for those levels are scaled down to match the new price, so everyone keeps the same share of the prizes.</p>
 
   <h2>WWXRP (Worthless Wrapped XRP)</h2>
   <p>WWXRP is a shitcoin that I am the God of and can do anything with, including burning your coins at my whim. It

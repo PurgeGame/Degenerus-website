@@ -26,7 +26,6 @@
   var machine = $('machine');
   var hintEl = $('hint');
   var runBtn = $('run');
-  var muteBtn = $('mute');
   var styleTag = document.getElementById('demo-style');
 
   // ---- isolation -----------------------------------------------------------
@@ -232,20 +231,15 @@
     var current = null;
     var started = false;   // the current panel has been spun at least once
     var finished = false;
-    var muted = true;
 
     function setHint(text) { hintEl.textContent = text; }
 
     function measure() {
       var main = document.querySelector('[data-bind="demo"]');
-      document.documentElement.dataset.naturalHeight = String(Math.ceil(main.getBoundingClientRect().height));
-    }
-
-    function applyMute() {
-      sfx.setMuted(muted);
-      muteBtn.textContent = muted ? 'Sound off' : 'Sound on';
-      muteBtn.setAttribute('aria-pressed', String(muted));
-      muteBtn.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+      var height = Math.ceil(main.getBoundingClientRect().height);
+      document.documentElement.dataset.naturalHeight = String(height);
+      // Fit the frame on the Learn page to the demo, so there is no gap or cut-off.
+      try { if (window.frameElement) window.frameElement.style.height = (height + 2) + 'px'; } catch (e) { /* other origin */ }
     }
 
     function mount(scenario) {
@@ -261,6 +255,17 @@
         runBtn.textContent = 'Run again';
         setHint('Tap the bubbles to pop them and see what you hit.');
         measure();
+      });
+      // The result shows once the four badges are open; the center flame is optional.
+      panel.addEventListener('replay:quadrant-revealed', function () {
+        var opened = panel;
+        setTimeout(function () {
+          if (opened !== panel || finished || !started) return;
+          if (panel.querySelector('.replay-bubble-trigger:not(.replay-bubble-trigger--center)')) return;
+          finished = true;
+          setHint(current.recap + ' Press Run again for a new draw.');
+          measure();
+        }, 600);
       });
       panel.addEventListener('replay:scratch-complete', function (e) {
         finished = true;
@@ -279,7 +284,6 @@
     }
 
     function run() {
-      sfx.warmup();
       if (started || finished) {
         mount(nextScenario());
       }
@@ -289,10 +293,9 @@
     }
 
     runBtn.addEventListener('click', run);
-    muteBtn.addEventListener('click', function () { muted = !muted; applyMute(); if (!muted) sfx.warmup(); });
     window.addEventListener('resize', measure);
 
-    applyMute();
+    sfx.setMuted(true);
     mount(nextScenario());
     document.body.classList.remove('is-booting');
     setTimeout(measure, 800);

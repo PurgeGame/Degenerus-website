@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>sDGNRS · Degenerus Mechanics</title>
   <meta name="description"
-    content="sDGNRS is a soulbound protocol token with contract-defined inflows, game positions, voting, and burn-redemption mechanics; DGNRS is its transferable wrapper." />
+    content="sDGNRS is earned by playing Degenerus. Cash it in for a share of its ETH backing, or use it to vote." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,80 +21,46 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>sDGNRS</h1>
-  <p class="lede">sDGNRS is the protocol's soulbound stake. You earn it through game rewards, including Degenesis launch orders, rather than buying it on a transfer market. Burning it redeems a share of the contract-defined backing; its DGNRS wrapper is transferable.</p>
+  <p class="lede">sDGNRS is a token you earn by playing. It's backed by ETH and FLIP you can cash it in for, and it lets you vote. It's soulbound, so it can't be sold or transferred.</p>
 
-  <h2>The protocol-held position plays</h2>
-  <p>The contract itself plays: it holds perpetual tickets rolling a hundred levels deep, subscribes itself to a
-    daily afKing luckbox, and, after its seed period, keeps its FLIP backing on coinflip auto-rebuy.</p>
-
-  <h2>Getting value out</h2>
-  <p>During a live game, a redemption needs at least 0.01 ETH of quoted base value and joins the open batch. The next daily or mid-day VRF request closes and prices the batch, reserving eligible Game-held backing as well as contract custody. Its random word rolls the ETH/stETH base from 21% to 175%, with a 98% mean. Half the resolved value becomes claimable funds and half a luckbox; a box leg below 0.01 ETH is forfeited. A winning FLIP leg enters the next daily Coinflip, adding another layer of risk.</p>
-
-  <p>After GAMEOVER, new burns receive a deterministic proportional ETH/stETH share with no FLIP leg. An unresolved terminal batch uses 100%; an already rolled batch keeps its roll, while an open unpriced batch unwinds at the game-over price. Mining processes normal batch work.</p>
-  <p>The Vault and sDGNRS each receive 200,000 FLIP of daily seed credit on logical days 2&ndash;21 only. The seed does not restart each century. After its last seed day, sDGNRS enables auto-rebuy. Its whale-buy routine first tops prepaid afKing funds up to 10 ETH, then can spend 25% of the remaining claimable balance on passes in groups of five, capped at 1,000 per purchase.</p>
-
-  <h2>The exact numbers</h2>
-  <p><strong>Initial token allocation</strong></p>
+  <h2>How to earn it</h2>
   <table>
-    <tr>
-      <th>Share</th>
-      <th>Allocation</th>
-      <th>How it's earned</th>
-    </tr>
-    <tr>
-      <td>30%</td>
-      <td>Affiliates</td>
-      <td>Level-based top-affiliate and score-weighted claims, plus deity-referral rewards</td>
-    </tr>
-    <tr>
-      <td>20%</td>
-      <td>Vault</td>
-      <td>5% at deploy, then 0.5% per level to the full 20% at level 30, held as transferable DGNRS</td>
-    </tr>
-    <tr>
-      <td>20%</td>
-      <td>Luckbox buyers</td>
-      <td>Each eligible roll draws a token allocation on a four-tier table topped by a 1-in-200 mega draw</td>
-    </tr>
-    <tr>
-      <td>10%</td>
-      <td>Whale &amp; deity pass buyers</td>
-      <td>Paid from the pool on pass purchases</td>
-    </tr>
-    <tr>
-      <td>10%</td>
-      <td>Reward pool</td>
-      <td>High-score Degenerette wins and other feats</td>
-    </tr>
-    <tr>
-      <td>10%</td>
-      <td>Degenesis</td>
-      <td>The seven-day launch sale; rewards compete within daily cohorts</td>
-    </tr>
+    <tr><th>Share of supply</th><th>Where</th><th>How</th></tr>
+    <tr><td>30%</td><td>Referring players</td><td><a href="/learn/affiliates/">Affiliate rewards</a></td></tr>
+    <tr><td>20%</td><td><a href="/learn/lootboxes/">Luckboxes</a></td><td>A chance on each roll</td></tr>
+    <tr><td>10%</td><td><a href="/learn/passes/">Whale and deity passes</a></td><td>Comes with the pass</td></tr>
+    <tr><td>10%</td><td>Big wins</td><td>High-scoring <a href="/learn/degenerette/">Degenerette</a> bets and other feats</td></tr>
+    <tr><td>10%</td><td><a href="/learn/presale-boxes/">Degenesis</a></td><td>A 40% chance on each launch box</td></tr>
+    <tr><td>20%</td><td><a href="/learn/creator/">The creator</a></td><td>As DGNRS, over the first 30 levels</td></tr>
   </table>
-  <p class="fine">The largest initial pool is assigned to affiliate mechanics. sDGNRS itself is soulbound; DGNRS is
-    its transferable wrapper.</p>
-  <p><strong>Contract-defined inflows</strong></p>
-  <table>
-    <tr>
-      <td>stETH yield</td>
-      <td>23% of distributable surplus after native-ETH VRF funding costs; the other three recipients also receive 23%, with 8% retained as buffer</td>
-    </tr>
-    <tr>
-      <td>Degenesis</td>
-      <td>25% of proceeds funds prepaid afKing, rather than becoming immediately claimable backing</td>
-    </tr>
-    <tr>
-      <td>Unreferred purchases</td>
-      <td>A share of commission FLIP when a buyer has no real referrer</td>
-    </tr>
-  </table>
+
+  <h2>Cashing in</h2>
+  <ul>
+    <li>You get between 21% and 175% of your sDGNRS's value at random, 98% on average</li>
+    <li>Half is paid in ETH and half as a luckbox. If the luckbox half is under 0.01 ETH you lose it, so avoid small cash-ins</li>
+    <li>Any FLIP you're owed rides on the next <a href="/learn/coinflip/">coinflip</a></li>
+    <li>The minimum is 0.01 ETH worth</li>
+  </ul>
+  <p>If the game ends, there's no roll. You get your exact share in ETH and have <a href="/learn/trustless/#game-ends">one year to claim it</a>.</p>
+
+  <h2>What backs it</h2>
+  <ul>
+    <li>25% of the yield earned on the game's staked ETH</li>
+    <li>25% of what players spend on Degenesis boxes. This is used to play the game, and winnings add to the backing</li>
+    <li>200,000 FLIP a day for the first 20 days, which has to survive the daily coinflip</li>
+    <li>Half the commission on players nobody referred</li>
+    <li>Winnings from its own deity pass, tickets and daily luckbox</li>
+  </ul>
+
+  <h2>Voting</h2>
+  <p>Holders choose which charities get funded, and have to approve any <a href="/learn/trustless/">replacement for Chainlink</a>.</p>
+
+  <h2>What's DGNRS?</h2>
+  <p>The version that can be sold. It has the same backing and can be cashed in the same way, but it can't vote. All of it starts with the creator.</p>
 
   <div class="cta">
-    <strong>The largest initial pool funds affiliate mechanics.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Follow the level rewards, score claims, and deity referral path.</p>
     <a class="btn" href="/learn/affiliates/">The Affiliate Deal</a>
-    <a class="btn ghost" href="/learn/presale-boxes/">Degenesis</a>
+    <a class="btn ghost" href="/learn/trustless/">Trust Model</a>
   </div>
 
   <footer>
