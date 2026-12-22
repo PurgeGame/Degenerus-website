@@ -141,7 +141,7 @@ export const LESSON_3_BATTLE_FLIP = 94957;
 
 const LESSON_1_STEPS = [
   { id: 'welcome', title: 'Tickets and the Daily Drawing',
-    copy: 'Hi. I’m Burnie Degenerus, creator of Degenerus Protocol, a zero-rake lottery game on Ethereum. This tutorial covers the basics of how the game works.',
+    copy: 'Hi, I’m Burnie Degenerus, creator of Degenerus Protocol.\n\nDegenerus is a zero-rake lottery game on Ethereum. It’s simple to play, and who wins is *mostly* luck. It’s also a game of strategy, where skilled players earn small edges that compound over time.\n\nThis tutorial starts with the basics of how to play. Later lessons teach you how to WIN.\n\nNo wallet or real money needed.',
     hint: '', action: 'start', cta: 'Lesson 1: Tickets and the Daily Drawing' },
   { id: 'buy-ticket', title: 'Buy a ticket.',
     // GamePurchase._recordMintPayment: 10% future pool, the rest next pool.

@@ -1355,8 +1355,8 @@ function setCoachText(name, value) {
   const element = outer(name), text = String(value);
   if (!element || element.dataset.text === text) return;
   element.dataset.text = text;
-  element.replaceChildren(...text.split(/\b(FLIP|ETH|WWXRP|DGNRS)\b/).map((part, index) => {
-    if (index % 2 === 0) return document.createTextNode(part);
+  element.replaceChildren(...text.split(/\b(FLIP|ETH|WWXRP|DGNRS)\b/).flatMap((part, index) => {
+    if (index % 2 === 0) return emphasisNodes(part);
     const word = document.createElement('span');
     word.className = 'tut-currency';
     const icon = document.createElement('img');
@@ -1364,6 +1364,15 @@ function setCoachText(name, value) {
     word.append(icon, part);
     return word;
   }));
+}
+// Coach copy marks emphasis with *asterisks*.
+function emphasisNodes(text) {
+  return text.split(/\*([^*\n]+)\*/).map((part, index) => {
+    if (index % 2 === 0) return document.createTextNode(part);
+    const em = document.createElement('em');
+    em.textContent = part;
+    return em;
+  });
 }
 function setOuterText(name, value) {
   const element = outer(name);
