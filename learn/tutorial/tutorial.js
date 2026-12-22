@@ -637,6 +637,22 @@ function resetBoxOrder() {
     if (boxDialogOpen()) frameQuery(BOX_CLOSE)?.click();
   } finally { scriptedClick = false; }
 }
+// Next on the purchase does the current control's part only, as the player would: open the
+// popup, then fill the order with five Large boxes, then buy.
+function advanceBoxBuy() {
+  const phase = boxBuyPhase();
+  if (!phase) return;
+  if (phase === 'confirm') { buyBoxes(); return; }
+  scriptedClick = true;
+  try {
+    if (phase === 'open') frameQuery(LUCKBOXES)?.click();
+    else for (let added = largeBoxCount(); added < LESSON_2_BOX_COUNT; added++) {
+      frameQuery(LARGE_BOX)?.click();
+      if (largeBoxCount() <= added) break;
+    }
+  } finally { scriptedClick = false; }
+  render();
+}
 function buyBoxes() {
   if (currentStep().id !== 'l2-buy' || state.boxesBought) return;
   resetBoxOrder();
@@ -1203,7 +1219,7 @@ async function skipStep() {
   // The coin shows its win first; the next Next moves on.
   if (id === 'coin') { stopCoin(); if (!state.coinWon) { dispatch('coin-won'); tone('good'); } else dispatch('coin-complete'); return; }
   if (id === 'l3-coin') { stopCoin(); dispatch('coin-lost'); tone('miss'); return; }
-  if (id === 'l2-buy') { buyBoxes(); return; }
+  if (id === 'l2-buy') { advanceBoxBuy(); return; }
   if (id === 'l2-dgn-buy') { dispatch('buy-dgn'); tone('reveal'); return; }
   if (id === 'l2-dgn-ticket') { if (!tapBoxReveal()) { dispatch('dgn-opened'); tone('good'); } return; }
   // Skip opens the box on screen too; the watcher marks the page open once its result shows.
