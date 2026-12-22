@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Endgame · Degenerus Mechanics</title>
   <meta name="description"
-    content="How Degenerus liveness timeouts, terminal jackpots, claims, and the 30-day final sweep work." />
+    content="How Degenerus can end, who gets the money, and how long you have to claim it." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,56 +21,33 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>The Endgame</h1>
-  <p class="lede">The game has hard-coded ways to end. An unfinished purchase phase has a logical-day deadline; a broken daily randomness path has a wall-clock timeout. The trigger determines whether the terminal ticket pot uses a random draw or a deterministic allocation.</p>
+  <p class="lede">The game keeps going as long as players keep filling levels. If they stop, it ends, and the money left in the prize pools goes to players.</p>
 
-  <h2>Where the money goes</h2>
-  <ol>
-    <li>Existing claimable winnings remain reserved. Ordinary prepaid afKing balances become claimable when their owners collect after GAMEOVER. Unspent <a href="/learn/presale-boxes/">Degenesis</a> money, including the creator's share, goes into the final prizes.</li>
-    <li>If a hard RNG stall forces the deterministic ending below level 10, deity owners are refunded what they paid, capped at 20 ETH each and by the
-      available budget, in purchase order. A normal ending refunds nothing.</li>
-    <li>In the normal ending, the remainder funds a final-day-style badge jackpot for the phase-correct ticket cohort. Empty buckets can leave funds for the final sweep. A hard RNG stall instead creates the deterministic ticket allocation described below.</li>
-  </ol>
-  <p>Existing liabilities come first. The normal ending settles outstanding loans before its terminal draw; the deterministic stalled-RNG ending bypasses that settlement. Ticket payouts depend on the ending branch, and some funds can remain until the final sweep.</p>
+  <h2>How it can end</h2>
+  <ul>
+    <li><strong>A level doesn't fill in time.</strong> Each level has 30 days to reach its prize pool target</li>
+    <li><strong>The random numbers stop.</strong> If <a href="/learn/trustless/">Chainlink</a> fails and isn't fixed or replaced within 14 days, the game ends</li>
+  </ul>
+  <p>Nobody can end it early, or stop the ending once it starts.</p>
 
-  <h2>The final sweep</h2>
-  <p>Thirty wall-clock days after terminal payouts finish, anyone can advance the cleanup. The contract first pays amounts owed to the creator, sDGNRS and GNRUS, then splits the remaining ETH and stETH roughly one-third to each. Unclaimed player balances, including winnings, are forfeited and later claims revert. Claim during the post-payout window; it is not measured in logical game days.</p>
+  <h2>Who gets the money</h2>
+  <ul>
+    <li>Winnings you haven't claimed are still yours, and so is any ETH in your afKing balance</li>
+    <li>Everything left in the prize pools goes to players holding tickets for the final level, in one last jackpot</li>
+    <li>Unspent <a href="/learn/presale-boxes/">Degenesis</a> money, including the creator's share, goes into that jackpot too</li>
+    <li>FLIP is worthless once the game ends. <a href="/learn/sdgnrs/">sDGNRS</a> can still be cashed in</li>
+  </ul>
+  <p>If the random numbers stop, there can't be a draw. Every ticket for the final level gets a share of the money instead. If that happens before level 10, deity pass owners are refunded first, up to 20 ETH each.</p>
 
-  <h2>Why the terminal pot changes incentives</h2>
-  <p>Ticket ETH cannot be withdrawn from the pools on demand. As participation falls, a visible terminal balance may
-    be shared among fewer eligible entries, which can make buying a slow level more attractive. That is a stabilizing
-    force, not a proof that someone will rescue the level: bankroll constraints, risk beliefs, badge variance,
-    opportunity cost, and coordination failure can still produce GAMEOVER.</p>
+  <h2>Claim within 30 days</h2>
+  <p>You have 30 days after the final jackpot is paid to claim your winnings. After that they're gone. sDGNRS and GNRUS holders <a href="/learn/trustless/#game-ends">get longer</a>.</p>
 
-  <h2>What remains risky</h2>
-  <p>Ticket and box deposits cannot be withdrawn on demand. Defined prizes and <a href="/learn/liquidation/">account loans</a> have separate rules; a loan is funded by its lender and puts the account at risk. Individual players can lose, and nominal multipliers are not guarantees.</p>
+  <h2>Why it might never end</h2>
+  <p>When a level is slow to fill, the final jackpot would be split between fewer tickets. That makes each ticket worth more, which gives people a reason to buy, and buying is what fills the level. It's a strong incentive, not a guarantee.</p>
 
-  <h2>The exact numbers</h2>
-  <p><strong>What can trigger GAMEOVER</strong></p>
-  <table>
-    <tr>
-      <td>Opening level</td>
-      <td>The opening purchase clock starts on logical day 9; it has the same 30-day deadline as later levels</td>
-    </tr>
-    <tr>
-      <td>Purchase-phase inactivity</td>
-      <td>Purchase phase beyond its 30-logical-day deadline while the target remains unmet; the deadline day is the last rescue day</td>
-    </tr>
-    <tr>
-      <td>Stuck RNG request</td>
-      <td>Fourteen wall-clock days without completed daily progress, or with an unpublished daily request outstanding. This hard stall can end jackpot and transition phases too</td>
-    </tr>
-    <tr>
-      <td>Control</td>
-      <td>The conditions are contract rules. No admin can declare GAMEOVER early or cancel it once latched</td>
-    </tr>
-  </table>
-  <p class="fine">Meeting the pool target suppresses the ordinary purchase timeout, but does not disable the hard RNG-stall exit. The hard stall takes precedence and uses no new random draw. Uncreated tickets receive a proportional average share; the created-ticket portion is divided equally across non-empty badge buckets, then equally among their entries. Queued tickets and undrained foil entries are included. Anyone can submit a claim, but the account owner receives the credit. Already-paid jackpot groups keep their awards; unfinished ordinary payout work is retired.</p>
   <div class="cta">
-    <strong>Read the incentives, not a promise.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">The game-theory paper explains why the terminal pot may attract
-      rescue capital, along with the assumptions and failure modes.</p>
-    <a class="btn" href="/theory/">Game Theory</a>
-    <a class="btn ghost" href="/learn/jackpots/">How levels normally end</a>
+    <a class="btn" href="/learn/jackpots/">Jackpots</a>
+    <a class="btn ghost" href="/theory/">Game Theory</a>
   </div>
 
   <footer>
