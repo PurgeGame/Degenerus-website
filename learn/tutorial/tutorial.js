@@ -106,8 +106,9 @@ function render(scroll = false) {
   document.body.dataset.step = step.id;
   document.body.dataset.lesson = String(step.lesson);
   document.body.classList.toggle('is-welcome', welcome);
-  // A lesson's ending is framed like its welcome: the game dims behind a centered summary.
-  document.body.classList.toggle('is-finale', complete && step.action === 'next-lesson');
+  // A lesson's ending is framed like its welcome: the game dims behind a centered summary. Endings on a
+  // coinflip result keep pointing at the bet that won or lost instead.
+  document.body.classList.toggle('is-finale', complete && step.action === 'next-lesson' && !COIN_STEPS.has(step.id));
   document.body.classList.toggle('is-badges', BADGE_STEPS.has(step.id));
   document.body.classList.toggle('is-frame-battle', battleTableOpen());
   setOuterText('coach-subject', TUTORIAL_LESSONS.find(entry => entry.lesson === step.lesson).subject);
