@@ -1,36 +1,88 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Degenerus information pages are temporarily offline while they are reviewed and updated.">
-  <title>Information pages being revised · Degenerus</title>
-  <link rel="icon" type="image/svg+xml" href="/whitepaper/flame-logo.svg">
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #101116; color: #f2f0e9; font: 16px/1.6 system-ui, sans-serif; }
-    main { width: 100%; max-width: 540px; padding: clamp(24px, 6vw, 48px); border: 1px solid #34332c; border-radius: 20px; background: #191a1f; }
-    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 36px; color: #e8c783; font-size: 12px; font-weight: 800; letter-spacing: .18em; }
-    .brand img { width: 28px; height: 32px; object-fit: contain; }
-    h1 { margin: 0 0 18px; font-size: clamp(26px, 5vw, 36px); line-height: 1.2; letter-spacing: -.025em; }
-    p { margin: 0 0 14px; color: #babcc3; }
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 30px; }
-    a { color: #e8c783; text-underline-offset: 4px; }
-    .play { display: inline-block; padding: 11px 20px; border-radius: 8px; background: #e8c783; color: #171715; font-weight: 750; text-decoration: none; }
-    a:focus-visible { outline: 2px solid #f7e6c1; outline-offset: 5px; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn Degenerus by playing: buy a practice ticket and see how it enters the daily drawing, then open Luckboxes and play a craps battle.">
+  <title>Degenerus Tutorial</title>
+  <link rel="stylesheet" href="/learn/tutorial/tutorial.css?v=85">
 </head>
-<body>
-  <main data-info-pages-paused="2026-10-06">
-    <div class="brand"><img src="/whitepaper/flame-logo.svg" alt="">DEGENERUS</div>
-    <h1>Information pages are being revised.</h1>
-    <p>Our guides, whitepaper, and other information pages are temporarily offline while we review and update them.</p>
-    <p>Previously published versions are out of date.</p>
-    <nav aria-label="Available links">
-      <a class="play" href="/beta/">Open the game</a>
-      <a href="https://discord.gg/DfbYAn8DAn" target="_blank" rel="noopener">Discord</a>
+<body class="tutorial-shell">
+  <iframe class="tut-app-frame" data-bind="app-frame" title="Degenerus practice game" src="about:blank"></iframe>
+  <div class="tut-loading" data-bind="loading" role="status">
+    <img src="/whitepaper/flame-logo.svg" alt="">
+    <strong>DEGENERUS PROTOCOL TUTORIAL</strong>
+    <span>Loading…</span>
+    <button type="button" class="tut-loading__retry" data-bind="loading-retry" hidden>TRY AGAIN</button>
+  </div>
+  <div class="tut-safety">
+    <span class="tut-safety__pulse" aria-hidden="true"></span>
+    <strong>PRACTICE GAME</strong><span>SCRIPTED RESULTS · NO REAL MONEY</span>
+    <a href="/app/">EXIT</a>
+  </div>
+  <div class="tut-dim" data-bind="spot-dim" aria-hidden="true"></div>
+  <div class="tut-focus-ring" data-bind="focus-ring" aria-hidden="true"></div>
+  <div class="tut-focus-ring is-extra" data-bind="focus-ring-extra" aria-hidden="true"></div>
+  <div class="tut-action-ring" data-bind="action-ring" aria-hidden="true"></div>
+  <section class="tut-badges" data-bind="badges" aria-label="Your tickets and their badges" hidden></section>
+  <aside class="tut-coach" data-bind="coach" aria-live="polite" aria-atomic="true">
+    <div class="tut-coach__top">
+      <div class="tut-coach__speaker">
+        <span class="tut-coach__avatar"><img src="/whitepaper/flame-logo.svg" alt="Degenerus"></span>
+        <div><strong>Degenerus Protocol Tutorial</strong><span class="tut-coach__subject" data-bind="coach-subject">Tickets and the Daily Drawing</span><span data-bind="coach-step" hidden></span></div>
+      </div>
+    </div>
+    <div class="tut-coach__progress"><span data-bind="coach-progress"></span></div>
+    <div class="tut-coach__dialogue">
+      <h1 data-bind="coach-title" hidden></h1>
+      <p data-bind="coach-copy">Welcome to Degenerus Protocol, a zero-rake lottery game on Ethereum. This tutorial will show you the basics of how to play, starting with buying tickets and spinning the Daily Drawing.
+
+This tutorial is for example only and no Ethereum wallet or real money is needed.</p>
+      <div class="tut-coach__more" data-bind="coach-more" hidden></div>
+    </div>
+    <div class="tut-coach__hint" data-bind="coach-hint-area" hidden><span aria-hidden="true">◆</span><strong data-bind="coach-hint"></strong></div>
+    <nav class="tut-coach__navigation" data-bind="coach-navigation" aria-label="Tutorial pages">
+      <button type="button" class="tut-coach__arrow" data-bind="coach-back" data-action="previous" aria-label="Previous tutorial page" disabled>&lt;</button>
+      <button type="button" class="tut-coach__cta" data-bind="coach-cta" data-action="start">Lesson 1: Tickets and the Daily Drawing</button>
+      <button type="button" class="tut-coach__play" data-bind="coach-play" data-action="finish" hidden>Play</button>
     </nav>
-  </main>
+  </aside>
+  <span class="tut-pointer" data-bind="coach-pointer" aria-hidden="true" hidden></span>
+  <dialog class="tut-wallet" data-bind="wallet-prompt" aria-labelledby="tut-wallet-title" aria-describedby="tut-wallet-description">
+    <aside class="tut-wallet-coach" data-bind="wallet-coach" aria-label="About this step">
+      <span class="tut-wallet-coach__arrow" aria-hidden="true"></span>
+      <h3>Confirm in your wallet.</h3>
+      <p id="tut-wallet-description">Degenerus Protocol is 100% on-chain. This means that all game actions require confirming a transaction similar to this example. We’ll skip this step for the rest of the tutorial.</p>
+      <nav class="tut-coach__navigation" aria-label="Tutorial pages">
+        <button type="button" class="tut-coach__arrow" data-action="wallet-reject" aria-label="Back">&lt;</button>
+        <button type="button" class="tut-coach__cta" data-action="wallet-confirm">Next</button>
+      </nav>
+    </aside>
+    <div class="tut-wallet__warning">SIMULATED WALLET · PRACTICE ONLY · NOT REAL ETH</div>
+    <header class="tut-wallet__bar">
+      <span class="tut-wallet__account"><span class="tut-wallet__avatar" aria-hidden="true"></span>Practice Account</span>
+      <span class="tut-wallet__network"><span aria-hidden="true">◆</span> Practice Network</span>
+    </header>
+    <h2 id="tut-wallet-title">Transaction request</h2>
+    <section class="tut-wallet__card">
+      <div class="tut-wallet__label">Estimated changes</div>
+      <div class="tut-wallet__row"><span>You send</span><strong class="tut-wallet__send">− 0.01 <span class="tut-wallet__eth" aria-hidden="true">Ξ</span> FAKE ETH</strong></div>
+    </section>
+    <section class="tut-wallet__card">
+      <div class="tut-wallet__row"><span>Request from</span><strong>degener.us</strong></div>
+      <div class="tut-wallet__row"><span>Interacting with</span><strong class="tut-wallet__address">game.degenerus.eth</strong></div>
+      <div class="tut-wallet__row"><span>Method</span><strong>Purchase Order For</strong></div>
+    </section>
+    <section class="tut-wallet__card">
+      <div class="tut-wallet__row"><span>Network fee</span><strong>0 ETH</strong></div>
+      <div class="tut-wallet__row"><span>Speed</span><strong>🦊 Market <small>~12 sec</small></strong></div>
+    </section>
+    <div class="tut-wallet__actions">
+      <button type="button" data-action="wallet-reject">Cancel</button>
+      <button type="button" data-action="wallet-confirm" autofocus>Confirm</button>
+    </div>
+  </dialog>
+  <noscript>This tutorial requires JavaScript. <a href="/learn/">Read the game guides</a>.</noscript>
+  <script type="module" src="/learn/tutorial/tutorial-loader.js?v=85"></script>
 </body>
 </html>

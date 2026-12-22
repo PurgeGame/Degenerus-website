@@ -1,76 +1,158 @@
-/* This stylesheet is injected only into the disposable practice frame. */
-html[data-degenerus-tutorial] app-onboarding,
-html[data-degenerus-tutorial] app-baf-eve,
-html[data-degenerus-tutorial] app-decimator-burn,
-html[data-degenerus-tutorial] app-protocol-wallet-banner,
-html[data-degenerus-tutorial] app-eth-onramp,
-html[data-degenerus-tutorial] .play-grid > :not(app-quest-panel),
-html[data-degenerus-tutorial] main > .play-grid ~ *,
-html[data-degenerus-tutorial] footer,
-html[data-degenerus-tutorial] .testnet-beta-banner,
-html[data-degenerus-tutorial] view-mode-banner,
-html[data-degenerus-tutorial] quest-objective-indicator,
-html[data-degenerus-tutorial] [data-bind="ldj-results-cta"] {
-  display: none !important;
-}
-/* Keep the normal quest column and spacing when its neighbouring games are
-   omitted. The remaining grid tracks retain the normal desktop alignment. */
-html[data-degenerus-tutorial] body.layout-basic .play-grid {
-  border: 0; background: none; box-shadow: none; overflow: visible;
-}
-html[data-degenerus-tutorial] .play-grid > app-quest-panel {
-  border: 1px solid rgba(245, 166, 35, .38); border-radius: 14px; overflow: hidden;
-}
-/* Scroll space lets the last panel sit above the dialogue on small screens. */
+html[data-degenerus-tutorial] app-onboarding, html[data-degenerus-tutorial] app-baf-eve, html[data-degenerus-tutorial] app-decimator-burn, html[data-degenerus-tutorial] app-protocol-wallet-banner, html[data-degenerus-tutorial] app-eth-onramp, html[data-degenerus-tutorial] .testnet-beta-banner, html[data-degenerus-tutorial] view-mode-banner, html[data-degenerus-tutorial] quest-objective-indicator, html[data-degenerus-tutorial] [data-bind="ldj-results-cta"], html[data-degenerus-tutorial] .desktop-sections, html[data-degenerus-tutorial] .desktop-page-link { display: none !important; }
+html[data-degenerus-tutorial] body.layout-basic .play-grid { border: 0px; background: none; box-shadow: none; overflow: visible; }
+html[data-degenerus-tutorial] .quest-hub > app-quest-panel { border: 1px solid rgba(245, 166, 35, 0.38); border-radius: 14px; overflow: hidden; }
 html[data-degenerus-tutorial] main { padding-bottom: 32px; }
 @media (max-width: 760px) {
   html[data-degenerus-tutorial] main { padding-bottom: 300px; }
 }
 html[data-degenerus-tutorial] { scroll-behavior: auto !important; }
-html[data-degenerus-tutorial]:is([data-tutorial-step="badge-closeup"], [data-tutorial-step="badges"], [data-tutorial-step="badge-symbols"], [data-tutorial-step="badge-colors"]) main { filter: brightness(.2) blur(3px); }
+html[data-degenerus-tutorial]:is([data-tutorial-step="pack"], [data-tutorial-step="badge-symbols"], [data-tutorial-step="badge-colors"]) main { filter: brightness(0.2) blur(3px); }
 html[data-degenerus-tutorial] .tutorial-locked { cursor: default !important; }
-html[data-degenerus-tutorial] .tutorial-enabled {
-  opacity: 1 !important;
-  filter: none !important;
-  pointer-events: auto !important;
-  cursor: pointer !important;
-}
-html[data-degenerus-tutorial]:not([data-tutorial-step="main-spin"]) replay-panel [data-bind="reveal-btn"] { visibility: hidden !important; }
-/* Coin motion becomes a cue only when the lesson asks the player to flip. */
-html[data-degenerus-tutorial]:not([data-tutorial-step="coin"]) app-daily-flip .df-coin3d__inner {
-  animation: none !important;
-  transform: none !important;
-}
-html[data-degenerus-tutorial] .dec-funds__display--spoiler .dec-funds__number,
-html[data-degenerus-tutorial] .df-funds__display--spoiler .df-funds__number { filter: none !important; opacity: 1 !important; }
+html[data-degenerus-tutorial] body.layout-basic .qst-complete-toast.tutorial-held { animation: none !important; opacity: 1; transform: translate(-50%); }
+html[data-degenerus-tutorial] .tutorial-enabled { opacity: 1 !important; filter: none !important; pointer-events: auto !important; cursor: pointer !important; }
+html[data-degenerus-tutorial] app-daily-flip .df-coin3d__inner:not(.df-reveal-active) { animation: none !important; }
+html[data-degenerus-tutorial][data-tutorial-coin-idle] app-daily-flip .df-coin3d__inner:not(.df-reveal-active) { animation: df-spin-idle 1.1s linear infinite !important; }
+html[data-degenerus-tutorial][data-tutorial-step="welcome"] app-daily-flip .df-coin3d__inner:not(.df-reveal-active) { transform: rotateX(180deg); }
+html[data-degenerus-tutorial] .dec-funds__display--spoiler .dec-funds__number, html[data-degenerus-tutorial] .df-funds__display--spoiler .df-funds__number { filter: none !important; opacity: 1 !important; }
 html[data-degenerus-tutorial]:not(.tutorial-reveal-active) reveal-overlay [data-bind="rvl-backdrop"] { display: none !important; }
-
-/* One clickable wrapper, followed by a hand sized for exactly two tickets. */
-html[data-degenerus-tutorial] reveal-overlay .rvl-corner-actions,
-html[data-degenerus-tutorial] reveal-overlay .rvl-vessel-pack-actions,
-html[data-degenerus-tutorial].tutorial-reveal-active [data-bind="qst-complete-toast"],
-html[data-degenerus-tutorial][data-tutorial-step="pack"] app-reveal-tray { display: none !important; }
-html[data-degenerus-tutorial] body.layout-basic .rvl-stage--ticket-pack {
-  width: min(94vw, 900px); min-height: 0;
+html[data-degenerus-tutorial] reveal-overlay .rvl-corner-actions, html[data-degenerus-tutorial] reveal-overlay .rvl-vessel-pack-actions, html[data-degenerus-tutorial].tutorial-reveal-active [data-bind="qst-complete-toast"], html[data-degenerus-tutorial][data-tutorial-step="pack"] app-reveal-tray { display: none !important; }
+html[data-degenerus-tutorial] body.layout-basic .rvl-stage--ticket-pack { width: min(94vw, 900px); min-height: 0px; }
+html[data-degenerus-tutorial] body.layout-basic .rvl-stage--ticket-pack > :is(.rvl-vessel, .rvl-card-zone) { min-height: 0px; }
+html[data-degenerus-tutorial] body.layout-basic .rvl-ticket-pack-stage { width: min(94vw, 900px); min-height: 0px; gap: 28px; grid-template-rows: auto auto; }
+html[data-degenerus-tutorial] body.layout-basic .rvl-ticket-grid-stage { grid-template-columns: minmax(0px, 1fr); width: round(down, min(80vw, 420px, 60dvh), 4px); max-width: none; gap: clamp(12px, 2vw, 24px); }
+html[data-degenerus-tutorial] .rvl-ticket-actions { position: static; translate: none; margin: 0px; }
+html[data-degenerus-tutorial].tutorial-reveal-active body > :not(.container), html[data-degenerus-tutorial].tutorial-reveal-active body > .container > :not(reveal-overlay) { visibility: hidden !important; }
+html[data-degenerus-tutorial] reveal-overlay .rvl-pack-shine { display: none !important; animation: none !important; }
+html[data-degenerus-tutorial] reveal-overlay .rvl-pack-brand { backdrop-filter: none !important; }
+@media (max-width: 1099px) {
+  html[data-degenerus-tutorial].tutorial-reveal-active .rvl-backdrop { padding-bottom: calc(var(--tut-coach-height, 200px) + 32px); }
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] { align-items: start; padding: 42px 10px calc(var(--tut-coach-height, 200px) + 18px); }
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] [data-bind="dgx-card"] { max-height: calc(100dvh - var(--tut-coach-height, 200px) - 60px); overflow: auto; }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result { align-items: start; padding: 42px 10px calc(var(--tut-coach-height, 200px) + 18px); }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__card { max-height: calc(100dvh - var(--tut-coach-height, 200px) - 60px); }
 }
-html[data-degenerus-tutorial] body.layout-basic .rvl-stage--ticket-pack > :is(.rvl-vessel, .rvl-card-zone) { min-height: 0; }
-html[data-degenerus-tutorial] body.layout-basic .rvl-ticket-pack-stage {
-  width: min(94vw, 900px); min-height: 0; gap: 28px; grid-template-rows: auto auto;
+@media (max-width: 760px), (max-width: 1099px) and (max-height: 840px) {
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__card { gap: 0.42rem; padding: 0.65rem 0.8rem; }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__logo { width: min(11.5rem, 48vw); }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__card h2 { font-size: 1.38rem; }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__card > button { min-height: 34px; padding: 0.4rem 0.9rem; }
 }
-html[data-degenerus-tutorial] body.layout-basic .rvl-ticket-grid-stage {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(90vw, 820px, 130dvh); max-width: none; gap: clamp(12px, 2vw, 24px);
+@media (max-width: 1099px) and (max-height: 780px) {
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__card { gap: 0.3rem; padding: 0.5rem 0.65rem; }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__logo { width: min(9.5rem, 40vw); }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__card h2 { font-size: 1.2rem; margin: 0px; }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__performance > span, html[data-degenerus-tutorial] app-craps-table .craps-race-result__winner, html[data-degenerus-tutorial] app-craps-table .craps-race-result__money > span { padding-block: 0.32rem; }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__performance strong, html[data-degenerus-tutorial] app-craps-table .craps-race-result__money strong { font-size: 1.05rem; }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__winner-payout strong { font-size: 1.25rem; }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__winner-avatar { width: 2.3rem; height: 2.3rem; }
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result__card > button { min-height: 30px; padding: 0.3rem 0.85rem; font-size: 0.78rem; }
 }
-html[data-degenerus-tutorial] .rvl-ticket-actions {
-  position: static; translate: none; margin: 0;
+@media (max-width: 760px) and (max-height: 740px) {
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] [data-bind="dgx-card"] { padding: 0.6rem 0.65rem; gap: 0.35rem; }
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] .dgx-dialog__body { gap: 0.35rem; }
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] .qst-action-dialog__hero { padding: 0.45rem 0.6rem; }
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] .dgx-bonus { padding: 0.32rem 0.6rem; }
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] .dgx-order { padding-block: 0.25rem; }
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] .qst-action-adjust__stepper { min-height: 2rem; }
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] .dgx-dialog__confirm, html[data-degenerus-tutorial] [data-bind="dgx-dialog"] .dgx-dialog__clear { min-height: 34px; padding-block: 0.35rem; }
 }
-html[data-degenerus-tutorial].tutorial-pack-sealed .rvl-backdrop {
-  padding-bottom: calc(var(--tut-coach-height, 220px) + 40px);
+@media (min-width: 1100px) and (max-width: 1440px) {
+  html[data-degenerus-tutorial] [data-bind="dgx-dialog"] { padding-right: calc(32px + min(376px, 28vw)); }
 }
+@media (min-width: 1100px) and (max-width: 1520px) {
+  html[data-degenerus-tutorial] app-craps-table .craps-race-result { padding-left: calc(40px + min(376px, 28vw)); }
+}
+html[data-degenerus-tutorial].tutorial-reveal-active:not([data-tutorial-next-box]) reveal-overlay .rvl-collect-cta { display: none !important; }
 html[data-degenerus-tutorial] .rvl-vessel--pack { pointer-events: none; }
 html[data-degenerus-tutorial] .rvl-vessel--pack .rvl-pack { pointer-events: auto; cursor: pointer; }
+/* The sealed ticket pack is ringed like the lesson's other click targets until it is opened. */
+html[data-degenerus-tutorial].tutorial-pack-sealed [data-tut-open-pack] { outline: 4px solid rgb(255, 214, 102); outline-offset: 8px; border-radius: 12px; animation: 1.2s ease-in-out infinite tut-pack-target; }
+@keyframes tut-pack-target {
+  0%, 100% { outline-color: rgb(255, 214, 102); filter: drop-shadow(0 0 14px rgba(255, 196, 64, 0.7)); }
+  50% { outline-color: rgb(255, 248, 220); filter: drop-shadow(0 0 28px rgba(255, 205, 98, 1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-degenerus-tutorial].tutorial-pack-sealed [data-tut-open-pack] { animation: none; filter: drop-shadow(0 0 18px rgba(255, 196, 64, 0.85)); }
+}
 @media (max-width: 760px) and (max-height: 550px) {
-  html[data-degenerus-tutorial].tutorial-pack-sealed .rvl-vessel--pack .rvl-pack {
-    zoom: .65;
-  }
+  html[data-degenerus-tutorial].tutorial-pack-sealed .rvl-vessel--pack .rvl-pack { zoom: 0.65; }
+}
+html[data-degenerus-tutorial] app-daily-flip .df-modifier-meter-slot.tutorial-highlight::before { content: ""; position: absolute; z-index: 1; inset: -4px; border: 2px solid rgb(255, 227, 160); border-radius: 9px; box-shadow: rgba(255, 205, 98, 0.533) 0px 0px 14px; pointer-events: none; animation: 1.4s ease-in-out infinite tut-bar-pulse; }
+@keyframes tut-bar-pulse {
+  50% { box-shadow: rgba(255, 205, 98, 0.667) 0px 0px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-degenerus-tutorial] app-daily-flip .df-modifier-meter-slot.tutorial-highlight::before { animation: none; }
+}
+/* Lesson 2's Degenerette card. The center counts points as bubbles pop (production shows the
+   total once the card is open), and only the bubbles the lesson names can be popped, each ringed. */
+html[data-degenerus-tutorial] reveal-overlay .dgn-pop__flame[data-points]:not([data-score]) .dgn-pop__flame-mark { display: none; }
+html[data-degenerus-tutorial] reveal-overlay .dgn-pop__flame[data-points]:not([data-score])::after { content: attr(data-points); position: relative; z-index: 1; color: #fff; font: 950 clamp(24px, 63cqi, 76px)/1 system-ui; font-variant-numeric: tabular-nums; text-shadow: 0 2px 1px #0009, 0 0 12px var(--score-glow); pointer-events: none; }
+html[data-tutorial-dgn-target] reveal-overlay :is(.dgn-pop__flame, .dgn-pop__all, .rvl-dgn-auto-cta, .rvl-dgn-auto-toggle, .dgn-pop__cell:not(.is-open)) { pointer-events: none; }
+html[data-tutorial-dgn-target] reveal-overlay :is(.dgn-pop__all, .rvl-dgn-auto-cta, .rvl-dgn-auto-toggle) { visibility: hidden; }
+html[data-tutorial-dgn-target~="0"] reveal-overlay .dgn-pop__cell--q0:not(.is-open),
+html[data-tutorial-dgn-target~="1"] reveal-overlay .dgn-pop__cell--q1:not(.is-open),
+html[data-tutorial-dgn-target~="2"] reveal-overlay .dgn-pop__cell--q2:not(.is-open),
+html[data-tutorial-dgn-target~="3"] reveal-overlay .dgn-pop__cell--q3:not(.is-open) { pointer-events: auto; }
+html[data-tutorial-dgn-target~="0"] reveal-overlay .dgn-pop__cell--q0:not(.is-open)::after,
+html[data-tutorial-dgn-target~="1"] reveal-overlay .dgn-pop__cell--q1:not(.is-open)::after,
+html[data-tutorial-dgn-target~="2"] reveal-overlay .dgn-pop__cell--q2:not(.is-open)::after,
+html[data-tutorial-dgn-target~="3"] reveal-overlay .dgn-pop__cell--q3:not(.is-open)::after { content: ""; position: absolute; z-index: 6; inset: 2px; border: 5px solid rgb(255, 214, 102); border-radius: 10px; box-shadow: 0 0 0 2px rgba(20, 12, 24, 0.55), 0 0 22px 4px rgba(255, 196, 64, 0.85), inset 0 0 18px rgba(255, 205, 98, 0.55); pointer-events: none; animation: 1.2s ease-in-out infinite tut-dgn-target; }
+@keyframes tut-dgn-target { 50% { border-color: rgb(255, 248, 220); box-shadow: 0 0 0 2px rgba(20, 12, 24, 0.55), 0 0 34px 8px rgba(255, 205, 98, 1), inset 0 0 24px rgba(255, 205, 98, 0.75); } }
+@media (prefers-reduced-motion: reduce) { html[data-tutorial-dgn-target] reveal-overlay .dgn-pop__cell::after { animation: none; } }
+/* The lesson has no AUTO REVEAL: every card is popped by hand or revealed with Skip. */
+reveal-overlay :is(.rvl-dgn-auto-toggle, .rvl-dgn-auto-cta) { display: none !important; }
+/* Box 5's currency draw waits on the coach's Next. */
+html[data-tutorial-draw-held] reveal-overlay { pointer-events: none; }
+/* While it waits, the three currencies stand level and named: no pointer on one of them yet. */
+html[data-tutorial-draw-held] reveal-overlay .rvl-box-currency-option.is-active::before { opacity: 0; }
+html[data-tutorial-draw-held] reveal-overlay .rvl-box-currency-option::after { opacity: .4; background: #6d654a; box-shadow: none; }
+html[data-tutorial-draw-held] reveal-overlay .rvl-box-currency-option img { opacity: 1; filter: none; transform: none; }
+html[data-tutorial-draw-held] reveal-overlay .rvl-box-currency-option > span { opacity: 1; }
+/* The bought Degenerette card's running win stands in for the overlay's amount (tutorial.js). */
+reveal-overlay .dgn-winnings__value.tut-dgn-run { display: none !important; }
+html[data-tutorial-dgn-run] reveal-overlay .dgn-winnings__value.tut-dgn-run { display: revert !important; }
+html[data-tutorial-dgn-run] reveal-overlay .dgn-winnings__value:not(.tut-dgn-run) { display: none !important; }
+/* The Quick Play's symbol shows the Champion but takes no clicks in the lesson. */
+#site-buy-board .site-degenerette-symbol { pointer-events: none !important; }
+
+/* Luckbox opening: the lid lifts a little as the box charges and stays there; the reward cards
+   slide out of the gap lying flat, side by side, standing up as they travel straight out to
+   their places, then flip over together. The lid fades only with the body, when the app swaps
+   the box for its result.
+   The app drops its charging class and forces a layout before it adds the bursting one, so a lid
+   keyed to those classes dropped back for an instant and restarted (it blinked out and back).
+   The lid instead follows data-tut-lid-open, which tutorial-frame.js sets on the vessel when the
+   charge starts and clears once the box is put away; the lift is one transition on `translate`.
+   The large case has no lid depth piece, so the lid is drawn flat. */
+html[data-degenerus-tutorial] .rvl-vessel--lootbox .rvl-chest-lid {
+  transform-style: flat;
+  will-change: auto;
+  transition: translate .4s cubic-bezier(.2, .9, .3, 1.2) calc(var(--rvl-box-charge, 1.35s) * .55);
+}
+html[data-degenerus-tutorial] .rvl-vessel--lootbox[data-tut-lid-open] .rvl-chest-lid { translate: 0 -20%; }
+html[data-degenerus-tutorial] .rvl-stage.rvl-charging .rvl-vessel--lootbox .rvl-chest-lid { animation: none; }
+html[data-degenerus-tutorial] .rvl-stage.rvl-bursting .rvl-vessel--lootbox .rvl-chest-lid {
+  /* Opacity only, with the body's rvl-case-body-release stops and easing, so both fade as one. */
+  animation: tut-lid-fade var(--rvl-box-burst) ease-out both;
+}
+@keyframes tut-lid-fade { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
+html[data-degenerus-tutorial] .rvl-stage.rvl-bursting .rvl-lootbox-flight__grid > .rvl-card--mini {
+  animation-name: tut-card-slide;
+  animation-timing-function: linear;
+  animation-delay: .04s;
+}
+/* Several cards move as one row: no stagger on the way out or on the flip. */
+html[data-degenerus-tutorial] .rvl-lootbox-flight--revealing .rvl-lootbox-flight__card .rvl-lootbox-flight__turn { animation-delay: 0s; }
+/* Each card leaves from its own column (parallel paths), lying flat (rotateX about its centre) in
+   the lid's gap: the flight puts the case seam 18% of a card's height below the card's centre,
+   and the gap's middle sits about 8px above the seam with the lid lifted. */
+@keyframes tut-card-slide {
+  0% { opacity: 0; transform: perspective(700px) translate3d(var(--rvl-card-land-x, 0px), calc(18% - 8px), 0) rotateX(84deg) scale(.6); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  8% { opacity: 1; }
+  62% { opacity: 1; transform: perspective(700px) translate3d(var(--rvl-card-land-x, 0px), calc(var(--rvl-card-land-y, -24px) - 34px), 0) rotateX(-7deg) scale(1.03); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+  100% { opacity: 1; transform: perspective(700px) translate3d(var(--rvl-card-land-x, 0px), var(--rvl-card-land-y, -24px), 0) rotateX(0deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-degenerus-tutorial] .rvl-stage .rvl-vessel--lootbox .rvl-chest-lid { transition: none; }
 }

@@ -1,5 +1,6 @@
 import { queueReveal, buildPaperTicket } from '/app/components/reveal-overlay.js';
-import { paintTutorialGame } from './tutorial-presentation.js?v=22';
+import { paintTutorialGame, tutorialBoxReveal } from './tutorial-presentation.js?v=85';
+import { tutorialBattleReplay, tutorialCoinDrawBattle } from './tutorial-battle.js?v=85';
 import { __resetPendingActionsForTest as resetPendingActions } from '/app/app/pending-actions.js';
 import { __resetForTest as stopLiveWriteManager } from '/app/components/view-mode-banner.js';
 import { stop as stopAppPolling } from '/app/app/polling.js';
@@ -51,11 +52,40 @@ function queueTutorialReveal(sequence) {
   return queueReveal(sequence);
 }
 
+// The draw cabinet lights its Chainlink VRF box from the SPIN button's is-spinning class
+// (daily-drawing.css), but the panel's board reset (replay-panel #se) clears that class as the
+// reels start, so the box goes dark for the spin itself. Hold the class while the button reads
+// SPINNING…; the panel removes it when the spin settles or fails.
+// A Luckbox's lid stays lifted from the start of its charge until the box is put away
+// (tutorial-frame.css): the app's own phase classes have a gap between the charge and the burst.
+new MutationObserver(records => {
+  for (const { target } of records) {
+    if (target.classList?.contains('rvl-charging')) target.querySelector('.rvl-vessel--lootbox')?.setAttribute('data-tut-lid-open', '');
+    if (target.classList?.contains('rvl-vessel--lootbox') && target.hidden) target.removeAttribute('data-tut-lid-open');
+  }
+}).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+const vrfWatched = new WeakSet();
+function keepVrfLit() {
+  for (const button of document.querySelectorAll('replay-panel [data-bind="reveal-btn"]')) {
+    if (vrfWatched.has(button)) continue;
+    vrfWatched.add(button);
+    const sync = () => {
+      if (button.textContent.trim().startsWith('SPINNING') && !button.classList.contains('is-spinning')) button.classList.add('is-spinning');
+    };
+    new MutationObserver(sync).observe(button, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+}
+keepVrfLit();
+window.setInterval(keepVrfLit, 1000);
+
 window.__DEGENERUS_TUTORIAL_REVEAL__ = Object.freeze({
   queueReveal: queueTutorialReveal,
   paintGame: paintTutorialGame,
   buildPaperTicket,
   clearLivePending: resetPendingActions,
   setSound: enabled => setMuted(!enabled),
+  boxReveal: tutorialBoxReveal,
+  battleReplay: tutorialBattleReplay,
+  coinDrawBattle: tutorialCoinDrawBattle,
 });
 window.dispatchEvent(new CustomEvent('degenerus:tutorial-reveal-ready'));

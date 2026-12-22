@@ -26,9 +26,15 @@
 /GAME_THEORY_ANALYSIS.md /theory/ 301
 /FAR-FUTURE-SWAP-SPEC.md /theory/ 301
 
-# Temporary: the homepage points at the game while the landing page is rebuilt.
-/ /beta/ 302
-/index.html /beta/ 302
+# Temporary: the homepage points at the tutorial while the game is offline.
+/ /tutorial/ 302
+/index.html /tutorial/ 302
+
+# The tutorial's page moved from /learn/tutorial/ (its lesson files stay there); the game's
+# HOW TO PLAY button still links to the old address.
+/learn/tutorial /tutorial/ 302
+/learn/tutorial/ /tutorial/ 302
+/learn/tutorial/index.html /tutorial/ 302
 
 # Retired 2026-12-04 (security review): legacy and development pages that rendered remote data
 # without escaping, loaded third-party scripts, or are no longer maintained. Old links land on

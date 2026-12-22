@@ -116,6 +116,13 @@
 /learn/tutorial/*
   Cache-Control: no-cache, must-revalidate
 
+# The published tutorial: its lesson page and the practice game it frames.
+/tutorial
+  Cache-Control: no-cache, must-revalidate
+
+/tutorial/*
+  Cache-Control: no-cache, must-revalidate
+
 # Vendored font files are immutable (versioned filenames). Cloudflare MERGES
 # same-name headers across matching rules (verified live: the /shared/*
 # no-store landed in the same Cache-Control as this rule's value, and

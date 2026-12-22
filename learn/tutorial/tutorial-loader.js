@@ -1,6 +1,6 @@
 // Keep this bootstrap independent of the lesson's module graph. A stale or
 // failed dependency must show a recoverable error, even before tutorial.js runs.
-export function startTutorialLoader({ document, window, loadLesson = () => import('./tutorial.js?v=22') }) {
+export function startTutorialLoader({ document, window, loadLesson = () => import('./tutorial.js?v=85') }) {
   const loading = document.querySelector('[data-bind="loading"]');
   const retry = document.querySelector('[data-bind="loading-retry"]');
   let timer;
@@ -13,8 +13,8 @@ export function startTutorialLoader({ document, window, loadLesson = () => impor
   }
   function start() {
     clearTimeout(timer);
-    loading.querySelector('strong').textContent = 'GETTING YOUR GAME READY';
-    loading.querySelector('span').textContent = 'Two tickets. One jackpot. One flip.';
+    loading.querySelector('strong').textContent = 'DEGENERUS PROTOCOL TUTORIAL';
+    loading.querySelector('span').textContent = 'Loading…';
     retry.hidden = true;
     timer = setTimeout(() => fail('The game is taking too long to load. Try again.'), 30000);
   }

@@ -1,0 +1,2 @@
+var n=Object.defineProperty;var r=(t,o)=>n(t,"name",{value:o,configurable:!0});import*as i from"../chain/generated/index.js";let e=null;export function contractSupports(t){return(e??i.CONTRACT_CAPABILITIES)?.[t]===!0}r(contractSupports,"contractSupports");export function __setContractCapabilitiesForTest(t){e=t??null}r(__setContractCapabilitiesForTest,"__setContractCapabilitiesForTest");
+//# sourceMappingURL=contract-capabilities.js.map
