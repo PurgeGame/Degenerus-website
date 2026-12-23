@@ -22,6 +22,10 @@ button { -webkit-tap-highlight-color: transparent; }
 .tut-loading strong { color: var(--tut-gold-2); font-size: 0.84rem; }
 .tut-loading span { max-width: 32rem; padding-inline: 1rem; color: rgba(255, 255, 255, 0.627); font-size: 0.72rem; letter-spacing: 0.02em; }
 .tut-loading.is-ready { display: none; }
+/* A welcome page's card is up while the game loads: the loading screen drops behind it, still covering
+   the unfinished game. A failed load comes back to the front. */
+.tutorial-shell.is-welcome .tut-loading:not(.is-failed) { z-index: 40; }
+.tutorial-shell.is-welcome .tut-loading:not(.is-failed) > * { display: none; }
 .tut-loading__retry { margin-top: 12px; padding: 11px 22px; border: 1px solid rgb(240, 201, 117); border-radius: 9px; background: linear-gradient(rgb(240, 196, 103), rgb(198, 134, 42)); color: rgb(22, 12, 16); font-size: 12px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; }
 .tut-safety { position: fixed; z-index: 44; top: 8px; left: 50%; display: flex; min-height: 30px; align-items: center; gap: 0.5rem; padding: 0.3rem 0.42rem 0.3rem 0.65rem; border: 1px solid rgba(235, 190, 108, 0.48); border-radius: 999px; background: rgba(16, 10, 22, 0.84); backdrop-filter: blur(12px); box-shadow: rgba(0, 0, 0, 0.45) 0px 8px 24px, rgba(255, 238, 195, 0.14) 0px 1px 0px inset; color: rgba(244, 232, 238, 0.72); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.09em; transform: translateX(-50%); white-space: nowrap; }
 .tut-safety strong { color: var(--tut-gold-2); font-weight: 800; }
@@ -71,6 +75,9 @@ button { -webkit-tap-highlight-color: transparent; }
 /* A lesson that is not released yet: its button is greyed out, flat, with no arrow. */
 .tut-coach__cta.is-coming-soon { border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: rgb(214, 204, 188); opacity: 0.55; }
 .tut-coach__cta.is-coming-soon::after { content: none; }
+.tut-coach__navigation .tut-coach__cta.is-loading:disabled { border-color: rgba(226, 184, 106, 0.4); background: rgba(255, 232, 185, 0.07); color: rgb(234, 215, 183); opacity: 0.8; }
+.tut-coach__cta.is-loading::after { content: ""; width: 14px; height: 14px; border: 2px solid rgba(226, 184, 106, 0.35); border-top-color: var(--tut-gold-2); border-radius: 50%; animation: tut-loading-spin 0.9s linear infinite; }
+@keyframes tut-loading-spin { to { transform: rotate(360deg); } }
 .tut-safety a[aria-disabled="true"] { opacity: 0.4; cursor: default; pointer-events: none; }
 .tut-coach__cta:hover:not(:disabled):not([data-action="skip"]) { filter: brightness(1.07); box-shadow: rgba(245, 166, 35, 0.42) 0px 6px 22px, rgba(255, 248, 224, 0.8) 0px 1px 0px inset; }
 .tut-coach__cta[data-action="skip"]:hover:not(:disabled), .tut-coach__arrow:hover:not(:disabled), .tut-coach__play:hover:not(:disabled) { background: rgba(245, 186, 78, 0.16); border-color: rgba(245, 206, 128, 0.72); color: rgb(255, 245, 222); }
@@ -175,7 +182,7 @@ button { -webkit-tap-highlight-color: transparent; }
   .tutorial-shell:not(.is-welcome) .tut-coach__cta, .tutorial-shell:not(.is-welcome) .tut-coach__play { min-height: 32px; padding: 4px 10px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tut-action-ring, .tut-safety__pulse { animation: none; }
+  .tut-action-ring, .tut-safety__pulse, .tut-coach__cta.is-loading::after { animation: none; }
   .tut-coach__progress span { transition: none; }
 }
 .tut-pointer { position: fixed; z-index: 51; width: 16px; height: 16px; box-sizing: border-box; background: rgb(35, 18, 32); border-style: solid; border-color: rgba(226, 184, 106, 0.65); border-image: none; border-width: 0px 0px 1px 1px; pointer-events: none; }

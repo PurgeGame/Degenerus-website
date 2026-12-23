@@ -7,21 +7,24 @@ export function startTutorialLoader({ document, window, loadLesson = () => impor
   function fail(message) {
     clearTimeout(timer);
     loading.classList.remove('is-ready');
+    loading.classList.add('is-failed');
     loading.querySelector('strong').textContent = 'THE GAME COULD NOT LOAD';
     loading.querySelector('span').textContent = message || 'Something interrupted the game setup. Try loading it again.';
     retry.hidden = false;
   }
   function start() {
     clearTimeout(timer);
+    loading.classList.remove('is-failed');
     loading.querySelector('strong').textContent = 'DEGENERUS PROTOCOL TUTORIAL';
     loading.querySelector('span').textContent = 'Loading…';
     retry.hidden = true;
-    timer = setTimeout(() => fail('The game is taking too long to load. Try again.'), 30000);
+    timer = setTimeout(() => fail('The game is taking too long to load. Try again.'), 90000);
   }
   window.addEventListener('degenerus:tutorial-loading', start);
   window.addEventListener('degenerus:tutorial-ready', () => {
     clearTimeout(timer);
     retry.hidden = true;
+    loading.classList.remove('is-failed');
     loading.classList.add('is-ready');
   });
   window.addEventListener('degenerus:tutorial-error', event => fail(event.detail));

@@ -149,6 +149,11 @@ function render(scroll = false) {
   cta.disabled = (!step.action && !reviewingPage() && !skip) || !frameReady || restoringPage;
   cta.dataset.action = reviewingPage() ? 'next-page' : skip ? 'skip' : step.action || '';
   cta.textContent = skip ? 'Next' : step.cta || 'Continue';
+  // The welcome card is up before the game has loaded: its button and lesson menu wait for it.
+  const loading = welcome && !frameReady;
+  cta.classList.toggle('is-loading', loading);
+  if (loading) cta.textContent = 'Loading the game…';
+  outer('coach-step').disabled = !frameReady;
   // The last released lesson's ending names the next lesson, greyed out until it is released.
   const lockedLesson = nextLessonLocked();
   cta.classList.toggle('is-coming-soon', lockedLesson);
@@ -157,7 +162,7 @@ function render(scroll = false) {
   if (drawHold && DGN_GUIDES[step.id] && !reviewingPage()) {
     cta.disabled = false; cta.dataset.action = 'release-draw'; cta.textContent = 'Next';
   } else if (drawHold || drawHoldObserver) releaseDraw();
-  const nextLabel = lockedLesson ? cta.textContent : step.cta || (reviewingPage() ? 'Next tutorial page' : 'Complete the highlighted action to continue');
+  const nextLabel = lockedLesson || loading ? cta.textContent : step.cta || (reviewingPage() ? 'Next tutorial page' : 'Complete the highlighted action to continue');
   cta.setAttribute('aria-label', nextLabel);
   cta.title = nextLabel;
   outer('coach-back').disabled = !frameReady || restoringPage || previousTutorialPage(state) == null;
@@ -256,11 +261,14 @@ async function onFrameLoad() {
     traitStyle.rel = 'stylesheet'; traitStyle.href = '/learn/tutorial/tutorial-traits.css?v=85';
     frameDocument.head.appendChild(traitStyle);
     frameDocument.body.appendChild(frameDocument.importNode(outer('badges'), true));
-    const bridgeScript = frameDocument.createElement('script');
-    bridgeScript.type = 'module'; bridgeScript.src = '/learn/tutorial/tutorial-frame.js?v=85';
-    frameDocument.head.appendChild(bridgeScript);
+    // The published practice page carries the bridge itself, so it loads alongside the game.
+    if (!frameDocument.querySelector('script[src^="/learn/tutorial/tutorial-frame.js"]')) {
+      const bridgeScript = frameDocument.createElement('script');
+      bridgeScript.type = 'module'; bridgeScript.src = '/learn/tutorial/tutorial-frame.js?v=85';
+      frameDocument.head.appendChild(bridgeScript);
+    }
     const purchaseReady = () => frameQuery(QUICK_BUY);
-    for (let i = 0; i < 150 && !(frameWindow.__DEGENERUS_TUTORIAL_REVEAL__ && purchaseReady()); i++) {
+    for (let i = 0; i < 300 && !(frameWindow.__DEGENERUS_TUTORIAL_REVEAL__ && purchaseReady()); i++) {
       await new Promise(resolve => setTimeout(resolve, 100));
       if (generation !== loadGeneration) return;
     }
@@ -331,6 +339,9 @@ async function onFrameLoad() {
     render(true);
     outer('loading').classList.add('is-ready');
     window.dispatchEvent(new Event('degenerus:tutorial-ready'));
+    // The page the player opened is up: the game now loads its other panels in the background.
+    frameWindow.__DEGENERUS_TUTORIAL_READY__ = true;
+    frameWindow.dispatchEvent(new Event('degenerus:tutorial-ready'));
     frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.setSound?.(state.sound);
   } catch (error) {
     if (generation !== loadGeneration) return;
@@ -1578,8 +1589,10 @@ setInterval(() => {
 }, 250);
 window.addEventListener('pagehide', () => { releaseDraw(); clearActiveReveal(); });
 frame.addEventListener('load', onFrameLoad);
-frame.src = FRAME_URL;
 render();
+// The published page starts the game loading itself, so it may already be here.
+if (frame.getAttribute('src') !== FRAME_URL) frame.src = FRAME_URL;
+else if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.URL !== 'about:blank') void onFrameLoad();
 
 function setCoachText(name, value) {
   const element = outer(name), text = String(value);

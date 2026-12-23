@@ -9,6 +9,12 @@
   <script defer src="/js/ref.js"></script>
 </head>
 <body class="tutorial-shell">
+  <script>
+    // A first visit opens on Lesson 1's welcome: show its card at once, while the game loads behind it.
+    try {
+      if (!localStorage.getItem('degenerus:tutorial:v23') && !/[?&]lesson=/.test(location.search)) document.body.classList.add('is-welcome');
+    } catch (error) {}
+  </script>
   <iframe class="tut-app-frame" data-bind="app-frame" title="Degenerus practice game" src="about:blank"></iframe>
   <div class="tut-loading" data-bind="loading" role="status">
     <img src="/whitepaper/flame-logo.svg" alt="">
@@ -30,7 +36,7 @@
     <div class="tut-coach__top">
       <div class="tut-coach__speaker">
         <span class="tut-coach__avatar"><img src="/whitepaper/flame-logo.svg" alt="Degenerus"></span>
-        <div><strong>Burnie Degenerus</strong><span class="tut-coach__subject" data-bind="coach-subject">Tickets and the Daily Drawing</span><button type="button" class="tut-coach__step" data-bind="coach-step" data-action="lesson-menu" aria-haspopup="menu" aria-expanded="false" title="Choose a lesson or step" hidden></button></div>
+        <div><strong>Burnie Degenerus</strong><span class="tut-coach__subject" data-bind="coach-subject">Tickets and the Daily Drawing</span><button type="button" class="tut-coach__step" data-bind="coach-step" data-action="lesson-menu" aria-haspopup="menu" aria-expanded="false" title="Choose a lesson or step" disabled>LESSON 1</button></div>
       </div>
     </div>
     <div class="tut-coach__progress"><span data-bind="coach-progress"></span></div>
@@ -48,7 +54,7 @@ No wallet or real money needed.</p>
     <div class="tut-coach__hint" data-bind="coach-hint-area" hidden><span aria-hidden="true">◆</span><strong data-bind="coach-hint"></strong></div>
     <nav class="tut-coach__navigation" data-bind="coach-navigation" aria-label="Tutorial pages">
       <button type="button" class="tut-coach__arrow" data-bind="coach-back" data-action="previous" aria-label="Previous tutorial page" disabled>&lt;</button>
-      <button type="button" class="tut-coach__cta" data-bind="coach-cta" data-action="start">Lesson 1: Tickets and the Daily Drawing</button>
+      <button type="button" class="tut-coach__cta is-loading" data-bind="coach-cta" data-action="start" disabled>Loading the game…</button>
       <button type="button" class="tut-coach__play" data-bind="coach-play" data-action="finish" hidden>Play</button>
     </nav>
   </aside>
