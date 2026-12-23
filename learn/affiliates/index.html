@@ -6,9 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Affiliate Deal · Degenerus Mechanics</title>
   <meta name="description"
-    content="How Degenerus referral codes, FLIP-denominated commission bases, upline routing, kickbacks, activity points, and DGNRS rewards work." />
+    content="Refer players and earn commission on what they spend, for as long as they play. Your link, the rates, sDGNRS rewards and what you have to claim." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
+  <style>
+    .linkbox label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: #e8e8e8; }
+    .linkbox input { width: 100%; box-sizing: border-box; padding: 0.6rem 0.7rem; font: inherit; font-size: 16px; color: #e8e8e8; background: #0d0d0d; border: 1px solid #555; border-radius: 3px; }
+    .linkbox input:focus-visible { outline: 2px solid #f5a623; outline-offset: 1px; }
+    .linkbox code { display: block; margin-top: 0.8rem; overflow-wrap: anywhere; color: #f5a623; }
+    .linkbox [hidden] { display: none; }
+    .linkbox .fine { margin: 0.4rem 0 0; }
+    .linkbox button { font: inherit; font-weight: 600; margin-top: 0.7rem; padding: 0.5rem 1.2rem; color: #0d0d0d; background: #f5a623; border: 0; border-radius: 3px; cursor: pointer; }
+    .linkbox button:hover { background: #ffc04d; }
+  </style>
 </head>
 
 <body>
@@ -21,99 +31,128 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>The Affiliate Deal</h1>
-  <p class="lede">Bring people in and the protocol pays you out of freshly minted FLIP, not out of their deposit. Your referral's
-    money still goes entirely into the pools.</p>
+  <p class="lede">Refer players and earn commission on what they spend, for as long as they play. It&rsquo;s paid in new <a href="/learn/flip/">FLIP</a>, so all of their money still goes into the prize pools.</p>
 
-  <h2>How it works</h2>
-  <p>A link supplies an on-chain code. The first purchase or registration stores the referral permanently. A blank,
-    invalid, or self-referral code on that first purchase locks the account to no referrer, and its commission pots go by coin
-    toss to the vault or sDGNRS.</p>
-  <p>For an ordinary eligible purchase, the contract converts the purchase basis into FLIP units and applies the rate
-    below. That creates a nominal commission pot without removing ETH from the purchase's pool routing. A code owner
-    may also set a 0&ndash;25% kickback, which is returned to the buyer from that pot.</p>
+  <h2 id="get-link">Your link</h2>
+  <p>Your wallet address is already your code, so there&rsquo;s nothing to sign up for. Paste it here to get your link:</p>
+  <div class="cta linkbox">
+    <label for="ref-addr">Your wallet address or ENS name</label>
+    <input id="ref-addr" type="text" placeholder="0x&hellip; or you.eth" spellcheck="false" autocomplete="off" autocapitalize="off" />
+    <div aria-live="polite">
+      <code id="ref-url" hidden></code>
+      <p class="fine" id="ref-note" hidden></p>
+    </div>
+    <button type="button" id="ref-copy" hidden>Copy link</button>
+  </div>
+  <ul>
+    <li><strong>It&rsquo;s permanent.</strong> A player&rsquo;s first purchase ties them to the link they used, and nobody can ever change it</li>
+    <li><strong>The first purchase is the only chance.</strong> If someone buys without a link, or with their own, nobody can ever refer them. Make sure your friends use yours before they buy anything</li>  </ul>
 
-  <h2>Who receives an ordinary pot</h2>
-  <p>After any kickback, a deterministic, publicly knowable daily roll sends the entire purchase pot to one address:
-    the direct affiliate with 75% weight, its upline with 20%, or the next upline with 5%. Those are probabilities,
-    not a three-way split. The winner receives a FLIP credit for the next coinflip, so the credited face amount is not
-    a guaranteed realized payout.</p>
-  <p>afKing is different: each funded day accrues a base of 70 FLIP per configured daily ticket-price unit, divided 75%/20%/5% when settled, without a roll. With no referrer it splits equally between the Vault and sDGNRS. Either a subscriber or affiliate claim settles both sides into Coinflip credit. Unfunded ordinary subscriptions forfeit unsettled rewards, and collection closes when the ending triggers. A Degenerette referral reward goes directly to the player's stored referrer.</p>
-
-  <h2>The deity exception</h2>
-  <p>A deity purchase gives the buyer's stored referrer the associated whale-pass entries and stats. It also draws
-    DGNRS from the available affiliate reserve: 0.5% to the direct referrer, 0.1% to the first upline, and 0.05% to the
-    second. Previously reserved level claims are excluded from that available balance.</p>
-
-  <h2>DGNRS and activity</h2>
-  <p>DGNRS is a protocol token, not legal equity. Its initial allocation reserves 30% for affiliate rewards. At each
-    level transition, the top affiliate receives 0.5% of the then-current affiliate pool; 2.5% of the remainder is
-    snapshotted for score-proportional claims by qualifying affiliates. Unclaimed value remains in the pool.</p>
-  <p>Affiliate score from the previous five levels can also add up to 50% to the referrer's <a
-      href="/learn/degen-rating/">Degen Rating</a>. The cap is reached at 25 ETH of contract-weighted referred volume;
-    recycled and early-level volume do not carry identical weights.</p>
-
-  <h2>Why it exists</h2>
-  <p>Affiliates supply player acquisition and attention that code cannot create. The current rates and routing are in
-    the contracts, but realized value still depends on coinflip outcomes, continued game activity, and token
-    value.</p>
-
-  <h2>The exact numbers</h2>
-  <p><strong>Commission bases</strong></p>
+  <h2>What you earn</h2>
+  <p>Everyone gets the same rates, and they can never be changed.</p>
   <table>
-    <tr>
-      <th>Purchase type</th>
-      <th>FLIP basis</th>
-    </tr>
-    <tr>
-      <td>Fresh ETH tickets</td>
-      <td>25% through level 3's purchase phase; 20% after that</td>
-    </tr>
-    <tr>
-      <td>Recycled winnings respent on tickets</td>
-      <td>5%</td>
-    </tr>
-    <tr>
-      <td>Fresh ETH luckbox</td>
-      <td>The same 25%/20% starting rate; from Degen Rating 100% to 255% it tapers to one-quarter
-        of that rate: 6.25%/5%</td>
-    </tr>
-    <tr>
-      <td>Recycled luckbox</td>
-      <td>5%, without the Degen Rating taper</td>
-    </tr>
-    <tr>
-      <td>afKing subscription buys</td>
-      <td>7% flat</td>
-    </tr>
-    <tr>
-      <td>Degenerette</td>
-      <td>4.26% of the luckbox-valued portion from qualifying score-5+ ETH card wins</td>
-    </tr>
-    <tr>
-      <td>Whale pass, lazy pass, and foil purchases</td>
-      <td>The ordinary fresh/recycled rates apply to their relevant payment portions; whale passes bought five or more
-        at a time earn half the fresh rate</td>
-    </tr>
-    <tr>
-      <td>Deity pass sales</td>
-      <td>A separate path: no ordinary FLIP commission</td>
-    </tr>
+    <tr><th>What your players buy</th><th>Commission</th></tr>
+    <tr><td>Tickets, <a href="/learn/foil-packs/">foil packs</a>, lazy and whale <a href="/learn/passes/">passes</a></td><td>25% until level 3 fills, then 20%</td></tr>
+    <tr><td>5 or more whale passes at once</td><td>Half the usual rate</td></tr>
+    <tr><td><a href="/learn/lootboxes/">Luckboxes</a></td><td>Same as tickets, but less if the buyer&rsquo;s <a href="/learn/degen-rating/">Degen Rating</a> is over 100%. At 255% it&rsquo;s a quarter as much</td></tr>
+    <tr><td><a href="/learn/passes/">afKing subscriptions</a></td><td>7%</td></tr>
+    <tr><td>Anything else bought with ETH winnings</td><td>5%</td></tr>
+    <tr><td>ETH bets in <a href="/learn/degenerette/">Degenerette</a></td><td>About 2% on average, from their bigger wins</td></tr>
+    <tr><td>Deity passes</td><td><a href="#sdgnrs">sDGNRS and a whale pass</a> instead of FLIP</td></tr>
+    <tr><td>Anything bought with FLIP</td><td>Nothing</td></tr>
+    <tr><td><a href="/learn/presale-boxes/">Degenesis</a> boxes</td><td>Nothing</td></tr>
   </table>
+  <p><strong>Last-draw bonus:</strong> tickets bought with new ETH between a level&rsquo;s second and third <a href="/learn/jackpots/">jackpot draws</a> earn an extra 10% of the ticket price.</p>
+  <p>Commission counts a ticket as 1,000 FLIP. At 20%, every five tickets your players buy earn 1,000 FLIP, enough for a ticket of your own. Ticket prices go up over each 100 levels but the FLIP price never does, so FLIP you hold on to can buy a more expensive ticket later.</p>
 
-  <p class="fine"><a href="/learn/presale-boxes/">Degenesis</a> orders pay no affiliate commission. Their proceeds follow their own four-way allocation.</p>
+  <h2>Who gets it</h2>
+  <p>Each day, a player&rsquo;s commission goes to one person, picked at random:</p>
+  <table>
+    <tr><th>Chance</th><th>Who</th></tr>
+    <tr><td>75%</td><td>You</td></tr>
+    <tr><td>20%</td><td>Whoever referred you</td></tr>
+    <tr><td>5%</td><td>Whoever referred them</td></tr>
+  </table>
+  <p>So on average you get three quarters of the rates above. It works in your favor too: when your players refer people, you have the 20% chance, and the 5% chance on anyone those people refer.</p>
+  <ul>
+    <li><strong>afKing subscriptions</strong> use the same shares, split every time instead of picked. You&rsquo;re paid when the player collects their own afKing FLIP. If their money runs out first, anything not collected is lost</li>
+    <li><strong>Degenerette</strong> commission is all yours</li>
+  </ul>
+
+  <h2>Create your own code</h2>
+  <p>Once the game is online, you can also create your own codes and set a kickback for the players who use them. Up to 25% of the commission on what they buy goes back to them as FLIP. It comes out before anyone else is paid, so a bigger kickback means less for you.</p>
+
+  <h2 id="sdgnrs">sDGNRS</h2>
+  <p>30% of all <a href="/learn/sdgnrs/">sDGNRS</a> is set aside for affiliates, the biggest share anyone gets.</p>
+  <ul>
+    <li><strong>Every level:</strong> affiliates split 2.5% of what&rsquo;s left, based on how much commission their own players brought in</li>
+    <li><strong>Top affiliate:</strong> whoever brought in the most that level gets another 0.5%</li>
+    <li><strong>Deity passes:</strong> if a player you referred buys one, you get 0.5% and a free whale pass. Whoever referred you gets 0.1%, and whoever referred them gets 0.05%</li>
+  </ul>
+  <p><strong>Claim your share every level.</strong> You can claim it once the level fills, and you lose it when the next level fills. The other two are sent to you automatically.</p>
+
+  <h2>If you play too</h2>
+  <ul>
+    <li><strong><a href="/learn/degen-rating/">Degen Rating</a>:</strong> referrals add up to 50% to yours. You get the full 50% at about 25 ETH of purchases over the last 5 levels</li>
+    <li><strong>Deity pass:</strong> own one and you get 20% extra FLIP on each level&rsquo;s commission, up to 5 ETH worth. It comes when you claim that level&rsquo;s sDGNRS</li>
+  </ul>
 
   <div class="cta">
-    <strong>Follow the reward path, not just the headline rate.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Commission basis, recipient selection, and the coinflip are three
-      separate steps.</p>
-    <a class="btn" href="/affiliates/">Read the affiliate page</a>
-    <a class="btn ghost" href="/agents/#register">Register a code</a>
+    <a class="btn" href="/affiliates/">The full pitch</a>
+    <a class="btn ghost" href="/learn/">All mechanics</a>
   </div>
 
   <footer>
     Part of the <a href="/learn/">Degenerus mechanics series</a> &middot; <a href="/whitepaper/">Whitepaper</a> &middot;
     <a href="/theory/">Game Theory</a> &middot; <a href="https://github.com/PurgeGame/degenerus-protocol">Contracts</a>
   </footer>
+
+  <script>
+    (function () {
+      var addr = document.getElementById('ref-addr');
+      var url = document.getElementById('ref-url');
+      var note = document.getElementById('ref-note');
+      var copy = document.getElementById('ref-copy');
+      var seq = 0;
+      function show(link, text) {
+        url.textContent = link;
+        url.hidden = !link;
+        copy.hidden = !link;
+        copy.textContent = 'Copy link';
+        note.textContent = text;
+        note.hidden = !text;
+      }
+      function linkFor(a) { return 'https://degener.us/?ref=' + a.toLowerCase(); }
+      function update(done) {
+        var v = addr.value.trim();
+        var mine = ++seq;
+        if (/^0x[0-9a-fA-F]{40}$/.test(v)) { show(linkFor(v), ''); return; }
+        // ENS names are looked up here and turned into the plain address link.
+        var ens = window.dgnRef && window.dgnRef.ensName(v);
+        if (!ens) {
+          show('', done && v ? 'That isn’t a wallet address or ENS name.' : '');
+          return;
+        }
+        show('', 'Checking ' + ens + '…');
+        window.dgnRef.resolveEns(ens).then(function (padded) {
+          if (mine !== seq) return;
+          if (padded) show(linkFor('0x' + padded.slice(26)), 'This is the address for ' + ens + '.');
+          else show('', ens + ' has no ETH address set. Use your 0x address instead.');
+        }).catch(function () {
+          if (mine === seq) show('', 'Couldn’t check ' + ens + ' right now. Use your 0x address instead.');
+        });
+      }
+      addr.addEventListener('input', function () { update(false); });
+      addr.addEventListener('change', function () { if (url.hidden && note.hidden) update(true); });
+      copy.addEventListener('click', function () {
+        var p = navigator.clipboard ? navigator.clipboard.writeText(url.textContent) : Promise.reject();
+        p.then(function () { copy.textContent = 'Copied'; }).catch(function () {
+          getSelection().selectAllChildren(url);
+          copy.textContent = 'Selected, now copy it';
+        });
+      });
+    })();
+  </script>
 </body>
 
 </html>

@@ -2039,8 +2039,9 @@
           window.dgnRef.resolveEns(ens).then(function (padded) {
             if (mySeq !== seq) return; // stale keystroke
             if (padded) {
-              link = 'https://degener.us/?ref=' + ens;
-              show(link, true, 'pays 0x' + padded.slice(26));
+              // The address form is saved everywhere, including pages that can't look names up.
+              link = 'https://degener.us/?ref=0x' + padded.slice(26);
+              show(link, true, 'the address for ' + ens);
             } else {
               show(ens + ' has no ETH address set — use your 0x address instead', false);
             }
