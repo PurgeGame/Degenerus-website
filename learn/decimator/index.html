@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Decimator · Degenerus Mechanics</title>
   <meta name="description"
-    content="The Decimator: burn FLIP to enter a craps battle for a slice of the futurepool. The top scores win. Fires at milestone levels, triples at every century." />
+    content="Burn FLIP to enter a craps battle for ETH. How winners are picked, the final flip, free jackpot entries and what helps you win." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,104 +21,63 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>The Decimator</h1>
-  <p class="lede">Burn FLIP to enter a craps battle for a slice of the futurepool. Your Degen Rating multiplies what
-    your burn is worth, and burning early beats burning late.</p>
+  <p class="lede">Burn FLIP to enter a craps battle for ETH. The top scores split the prize.</p>
 
-  <h2>Why it exists</h2>
-  <p>FLIP has two very different sinks. During the redemption window, 1,000 FLIP buys one ticket for any wallet at
-    all. That is the flat exit: known quantity, known price, no opinion required. A Decimator burn trades the token
-    for a chance at ETH instead, and the chance is not the same for everyone. It can pay more, pay less, or pay
-    nothing. Either way the FLIP is gone, which is the point of the sink.</p>
+  <h2>How to enter</h2>
+  <ul>
+    <li><strong>Burn at least 2,000 FLIP.</strong> You can add more until it closes</li>
+    <li><strong>Place your bets.</strong> It&rsquo;s the same board as <a href="/learn/craps/">craps</a>: choose up to 7 chips, and random chips fill it to 10. If you burn again, your newest bets are the ones that play</li>
+  </ul>
 
-  <h2>The battle</h2>
-  <p>Each burn builds a credited stack. At resolution a random half of the entries, at most 1,000, each play one
-    craps run on a shared set of dice. You pick the
-    board when you burn: up to seven chips on the lines you choose, with the dice scattering the rest of ten. Every
-    run rolls the same dice, so boards compete on equal terms. A run ends when it busts, after 48 shooters, or at
-    511 rolls. Your score is your credited stack times the peak bankroll the run reached, so a big stack on a
-    board that never gets hot loses to a modest stack on one that does.</p>
-  <p>Entries outside the draw score nothing. The highest scores among the runs take the places.</p>
+  <h2>How winners are picked</h2>
+  <ol>
+    <li><strong>Everyone plays the same dice.</strong> There&rsquo;s no 5x goal. You play until you bust, and what counts is the highest your bankroll got</li>
+    <li><strong>Survival flip.</strong> If you can&rsquo;t cover the next bets but have at least half, a 50/50 flip either doubles your bankroll or busts you. Busting never lowers your score</li>
+    <li><strong>Your score</strong> is what your burn counts for, times your highest bankroll. If your burn counts for 10,000 FLIP and your bankroll peaks at 3x, you score 30,000</li>
+    <li><strong>Final flip.</strong> Half the entries survive, up to 1,000. The rest are out, no matter how well they scored</li>
+    <li><strong>The top surviving scores win.</strong> There&rsquo;s one winner for every 10 entries, from 20 winners up to 200</li>
+  </ol>
 
-  <p class="fine">The manual board allows at most three chips per spot, except five on Don’t Pass, and cannot name both Pass and Don’t Pass. The remainder is random scatter.</p>
+  <h2>What your burn counts for</h2>
+  <ul>
+    <li><strong>Timing:</strong> it counts in full on the first day, then 10% less each day</li>
+    <li><strong><a href="/learn/degen-rating/">Degen Rating</a>:</strong> it counts for 1.75x at a rating of 300%, and 1.9x at 500%</li>
+    <li><strong><a href="/learn/boons/">Boons</a>:</strong> a Decimator boost adds 10%, 25% or 50%, on up to 50,000 FLIP</li>
+  </ul>
 
-  <h2>Your stack is your engagement</h2>
-  <p>Your Degen Rating multiplies every burn, from 1.0x at 0% to 1.705x at 235%, 1.9x at 500% and 2.0x at
-    30,000%. The multiplier is read at the moment you burn, so burning again at a higher rating credits that burn at
-    the higher rate. A player who has been showing up daily is buying into a materially better game than one who
-    arrived this morning, out of the same pool, with the same token.</p>
-
-  <h2>Early conviction is priced</h2>
-  <p>The entry window opens a level before the milestone fires, and when you burn inside it matters. A burn placed
-    on the day the window opens is credited in full. Each day after that, a burn is credited at 90% of the day
-    before: 0.9x on the second day, 0.81x on the third, and so on. The Decimator pays for the opinion you formed
-    before the evidence arrived.</p>
-
-  <h2>The exact numbers</h2>
+  <h2>When it runs</h2>
   <table>
-    <tr>
-      <td>Fires at</td>
-      <td>x05, x15, &hellip;, x85 of each cycle (not x95), plus every x00 century</td>
-    </tr>
-    <tr>
-      <td>Entry window</td>
-      <td>Opens when level x4 (or x99 before a century) meets its target and closes when the milestone level meets its
-        own</td>
-    </tr>
-    <tr>
-      <td>Entry</td>
-      <td>Burn FLIP, 2,000 minimum. A later burn adds to the same entry, and the board from the last burn counts.
-        sDGNRS enters automatically on the opening day</td>
-    </tr>
-    <tr>
-      <td>Pool</td>
-      <td>10% of the futurepool, 30% at x00</td>
-    </tr>
-    <tr>
-      <td>Credited stack</td>
-      <td>Burn &times; 0.9 per day since the window opened &times; Degen Rating multiplier</td>
-    </tr>
-    <tr>
-      <td>Degen Rating multiplier</td>
-      <td>1.0x at 0%, 1.705x at 235%, 1.9x at 500%, 2.0x at 30,000%</td>
-    </tr>
-    <tr>
-      <td>Score</td>
-      <td>Credited stack &times; the peak bankroll your run reaches</td>
-    </tr>
-    <tr>
-      <td>Who plays</td>
-      <td>A random half of the entries, at most 1,000; only they can place</td>
-    </tr>
-    <tr>
-      <td>Places</td>
-      <td>Entries &divide; 10 rounded up, at least 20, at most 200, and never more than half the entries</td>
-    </tr>
-    <tr>
-      <td>Payout</td>
-      <td>5% of the pool is held back and the rest splits into equal shares, one per place. The champion takes
-        the held-back 5% on top of an equal share</td>
-    </tr>
-    <tr>
-      <td>Whale Passes</td>
-      <td>Half of the champion's payout is paid in Whale Passes, rounded down to increments of 0.5 passes (2.25 ETH per increment), and
-        the rest as ETH. Once an equal share is 2.25 ETH or more, the places below the champion alternate: second
-        place ETH, third place Whale Passes, fourth ETH, and so on. The ETH that buys passes goes back to
-        the futurepool</td>
-    </tr>
-    <tr>
-      <td>No places</td>
-      <td>With no entries, or a single entry, nobody wins and the pool stays in the futurepool</td>
-    </tr>
+    <tr><th>Level</th><th>Prize</th></tr>
+    <tr><td>Levels ending in 5, except 95</td><td>10% of the future prize pool</td></tr>
+    <tr><td>Levels 100, 200, 300&hellip;</td><td>30% of the future prize pool</td></tr>
   </table>
-  <p class="fine">At the x05 to x85 levels, the level's jackpot-phase ETH draw also funds generated entries, up to as
-    many as there are real ones. They are played for random jackpot ticket holders at the average stack, add to the
-    pool, and take places like any other entry.</p>
+  <p>You can start burning one level early. For level 5, that&rsquo;s from the start of level 4&rsquo;s jackpot phase until level 5 reaches its target.</p>
+
+  <h2 id="jackpot-entries">Jackpot entries</h2>
+  <p>At levels ending in 5, your tickets can win you a free entry. On jackpot day, the <a href="/learn/jackpots/">Daily Drawing</a> gives Decimator entries to random tickets that match the winning badges, instead of paying most of its winners in ETH.</p>
+  <ul>
+    <li>Each one counts for as much as the average burn, and plays your saved craps bets</li>
+    <li>They face the same final flip and win the same prizes. You can win more than one, on top of the entry you burned for</li>
+    <li>There can be as many jackpot entries as burned ones. They bring their own ETH to the prize, so they don&rsquo;t shrink anyone&rsquo;s share</li>
+  </ul>
+
+  <h2>Prizes</h2>
+  <ul>
+    <li>All winners split 95% of the prize equally. The battle champion gets the other 5% on top</li>
+    <li>Big prizes are partly paid in <a href="/learn/passes/">whale passes</a>: half of the champion&rsquo;s prize, and once a share is worth 2.25 ETH, half of the other winners get passes instead of ETH</li>
+  </ul>
+
+  <h2>Strategy</h2>
+  <ul>
+    <li><strong>Your burn matters more than your bets.</strong> Everyone has the same dice, so scores mostly come down to what each burn counts for. Burn on the first day, with your Degen Rating as high as you can get it</li>
+    <li><strong>Don&rsquo;t go overboard.</strong> Every winner gets the same share, and the final flip knocks out half the entries no matter how much they burned</li>
+    <li><strong>Avoid Don&rsquo;t Pass.</strong> It&rsquo;s the least likely to give you a big peak. The other bets come out about even</li>
+    <li><strong>Hold tickets for levels ending in 5,</strong> and save your craps bets, so you&rsquo;re ready if you win a jackpot entry</li>
+  </ul>
 
   <div class="cta">
-    <strong>Burning FLIP requires having FLIP.</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Quests, referrals, and coinflip wins keep the pile growing.</p>
-    <a class="btn" href="/learn/flip/">How FLIP works</a>
-    <a class="btn ghost" href="/learn/baf/">The other big event: BAF</a>
+    <a class="btn" href="/learn/craps/">Craps Autobattle</a>
+    <a class="btn ghost" href="/learn/baf/">Big Ass Flip</a>
   </div>
 
   <footer>
