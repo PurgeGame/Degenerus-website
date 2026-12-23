@@ -1,9 +1,10 @@
 import {
   ACTIVE_TICKET_TRAITS, TUTORIAL_LEVEL, TUTORIAL_PLAYER, TUTORIAL_STORAGE_KEY, TUTORIAL_STEPS, TUTORIAL_LESSONS,
   TUTORIAL_TICKET_PRICE_ETH, TUTORIAL_COINFLIP_PERCENT, TUTORIAL_STATE_VERSION, applyTutorialEvent, createInitialTutorialState,
-  hydrateTutorialState, previousTutorialPage, CENTER_POP, tutorialDrawFixture, tutorialLesson3DrawFixture, tutorialPopQuadrants,
+  hydrateTutorialState, previousTutorialPage, CENTER_POP, tutorialDrawFixture, tutorialLesson4DrawFixture, tutorialPopQuadrants,
   tutorialStepOpened, tutorialLesson, tutorialLessonStart, tutorialDay, tutorialMoreLinks, LESSON_2_BOX_COUNT, LESSON_2_RECYCLE_FLIP, LESSON_2_DGN_STAKE_FLIP } from './tutorial-state.js?v=85';
 import { renderBadgeLesson, badgeDetail } from './tutorial-traits.js?v=85';
+import { PASS_PAGES, renderPassPage } from './tutorial-rating.js?v=85';
 
 // The published page (/tutorial/) sets these on <html>: how many lessons are open, and the page that
 // serves the practice game. Locally every lesson is open and the game is the app at /app/.
@@ -12,7 +13,8 @@ const PREVIEW_RELEASE = RELEASED_LESSONS < TUTORIAL_LESSONS.length;
 const FRAME_URL = (document.documentElement.dataset.tutorialFrame || '/app/') + '?as=0x000000000000000000000000000000000000dead&tutorial=1&feature=degenerette&lesson=85';
 const frame = document.querySelector('[data-bind="app-frame"]');
 const outer = name => document.querySelector('[data-bind="' + name + '"]');
-const BADGE_STEPS = new Set(['pack', 'badge-symbols', 'badge-colors']);
+// Closeup pages: Lesson 1's ticket and badges, and Lesson 3's pass and Degen Rating tables.
+const BADGE_STEPS = new Set(['pack', 'badge-symbols', 'badge-colors', ...PASS_PAGES]);
 const QUICK_BUY = 'ticket-quick-buy .site-ticket-buy';
 const DRAW_BOARD = '#site-draw-board';
 const SPIN_BUTTON = DRAW_BOARD + ' [data-bind="reveal-btn"]';
@@ -25,22 +27,27 @@ const CURRENCY_ICONS = Object.freeze({
 });
 const DGN_QUICK_PLAY = '.site-degenerette-quickplay';
 // Clicks on these pages go through to the production draw board.
-const JACKPOT_STEPS = new Set(['spin', 'bubbles', 'pop-common', 'pop-silver', 'pop-rest', 'l3-spin', 'l3-quadrant', 'l3-center', 'l3-battle']);
-const SPIN_STEPS = new Set(['spin', 'l3-spin']);
+const JACKPOT_STEPS = new Set(['spin', 'bubbles', 'pop-common', 'pop-silver', 'pop-rest', 'l4-spin', 'l4-quadrant', 'l4-center', 'l4-battle']);
+const SPIN_STEPS = new Set(['spin', 'l4-spin']);
 const stepAt = id => TUTORIAL_STEPS.findIndex(step => step.id === id);
 // From Lesson 1's quest page on, the cabinet shows the day's draw, not Buy In. Lesson 2
-// buys on the Buy In face; Lesson 3 turns to the same day's draw at the spin.
+// buys on the Buy In face; Lesson 4 turns to the same day's draw at the spin.
 const DRAW_FROM_STEP = stepAt('quest');
-const DAY_2_DRAW_FROM = stepAt('l3-spin');
+const DAY_2_DRAW_FROM = stepAt('l4-spin');
 const onDrawFace = () => tutorialLesson(state) === 1 ? state.step >= DRAW_FROM_STEP : state.step >= DAY_2_DRAW_FROM;
 // Lesson 2's luckbox purchase runs through the cabinet's own Buy In popup and desk.
 const LUCKBOXES = '[data-dgx-kind="luckboxes"]';
 const LARGE_BOX = '[data-dgx-piece="large"] .dec-box-card__add';
 const BOX_CONFIRM = '[data-bind="dgx-confirm"]';
 const BOX_CLOSE = '[data-bind="dgx-dialog"] [data-bind="dgx-close"]';
+// Lesson 3's pass purchase runs through the board's PASSES tile and the app's own pass shop.
+const PASSES = '[data-dgx-kind="passes"]';
+const PASS_SHOP = '#panel-passes .panel-popup__window';
+const PASS_BUY = '#panel-passes [data-bind="pass-whale-buy"]';
+const PASS_CLOSE = '#panel-passes [data-panel-close]';
 // The popup's pieces click the desk's own controls, so those clicks must pass too.
 const DESK_LARGE = 'app-decimator-panel [data-bind="dec-box-add-large"]';
-const COIN_FLIP_STEPS = new Set(['coin', 'l3-coin']);
+const COIN_FLIP_STEPS = new Set(['coin', 'l4-coin']);
 const BOX_STEPS = new Set(TUTORIAL_STEPS.filter(step => step.box).map(step => step.id));
 // Pages that open a production reveal: each Luckbox, then the order's boon.
 // Each box, and the Degenerette card bought before them, plays in the reveal overlay.
@@ -58,9 +65,9 @@ let restoringPage = false;
 let popObserver = null, buyObserver = null, faceRetries = 0;
 let coinAnimating = false, coinTimer = 0;
 const COIN = 'app-daily-flip .df-coin';
-const COIN_STEPS = new Set(['coin', 'complete', 'l3-coin', 'l3-tomorrow', 'l3-complete']);
+const COIN_STEPS = new Set(['coin', 'complete', 'l4-coin', 'l4-tomorrow', 'l4-complete']);
 const SKIP_STEPS = new Set(['buy-ticket', 'pack', 'spin', 'pop-common', 'pop-silver', 'pop-rest', 'coin',
-  'l2-buy', 'l2-dgn-buy', ...REVEAL_STEPS, 'l3-spin', 'l3-quadrant', 'l3-center', 'l3-battle', 'l3-coin']);
+  'l2-buy', 'l2-dgn-buy', 'l3-buy', ...REVEAL_STEPS, 'l4-spin', 'l4-quadrant', 'l4-center', 'l4-battle', 'l4-coin']);
 let revealAttempt = 0;
 let scriptedClick = false;
 
@@ -131,7 +138,7 @@ function render(scroll = false) {
   // The battle's result waits until its replay finishes.
   const playing = step.playingTitle && state.battleOpened && !reviewingPage() && battleTableOpen() && !battleFinished();
   // The luckbox purchase and the Degenerette card speak to whichever control is next.
-  const phaseKey = step.id === 'l2-buy' ? boxBuyPhase() : DGN_GUIDES[step.id] ? degenPhase() : null;
+  const phaseKey = step.id === 'l2-buy' ? boxBuyPhase() : step.id === 'l3-buy' ? passBuyPhase() : DGN_GUIDES[step.id] ? degenPhase() : null;
   const phase = step.phases && !reviewingPage() && frameReady
     ? (DGN_GUIDES[step.id] ? degenPhaseText(step, phaseKey) : step.phases[phaseKey]) : null;
   setCoachText('coach-title', phase ? phase.title : sealed ? step.sealedTitle : playing ? step.playingTitle : step.title);
@@ -171,7 +178,8 @@ function render(scroll = false) {
   if (badges) {
     badges.hidden = !BADGE_STEPS.has(step.id);
     if (BADGE_STEPS.has(step.id)) {
-      renderBadgeLesson(badges, step.id, state.selectedBadgeId, frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.buildPaperTicket, { opened: !sealed });
+      if (PASS_PAGES.includes(step.id)) renderPassPage(badges, step.id, state);
+      else renderBadgeLesson(badges, step.id, state.selectedBadgeId, frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.buildPaperTicket, { opened: !sealed });
       fitBadgePanel();
     }
   }
@@ -392,7 +400,7 @@ function paintCabinet() {
   const face = onDrawFace() ? 'draw' : 'buy';
   const machine = frameQuery('.jackpot-hero__machine');
   // Quest pages show the quest cards: on a phone they are the dock's QUESTS page.
-  const page = COIN_STEPS.has(currentStep().id) ? 'flip' : QUEST_STEPS.has(currentStep().id) ? 'quests' : face;
+  const page = COIN_STEPS.has(currentStep().id) ? 'flip' : QUEST_STEPS.has(currentStep().id) || currentStep().id === 'l3-rating' ? 'quests' : face;
   const control = cabinetLayout()
     ? machine && machine.dataset.hubFace !== face && frameQuery('[data-cabinet-view="' + face + '"]')
     : frameDocument.body.dataset.mobilePage !== page && frameQuery('[data-mpager-tab="' + page + '"]');
@@ -452,11 +460,17 @@ function paintCabinet() {
   }
   holdReadout(frameQuery('.site-level-display'), String(TUTORIAL_LEVEL), { showBlank: true, label: 'Level ' + TUTORIAL_LEVEL });
   const score = Math.round(state.degenScore);
-  holdReadout(frameQuery('.concept-degen-score'), String(score).padStart(2, '0'), { label: 'Degen rating: ' + score + '%' });
+  const readout = frameQuery('.concept-degen-score');
+  holdReadout(readout, String(score).padStart(2, '0'), { label: 'Degen rating: ' + score + '%' });
+  // activity-score.js degenScoreLootTier: white below 60, green below 150.
+  if (readout) readout.dataset.scoreTier = score < 60 ? 'white' : 'green';
 }
 
+// The rating table's links to the Learn pages open in a new tab.
+const LEARN_LINK = '[data-bind="badges"] a[data-learn-link]';
 function allowedSelectorsForStep(id) {
   if (restoringPage) return [];
+  if (id === 'l3-rating-affects') return [LEARN_LINK];
   // A revisited purchase stays clickable: confirming it replays the reveal
   // (next-page) without buying a second ticket.
   // A revisited spin also stays clickable and moves on to the board it already drew.
@@ -464,10 +478,11 @@ function allowedSelectorsForStep(id) {
   if (reviewingPage()) return id === 'buy-ticket' ? [QUICK_BUY] : id === 'l2-dgn-buy' ? [DGN_QUICK_PLAY] : SPIN_STEPS.has(id) ? [SPIN_BUTTON] : [];
   if (SPIN_STEPS.has(id)) return [SPIN_BUTTON];
   if (id === 'coin') return coinAnimating || state.coinWon ? [] : [COIN, 'app-daily-flip [data-bind="df-reveal-hint"]'];
-  if (id === 'l3-coin') return coinAnimating || state.coinLost ? [] : [COIN, 'app-daily-flip [data-bind="df-reveal-hint"]'];
+  if (id === 'l4-coin') return coinAnimating || state.coinLost ? [] : [COIN, 'app-daily-flip [data-bind="df-reveal-hint"]'];
   if (id === 'l2-buy') return boxBuySelectors();
+  if (id === 'l3-buy') return passBuySelectors();
   // The battle opens from the craps dice in the center, or the cabinet's battle key.
-  if (id === 'l3-battle') return state.battleOpened || battleOpening ? [] : [BATTLE_CENTER, SPIN_BUTTON];
+  if (id === 'l4-battle') return state.battleOpened || battleOpening ? [] : [BATTLE_CENTER, SPIN_BUTTON];
   // Any remaining bubble of the draw pops from the bubble-color page or any pop page.
   // Lesson 1 leaves the center flame for later lessons.
   const pops = (id === 'bubbles' || tutorialPopQuadrants(id).length ? [0, 1, 2, 3, ...(tutorialLesson(state) === 1 ? [] : [CENTER_POP])] : [])
@@ -481,11 +496,11 @@ function allowedSelectorsForStep(id) {
 // pops the page had, through the panel's own instant restore.
 // Still badges behind the quest page; the attract reel starts on the spin page.
 const STILL_TRAITS = [33, 93, 168, 204];
-// Lesson 3's draw carries the day's craps battle, opened from the lesson's own replay.
+// Lesson 4's draw carries the day's craps battle, opened from the lesson's own replay.
 function drawFixture() {
   if (tutorialLesson(state) === 1) return tutorialDrawFixture();
   const bridge = frameWindow.__DEGENERUS_TUTORIAL_REVEAL__;
-  return { ...tutorialLesson3DrawFixture(), coinDrawBattle: bridge.coinDrawBattle(TUTORIAL_PLAYER, tutorialDay(state)),
+  return { ...tutorialLesson4DrawFixture(), coinDrawBattle: bridge.coinDrawBattle(TUTORIAL_PLAYER, tutorialDay(state)),
     coinDrawReplay: bridge.battleReplay(TUTORIAL_PLAYER) };
 }
 const drawFixtureKey = () => 'draw-' + tutorialLesson(state);
@@ -558,7 +573,7 @@ function paintControlLocks() {
     });
   }
 }
-// ---- Lessons 2 and 3: the Luckbox purchase, the box reveals and the battle ----------------
+// ---- Lessons 2 to 4: the Luckbox purchase, the box reveals and the battle ----------------
 let battleOpening = false, activeRevealKey = null, watchTimer = 0, watchKey = '';
 function visible(node) { return !!node && !node.hidden && node.getBoundingClientRect().width > 0; }
 function boxDialogOpen() { return visible(frameQuery('[data-bind="dgx-dialog"] [data-bind="dgx-card"]')); }
@@ -638,6 +653,31 @@ function boxBuySelectors() {
   if (state.boxesBought) return [];
   if (!boxDialogOpen()) return [LUCKBOXES];
   return largeBoxCount() >= LESSON_2_BOX_COUNT ? [BOX_CONFIRM, BOX_CLOSE] : [LARGE_BOX, DESK_LARGE, BOX_CLOSE];
+}
+// Lesson 3's purchase, one control at a time: PASSES, then BUY WHALE PASS in the shop.
+function passShopOpen() { return visible(frameQuery(PASS_SHOP)); }
+function passBuyPhase() {
+  if (currentStep().id !== 'l3-buy' || state.whalePass) return null;
+  return passShopOpen() ? 'confirm' : 'open';
+}
+function passBuySelectors() {
+  return { open: [PASSES], confirm: [PASS_BUY, PASS_CLOSE] }[passBuyPhase()] || [];
+}
+function closePassShop() {
+  if (!passShopOpen()) return;
+  scriptedClick = true;
+  try { frameQuery(PASS_CLOSE)?.click(); } finally { scriptedClick = false; }
+}
+function advancePassBuy() {
+  if (passBuyPhase() === 'confirm') { buyPass(); return; }
+  scriptedClick = true;
+  try { frameQuery(PASSES)?.click(); } finally { scriptedClick = false; }
+  render();
+}
+function buyPass() {
+  if (!passBuyPhase()) return;
+  closePassShop();
+  dispatch('buy-pass'); tone('reveal');
 }
 // Close the Buy In popup and empty its order, through the popup's own controls.
 function resetBoxOrder() {
@@ -775,7 +815,7 @@ function forgetBattleViews() {
   } catch (_error) {}
 }
 function openBattle() {
-  if (currentStep().id !== 'l3-battle' || state.battleOpened || battleOpening) return;
+  if (currentStep().id !== 'l4-battle' || state.battleOpened || battleOpening) return;
   battleOpening = true;
   scriptedClick = true;
   try { frameQuery(BATTLE_CENTER)?.click(); } finally { scriptedClick = false; }
@@ -786,20 +826,20 @@ function openBattle() {
 // result, the battle table.
 function watchStep() {
   const id = currentStep().id;
-  const needed = id === 'l2-buy' || REVEAL_STEPS.has(id) || id === 'l3-battle' || battleTableOpen();
+  const needed = id === 'l2-buy' || id === 'l3-buy' || REVEAL_STEPS.has(id) || id === 'l4-battle' || battleTableOpen();
   if (!needed) { clearInterval(watchTimer); watchTimer = 0; return; }
   if (watchTimer) return;
   watchTimer = setInterval(() => {
     if (!frameReady || restoringPage) return;
     const step = currentStep().id;
-    if (step !== 'l3-battle' && battleTableOpen()) closeBattleTable();
+    if (step !== 'l4-battle' && battleTableOpen()) closeBattleTable();
     if (BOX_STEPS.has(step) && !reviewingPage() && !tutorialStepOpened(state) && revealShowsResult()) {
       dispatch('box-opened'); tone('reveal'); return;
     }
     if (step === 'l2-dgn-ticket' && !reviewingPage() && !state.dgnOpened && revealShowsResult()) {
       dispatch('dgn-opened'); tone('good'); return;
     }
-    if (step === 'l3-battle' && !state.battleOpened && battleTableOpen()) {
+    if (step === 'l4-battle' && !state.battleOpened && battleTableOpen()) {
       battleOpening = false; dispatch('battle-opened'); tone('good'); return;
     }
     // The popup's heading reads the live Degenesis clock; the practice day is an ordinary Buy In.
@@ -814,15 +854,23 @@ function watchStep() {
     if (step === 'l2-buy') for (const selector of boxBuySelectors()) {
       frameDocument.querySelectorAll(selector).forEach(control => { if (control.disabled) { control.disabled = false; control.removeAttribute('title'); } });
     }
+    if (step === 'l3-buy') for (const selector of passBuySelectors()) {
+      const control = frameQuery(selector);
+      if (control?.disabled) { control.disabled = false; control.removeAttribute('title'); }
+    }
     // Repaint the locks and the ring when the popup opens, closes or its order changes.
     if (step === 'l2-dgn-ticket') paintDgnRunningWin();
     paintDgnChart();
-    const key = step + ':' + boxDialogOpen() + ':' + largeBoxCount() + ':' + battleTableOpen() + ':' + battleFinished()
+    const key = step + ':' + boxDialogOpen() + ':' + passShopOpen() + ':' + largeBoxCount() + ':' + battleTableOpen() + ':' + battleFinished()
       + ':' + (DGN_GUIDES[step] ? degenPhase() : '');
-    if (key !== watchKey) { watchKey = key; render(); }
+    if (key !== watchKey) {
+      watchKey = key; render();
+      // On a short phone the shop scrolls: bring the whale pass's button into view.
+      if (step === 'l3-buy' && passShopOpen()) frameQuery(PASS_BUY)?.scrollIntoView({ block: 'nearest' });
+    }
     // The popup reflows as its order and bonus rows fill in: keep the rings on their controls.
-    else if (step === 'l2-buy') updateSpotlight();
-    if (step !== 'l2-buy' && !REVEAL_STEPS.has(step) && step !== 'l3-battle' && !battleTableOpen()) { clearInterval(watchTimer); watchTimer = 0; }
+    else if (step === 'l2-buy' || step === 'l3-buy') updateSpotlight();
+    if (step !== 'l2-buy' && step !== 'l3-buy' && !REVEAL_STEPS.has(step) && step !== 'l4-battle' && !battleTableOpen()) { clearInterval(watchTimer); watchTimer = 0; }
   }, 150);
 }
 
@@ -902,8 +950,8 @@ function paintDgnRunningWin() {
 }
 function applyFramePresentation() {
   frameDocument.documentElement.dataset.tutorialStep = currentStep().id;
-  // The coin idles in the production pre-flip spin until it is clicked (Lessons 1 and 3).
-  const coinWaiting = currentStep().id === 'coin' ? !state.coinWon : currentStep().id === 'l3-coin' ? !state.coinLost : false;
+  // The coin idles in the production pre-flip spin until it is clicked (Lessons 1 and 4).
+  const coinWaiting = currentStep().id === 'coin' ? !state.coinWon : currentStep().id === 'l4-coin' ? !state.coinLost : false;
   frameDocument.documentElement.toggleAttribute('data-tutorial-coin-idle', coinWaiting && !coinAnimating && !reviewingPage());
   // The Degenerette card lets only the bubbles its phase names be popped.
   const dgnTargets = degenTargets();
@@ -912,7 +960,7 @@ function applyFramePresentation() {
   frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.paintGame(state, { step: currentStep().id, coinAnimating });
   const hint = frameQuery('app-daily-flip [data-bind="df-reveal-hint"]');
   const showHint = !reviewingPage() && !coinAnimating
-    && (currentStep().id === 'coin' || (currentStep().id === 'l3-coin' && !state.coinLost));
+    && (currentStep().id === 'coin' || (currentStep().id === 'l4-coin' && !state.coinLost));
   if (hint && hint.hidden === showHint) hint.hidden = !showHint;
   // The cabinet's draw key stays disabled until its board holds a day.
   if (onDrawFace() && frameQuery(DRAW_BOARD)?.dataset.tutorialFixture !== drawFixtureKey()) installDrawFixture();
@@ -924,16 +972,19 @@ function targetElement() {
   const id = currentStep().id;
   // Once the coin has won, the highlight moves from the coin to the multiplier bar.
   if (id === 'coin' && state.coinWon) return frameQuery('app-daily-flip .df-modifier-meter-slot');
-  // Once Lesson 3's coin has lost, it moves to the bet that lost.
-  if (id === 'l3-coin' && state.coinLost) return frameQuery('app-daily-flip [data-bind="df-bet-oval"]');
+  // Once Lesson 4's coin has lost, it moves to the bet that lost.
+  if (id === 'l4-coin' && state.coinLost) return frameQuery('app-daily-flip [data-bind="df-bet-oval"]');
   // The purchase rings one control at a time.
   if (id === 'l2-buy') { const next = boxBuySelectors()[0]; return next ? frameQuery(next) : null; }
-  if (id === 'l3-battle' && (state.battleOpened || battleTableOpen())) return null;
+  if (id === 'l3-buy') { const next = passBuySelectors()[0]; return next ? frameQuery(next) : null; }
+  // The rating shows on the cabinet's readout, and on a phone in the quest panel.
+  if (id === 'l3-rating' && !cabinetLayout()) return frameQuery(RATING_CHIP);
+  if (id === 'l4-battle' && (state.battleOpened || battleTableOpen())) return null;
   return currentStep().target ? frameQuery(currentStep().target) : null;
 }
 // The box around every element the page lights (pop-rest lights two quadrants).
 function targetBounds(target) {
-  const all = target === targetElement() && currentStep().target ? [...frameDocument.querySelectorAll(currentStep().target)] : [target];
+  const all = target === targetElement() && currentStep().target && target.matches(currentStep().target) ? [...frameDocument.querySelectorAll(currentStep().target)] : [target];
   const rects = all.map(node => node.getBoundingClientRect()).filter(rect => rect.width && rect.height);
   if (!rects.length) return { width: 0, height: 0 };
   const left = Math.min(...rects.map(rect => rect.left)), top = Math.min(...rects.map(rect => rect.top));
@@ -949,12 +1000,14 @@ function spotlightElement() {
     if (boxDialogOpen()) return frameQuery('[data-bind="dgx-dialog"] [data-bind="dgx-card"]');
     return frameQuery(LUCKBOXES) || targetElement();
   }
+  // The pass purchase lights the PASSES tile, then the shop.
+  if (currentStep().id === 'l3-buy') return state.whalePass ? null : passShopOpen() ? frameQuery(PASS_SHOP) : frameQuery(PASSES);
   // The Degenerette buy lights the whole Degenerette quadrant, then rings QUICK PLAY on it.
   if (currentStep().id === 'l2-dgn-buy') return frameQuery('.site-degenerette-cell') || targetElement();
   // The spin lights the whole jackpot cabinet, then rings SPIN JACKPOT on it.
   if (SPIN_STEPS.has(currentStep().id)) return frameQuery('.jackpot-hero__machine') || targetElement();
   // The coinflip page spotlights the whole widget and highlights the coin, then the bar.
-  if (currentStep().id === 'coin' || currentStep().id === 'l3-coin') return frameQuery('app-daily-flip') || targetElement();
+  if (currentStep().id === 'coin' || currentStep().id === 'l4-coin') return frameQuery('app-daily-flip') || targetElement();
   // The last pops compare every quadrant, so the whole draw board is lit.
   if (currentStep().id === 'pop-rest') return frameQuery('#site-draw-board .replay-ticket') || targetElement();
   return targetElement();
@@ -962,9 +1015,12 @@ function spotlightElement() {
 // Quest pages light a second area beside the toast: the QUESTS rail (streak, rating
 // and the quest cards).
 const QUEST_STEPS = new Set(['quest', 'l2-quests-done']);
+const RATING_CHIP = 'app-quest-panel [data-bind="qst-score-control"]';
 function extraSpotlightElement() {
   // The quest panel itself: on a phone its page goes on to show the referral strip below it.
   if (QUEST_STEPS.has(currentStep().id)) return frameQuery('.quest-banner app-quest-panel') || frameQuery('.quest-banner');
+  // The rating is on the cabinet's readout and in the quest rail below it.
+  if (currentStep().id === 'l3-rating' && cabinetLayout()) return frameQuery(RATING_CHIP);
   return null;
 }
 // One dim with a rounded hole per lit box, so neither box darkens the other.
@@ -1076,14 +1132,14 @@ function updateSpotlight() {
       actionRing.classList.add('is-visible');
     }
   }
-  if (boxBuyPhase() && !reviewingPage() && pointCoachAtBuyControl()) return;
+  if ((boxBuyPhase() || passBuyPhase()) && !reviewingPage() && pointCoachAtBuyControl()) return;
   outer('coach').style.removeProperty('width');
   if (innerWidth <= 760 && bottom <= innerHeight - outer('coach').getBoundingClientRect().height - 24) {
     Object.assign(outer('coach').style, { top: 'auto', bottom: '10px', left: '10px', right: '10px' });
   } else {
     // Keep the dialogue beside the whole cabinet so it never covers the board.
     const besideCabinet = currentStep().id === 'buy-ticket' || JACKPOT_STEPS.has(currentStep().id)
-      || (currentStep().id === 'l2-buy' && !boxDialogOpen());
+      || (currentStep().id === 'l2-buy' && !boxDialogOpen()) || (currentStep().id === 'l3-buy' && !passShopOpen());
     const cabinet = besideCabinet && cabinetLayout() ? frameQuery('.jackpot-hero__machine')?.getBoundingClientRect() : null;
     // The quest toast sits under the empty board: keep the coinflip bet beside it in view.
     positionCoachNear(cabinet?.width ? cabinet : { ...lit, width: lit.right - lit.left, height: lit.bottom - lit.top },
@@ -1100,7 +1156,7 @@ function pointCoachAtBuyControl() {
   const size = coach.getBoundingClientRect();
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const midY = control.top + control.height / 2, gap = 16;
-  if (innerWidth <= 760 || (!cabinetLayout() && boxDialogOpen())) {
+  if (innerWidth <= 760 || (!cabinetLayout() && (boxDialogOpen() || passShopOpen()))) {
     if (innerWidth <= 760) {
       Object.assign(coach.style, { top: 'auto', bottom: '10px', left: '10px', right: '10px' });
     } else {
@@ -1115,6 +1171,16 @@ function pointCoachAtBuyControl() {
     return true;
   }
   coach.style.removeProperty('width');
+  // The pass shop is wide and sits at the top: the coach goes under it, pointing up at BUY.
+  if (passShopOpen()) {
+    const shop = frameQuery(PASS_SHOP).getBoundingClientRect(), x = control.left + control.width / 2;
+    const top = Math.min(shop.bottom + gap, innerHeight - size.height - 10), left = clamp(x - size.width / 2, 10, innerWidth - size.width - 10);
+    Object.assign(coach.style, { left: Math.round(left) + 'px', top: Math.round(top) + 'px', right: 'auto', bottom: 'auto' });
+    pointer.dataset.side = 'up';
+    Object.assign(pointer.style, { left: Math.round(x - 9) + 'px', top: Math.round(top - 9) + 'px' });
+    pointer.hidden = false;
+    return true;
+  }
   let left;
   if (boxDialogOpen()) {
     const card = frameQuery('[data-bind="dgx-dialog"] [data-bind="dgx-card"]').getBoundingClientRect();
@@ -1164,6 +1230,7 @@ function handleFrameClick(event) {
     blockFrameEvent(event); return;
   }
   if (outer('wallet-prompt').open) { blockFrameEvent(event); return; }
+  if (event.target.closest?.(LEARN_LINK)) return;
   if (activeRevealKind && overlayIsOpen()) {
     // A Luckbox opens with taps on its case and card; its result button moves the lesson on.
     if (REVEAL_STEPS.has(currentStep().id)) {
@@ -1185,9 +1252,16 @@ function handleFrameClick(event) {
     getAudioContext(); buyBoxes();
     return;
   }
+  // The pass shop opens and closes by itself; BUY WHALE PASS is the practice purchase.
+  if (currentStep().id === 'l3-buy' && !reviewingPage() && eventIsAllowed(event)) {
+    if (!event.target.closest(PASS_BUY)) return;
+    blockFrameEvent(event);
+    getAudioContext(); buyPass();
+    return;
+  }
   // The draw board's own spin and bubbles run the practice draw, and its dice open the battle.
   if (JACKPOT_STEPS.has(currentStep().id) && !reviewingPage() && eventIsAllowed(event)) {
-    if (currentStep().id === 'l3-battle') battleOpening = true;
+    if (currentStep().id === 'l4-battle') battleOpening = true;
     return;
   }
   // The practice purchase never reaches the production buy owner.
@@ -1201,11 +1275,11 @@ function handleFrameClick(event) {
   else if (currentStep().id === 'pack') { dispatch('open-pack'); tone('reveal'); }
   else if (COIN_FLIP_STEPS.has(currentStep().id)) flipCoin();
 }
-// The production coin's reveal classes, ending on a win (Lesson 1) or a loss (Lesson 3);
+// The production coin's reveal classes, ending on a win (Lesson 1) or a loss (Lesson 4);
 // the result is scripted.
 function flipCoin() {
   const inner = frameQuery('app-daily-flip .df-coin3d__inner');
-  const lose = currentStep().id === 'l3-coin';
+  const lose = currentStep().id === 'l4-coin';
   if (coinAnimating || (lose ? state.coinLost : state.coinWon) || !COIN_FLIP_STEPS.has(currentStep().id) || !inner) return;
   coinAnimating = true;
   inner.classList.add('df-reveal-active', 'df-reveal-track--comet', lose ? 'df-reveal-bias--loss-heavy' : 'df-reveal-bias--win-heavy',
@@ -1245,14 +1319,15 @@ async function skipStep() {
   if (id === 'pack') { dispatch('open-pack'); tone('reveal'); return; }
   // The coin shows its win first; the next Next moves on.
   if (id === 'coin') { stopCoin(); if (!state.coinWon) { dispatch('coin-won'); tone('good'); } else dispatch('coin-complete'); return; }
-  if (id === 'l3-coin') { stopCoin(); dispatch('coin-lost'); tone('miss'); return; }
+  if (id === 'l4-coin') { stopCoin(); dispatch('coin-lost'); tone('miss'); return; }
   if (id === 'l2-buy') { advanceBoxBuy(); return; }
+  if (id === 'l3-buy') { advancePassBuy(); return; }
   if (id === 'l2-dgn-buy') { dispatch('buy-dgn'); tone('reveal'); return; }
   // The bought card's bubbles each have their own page text: Next pops one at a time.
   if (id === 'l2-dgn-ticket') { if (!popNextDgnBubble() && !tapBoxReveal()) { dispatch('dgn-opened'); tone('good'); } return; }
   // Skip opens the box on screen too; the watcher marks the page open once its result shows.
   if (BOX_STEPS.has(id)) { if (!tapBoxReveal()) { dispatch('box-opened'); tone('reveal'); } return; }
-  if (id === 'l3-battle') { openBattle(); render(); return; }
+  if (id === 'l4-battle') { openBattle(); render(); return; }
   // A draw page pops its bubbles one per Next, on the board, as the player would.
   if (!SPIN_STEPS.has(id) && popNextBoardBubble(id)) return;
   restoringPage = true;
@@ -1409,7 +1484,7 @@ async function navigateTutorial(action, target = null) {
   clearInterval(revealMonitorTimer);
   if (activeRevealKind) frameQuery('[data-bind="rvl-close"]')?.click();
   clearActiveReveal();
-  closeBattleTable(); resetBoxOrder();
+  closeBattleTable(); resetBoxOrder(); closePassShop();
   state = next; saveState();
   render(true);
   try {

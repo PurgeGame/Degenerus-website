@@ -1,6 +1,7 @@
 import { syncVerticalPoolScale } from '/app/two-widget-hub/vertical-pool.js?v=goal-complete-20261218';
 import { poolProgressModel, poolTargetMarkerLabel } from '/app/components/app-pool-progress.js';
 import { ETH_DIVISOR } from '/app/app/chain-config.js';
+import { subscribe, update } from '/app/app/store.js';
 import {
   TUTORIAL_LEVEL, TUTORIAL_PURCHASE_DAY, TUTORIAL_HISTORICAL_DAY,
   TUTORIAL_TICKET_PRICE_ETH, TUTORIAL_POOL_TARGET_ETH,
@@ -8,7 +9,8 @@ import {
   TUTORIAL_COINFLIP_PERCENT, tutorialScoreBreakdown, tutorialLesson, tutorialDay,
   LESSON_2_BOX_ETH, LESSON_2_BOXES_ETH, LESSON_2_LOOTBOX_QUEST_TYPE, LESSON_2_TICKET_LEVEL, LESSON_2_TICKETS,
   LESSON_2_DGNRS, LESSON_2_BOX_FLIP, LESSON_2_CRAPS_PASSES, LESSON_2_SPIN_WEI, LESSON_2_WHALE_DISCOUNT,
-  TUTORIAL_LESSON_2_DAY, LESSON_2_DGN_STAKE_FLIP, LESSON_2_DGN_CARD_FLIP,
+  TUTORIAL_LESSON_2_DAY, LESSON_2_DGN_STAKE_FLIP, LESSON_2_DGN_CARD_FLIP, LESSON_2_WHALE_BOON_PRICE_ETH,
+  LESSON_3_LAZY_PRICE_ETH, LESSON_3_DEITY_PRICE_ETH, LESSON_3_PASS_BOX_ETH, PASS_STREAK_POINTS, PASS_COUNT_POINTS, PASS_BONUS_POINTS,
 } from './tutorial-state.js?v=85';
 
 const tokenWei = amount => BigInt(Math.round(amount * 1e6)) * 10n ** 12n;
@@ -121,9 +123,13 @@ export function paintTutorialGame(state, { coinAnimating = false, step } = {}) {
       : [quest(0, 1, priceWei, state.questPrimaryComplete, priceWei * 2n)],
     streak: { baseStreak: state.questStreak, lastCompletedDay: state.questPrimaryComplete ? day : lesson >= 2 ? TUTORIAL_PURCHASE_DAY : 0 },
     score: tutorialScoreBreakdown(state),
-    levelQuest: { level: TUTORIAL_LEVEL, questType: 7, target: ethWei(.1).toString(),
-      progress: '0', eligible: false, completed: false },
+    // The app shows pass holders their level quest, locked; the lessons leave it out.
+    levelQuest: null,
   });
+
+  // The shop is ready before the page that opens it.
+  if (lesson === 3) paintPassShop(state);
+  paintBoons(state);
 
   const packVisible = step === 'pack';
   paint('app-reveal-tray', String(packVisible), packVisible ? [{
@@ -137,18 +143,69 @@ export function paintTutorialGame(state, { coinAnimating = false, step } = {}) {
     // The purchase credit is today's bet: the lesson's day runs the draw and then the flip.
     // The coin has landed once coinWon is set; the payout commits when the meter settles.
     // The payout reaches Available Funds only on the payout page; on the win
-    // itself the meter commits it (playTutorialWinMeter). Lesson 3's coin loses, and
+    // itself the meter commits it (playTutorialWinMeter). Lesson 4's coin loses, and
     // the battle's credit waits on tomorrow's bet.
     const won = state.coinWon === true;
-    const lost = lesson === 3 && state.coinLost === true;
+    const lost = lesson === 4 && state.coinLost === true;
     paint('app-daily-flip', [lesson, state.coinBet, state.flip, won, lost, state.tomorrowBet].join(':'), {
       player: TUTORIAL_PLAYER, day, revealed: won || lost,
-      stakeWei: tokenWei(state.coinBet), tomorrowWei: tokenWei(lesson === 3 ? state.tomorrowBet : 0),
+      stakeWei: tokenWei(state.coinBet), tomorrowWei: tokenWei(lesson === 4 ? state.tomorrowBet : 0),
       claimableWei: tokenWei(state.flip), bafWei: tokenWei(state.baf),
       result: won ? { day, win: true, rewardPercent: TUTORIAL_COINFLIP_PERCENT - 100 }
         : lost ? { day, win: false, rewardPercent: TUTORIAL_COINFLIP_PERCENT - 100 } : null,
     });
   }
+}
+
+// Lesson 3's pass shop is the app's own (app-pass-section.js), which reads its prices from the chain.
+// It loads when the lesson opens, stops its live reads, and shows the lesson's prices in the
+// component's own words; anything it writes late is written over.
+let passShop = null, passShopPaint = null;
+function passShopText(state) {
+  const score = tutorialScoreBreakdown(state);
+  // app-pass-section.js projectedPassScoreGain: what the rating would gain, not its minimum.
+  const gain = kind => '+' + (PASS_STREAK_POINTS + PASS_COUNT_POINTS + PASS_BONUS_POINTS[kind] + score.questStreakCreditedPoints - score.totalBps) + '% DEGEN RATING';
+  return {
+    'pass-lazy-score': gain('lazy'), 'pass-whale-score': gain('whale'), 'pass-deity-score': gain('deity'),
+    'pass-lazy-lootbox': 'BONUS LUCKBOX · ' + LESSON_3_LAZY_PRICE_ETH / 10 + ' ETH',
+    'pass-whale-lootbox': 'BONUS LUCKBOX · ' + LESSON_3_PASS_BOX_ETH + ' ETH',
+    'pass-deity-lootbox': 'BONUS LUCKBOX · ' + LESSON_3_DEITY_PRICE_ETH * 0.05 + ' ETH',
+    'pass-lazy-buy': 'BUY LAZY PASS\n' + LESSON_3_LAZY_PRICE_ETH + ' ETH',
+    'pass-whale-buy': 'BUY WHALE PASS\n' + LESSON_2_WHALE_BOON_PRICE_ETH + ' ETH · BOON −' + LESSON_2_WHALE_DISCOUNT + '% 1ST',
+    'pass-deity-open': 'BUY DEITY PASS\n' + LESSON_3_DEITY_PRICE_ETH + ' ETH',
+  };
+}
+function paintPassShop(state) {
+  passShopPaint = passShopText(state);
+  if (passShop) { passShop.repaint?.(); return; }
+  passShop = { repaint: null };
+  import('/app/components/app-pass-section.js').then(() => {
+    const host = document.querySelector('app-pass-section');
+    try { host.disconnectedCallback?.(); } catch (_error) {}
+    const observer = new MutationObserver(() => passShop.repaint());
+    passShop.repaint = () => {
+      observer.disconnect();
+      for (const [name, text] of Object.entries(passShopPaint)) {
+        const node = host.querySelector('[data-bind="' + name + '"]');
+        if (node && node.textContent !== text) node.textContent = text;
+      }
+      // The token's own name, where the app's tags say AFKING SEAT.
+      host.querySelectorAll('span, li, b, strong, small').forEach(node => { if (!node.children.length && node.textContent.trim() === 'AFKING SEAT') node.textContent = 'AFKING SUBSCRIPTION TOKEN'; });
+      const lazy = host.querySelector('[data-bind="pass-lazy-row"]');
+      if (lazy?.hidden) lazy.hidden = false;
+      observer.observe(host, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    };
+    passShop.repaint();
+  }).catch(() => { passShop = null; });
+}
+// The whale pass boon, in the store the app's own boon badges read, until the pass is bought.
+let heldBoons = null, boonHold = null;
+function paintBoons(state) {
+  const held = tutorialLesson(state) === 3 && !state.whalePass;
+  if (!held && !heldBoons) return;
+  heldBoons = held ? heldBoons || { address: null, day: TUTORIAL_LESSON_2_DAY, boons: [{ boonType: 23, consumed: false, day: TUTORIAL_LESSON_2_DAY }] } : null;
+  update('app.boons', heldBoons);
+  boonHold ||= subscribe('app.boons', value => { if (heldBoons && value !== heldBoons) update('app.boons', heldBoons); });
 }
 
 // Lesson 2's five Large boxes, one reveal each, in the reveal overlay's lootbox legs

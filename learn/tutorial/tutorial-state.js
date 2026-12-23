@@ -14,7 +14,7 @@ export const TUTORIAL_TICKET_PRICE_ETH = 0.01;
 // 9,400 ETH of Degenesis volume and 120 ETH a day of Degenesis-week tickets, with ~35 ETH of daily
 // buying after launch. Level 1 fills at launch with 838.70 ETH, Level 2 in three days with
 // 942.74 ETH, and Level 3 opens at 68% of its target; a day's drip (75% of the slice) and buys
-// add about 100 ETH, and the next morning's future pool gives Lesson 3's 25.38 ETH draw.
+// add about 100 ETH, and the next morning's future pool gives Lesson 4's 25.38 ETH draw.
 export const TUTORIAL_LEVEL_POOLS_ETH = Object.freeze([50, 838.70, 942.74]); // bootstrap, Levels 1-2
 export const TUTORIAL_POOL_TARGET_ETH = TUTORIAL_LEVEL_POOLS_ETH[2];
 // Parimutuel growth line for Level 3: ratchet(2)^2 / ratchet(1).
@@ -44,8 +44,8 @@ export const TUTORIAL_QUEST_FLIP = 100;
 export const TUTORIAL_DRAW_WIN_ETH = 2.6;
 export const TUTORIAL_PLAYER = '0x0000000000000000000000000000000000000001';
 
-// ---- Lesson 2: Luckboxes and Degenerette; Lesson 3: Craps Battles ---------------------
-// Lesson 3 plays the end of Lesson 2's day: its draw, craps battle and coinflip.
+// ---- Lesson 2: Luckboxes and Degenerette; Lesson 3: passes and Degen Rating; Lesson 4: Craps Battles ----
+// Lesson 3 is the same day's afternoon, before its draw; Lesson 4 plays the end of Lesson 2's day: its draw, craps battle and coinflip.
 // Lesson 2 is the next day of the Level 3 purchase phase and starts from Lesson 1's end:
 // 0.99 ETH in the wallet, 2.6 ETH of winnings, 420 FLIP, quest streak 1, one Level 3 ticket.
 export const TUTORIAL_LESSON_2_DAY = TUTORIAL_PURCHASE_DAY + 1;
@@ -112,6 +112,54 @@ export const LESSON_2_DGN_CARD_FLIP = 904;
 export const LESSON_2_WHALE_DISCOUNT = 20;
 export const LESSON_2_WHALE_PRICE_ETH = 2.4;
 export const LESSON_2_WHALE_BOON_PRICE_ETH = 1.92;
+// ---- Lesson 3: the whale pass, bought with Lesson 2's boon, and the Degen Rating ----
+// DegenerusGameWhaleModule._deliverWhalePass at contract level 2 (passLevel 3): 20 entries (5 tickets)
+// on each of Levels 3-9, then WHALE_HALF_PASSES_PER_PASS 2 = one ticket every 2nd level over the other
+// 93 levels (_queueHalfPassAward: (93 + 1) / 2 = 47, Levels 10-102): 35 + 47 = 82 tickets. Its bonus
+// Luckbox is 10% of the price paid (WHALE_LOOTBOX_BPS), it takes 1% of the whale sDGNRS pool
+// (DGNRS_WHALE_MINTER_PPM), and below Level 10 it banks one Craps day pass. The first pass on an account
+// mints its afKing subscription token (_grantSeatCoin; 5,000 free). A pass earns no recycling bonus.
+export const LESSON_3_PASS_TICKETS = 82;
+export const LESSON_3_PASS_BOX_ETH = 0.192;
+export const LESSON_3_CRAPS_PASSES = 1;
+// The other two passes as the shop shows them that day: the lazy pass's flat early price, and a deity
+// pass after six sales, 24 + 6 x 7 / 2 ETH, with its 5% early Luckbox.
+export const LESSON_3_LAZY_PRICE_ETH = 0.24;
+export const LESSON_3_DEITY_PRICE_ETH = 45;
+// An active pass counts at least 50 for the level streak and 25 for participation
+// (PASS_STREAK_FLOOR_POINTS, PASS_MINT_COUNT_FLOOR_POINTS), plus 10 lazy, 40 whale or 80 deity.
+export const PASS_STREAK_POINTS = 50;
+export const PASS_COUNT_POINTS = 25;
+export const PASS_BONUS_POINTS = Object.freeze({ lazy: 10, whale: 40, deity: 80 });
+// Rating after the pass: 50 + 25 + 40 + floor(quest streak 3 / 2) = 116.
+export const LESSON_3_SCORE = 116;
+// What the rating changes, at 0, 116 and 300 (the 0 and 300 columns are the Degen Rating guide's):
+// Luckbox 10,000 + 56 x 3,950 / 340 = 10,650 bps (_lootboxEvMultiplierFromScore); Degenerette ROI
+// 9,000 + 116 x 891 / 305 = 9,338 bps (_roiBpsFromScore), ETH 5 points more; Decimator
+// 10,000 + 116 x 7,049 / 235 = 13,479 bps (decBattleMultBps); foil 20,000 + 116 x 100 = 31,600 bps
+// (foilBoostBps); WWXRP 1 + 2 x 3,479 / 7,833 = 1.89x (WWXRP.drawMultBps); century tickets
+// 116 x 9,000 / 305 = 34.2% (centuryBps).
+export const LESSON_3_RATING_EFFECTS = Object.freeze([
+  { name: 'Luckbox value', values: ['90%', '106.5%', '128%'], tones: ['low', 'better', 'best'] },
+  { name: 'Degenerette payback, ETH', values: ['95%', '98%', '104%'], tones: ['low', 'even', 'better'] },
+  { name: 'Degenerette payback, FLIP', values: ['90%', '93%', '99%'], tones: ['low', 'even', 'even'] },
+  { name: 'Decimator burn multiplier', link: { text: 'Decimator', href: '/learn/decimator/' }, values: ['1x', '1.35x', '1.75x'] },
+  { name: 'Rare colors in foil packs', link: { text: 'foil packs', href: '/learn/foil-packs/' }, values: ['2x', '3.2x', '5x'] },
+  { name: 'WWXRP daily draw odds', values: ['1x', '1.9x', '2.8x'] },
+  { name: 'Bonus tickets at levels 100, 200, 300…', values: ['None', '+34%', '+89%'] },
+]);
+// What the rating never touches: the coinflip, craps, jackpot and Over/Under contracts do not read it.
+export const LESSON_3_NO_EFFECT = Object.freeze([
+  { name: 'Regular tickets', why: 'Every ticket gets its badges at the same odds.', icon: '/badges-circular/cards_05_heart_pink.svg' },
+  { name: 'Daily Drawings', why: 'Winners are picked at random from the matching tickets.', icon: '/app/assets/jackpot/flame-center-silver.svg' },
+  { name: 'Community Coinflip', why: 'One 50/50 flip a day. Everyone wins or loses together.', icon: '/whitepaper/flame-logo-split.svg' },
+  { name: 'Big Ass Flip', why: 'Uses your BAF score, which everyone builds by winning coinflips.', icon: '/app/assets/baf-mark.svg' },
+  { name: 'Craps', why: 'Everyone in a battle plays the same dice.', icon: '/badges-circular/dice_05_6_blue.svg' },
+  { name: 'Over/Under', why: 'Everyone bets 1,000 FLIP, and the winning side splits it all.', icon: '/badges-circular/crypto_06_ethereum_green.svg' },
+]);
+// The pass's five Level 3 tickets, in Lesson 4's draw with the player's own: none has a badge it draws.
+export const LESSON_3_PASS_TICKET_TRAITS = Object.freeze([
+  2, 85, 139, 196, 15, 67, 158, 208, 16, 102, 132, 205, 25, 79, 149, 218, 43, 64, 143, 195]);
 // Today's coinflip bet: quests + recycling bonus + the FLIP box.
 export const LESSON_2_TODAY_BET = LESSON_2_QUEST_FLIP + LESSON_2_RECYCLE_FLIP + LESSON_2_BOX_FLIP;
 
@@ -129,15 +177,15 @@ export const OTHER_QUADRANTS = Object.freeze([1, 3]);
 // The board's center flame pops like a quadrant; the lesson numbers it 4.
 export const CENTER_POP = 4;
 
-// Lesson 3's draw, the end of Lesson 2's day (day 2 of the purchase phase): only the top-right purple badge (73) matches
+// Lesson 4's draw, the end of Lesson 2's day (day 2 of the purchase phase): only the top-right purple badge (73) matches
 // the Level 3 ticket, and its winners are other wallets. The other three are red; the gold
 // bottom right takes the solo (JackpotModule._pickSoloQuadrant).
-export const LESSON_3_DRAW_TRAITS = Object.freeze([29, 73, 145, 249]);
-export const LESSON_3_BLUE_QUADRANT = 1;
-export const LESSON_3_RED_QUADRANTS = Object.freeze([0, 2, 3]);
+export const LESSON_4_DRAW_TRAITS = Object.freeze([29, 73, 145, 249]);
+export const LESSON_4_BLUE_QUADRANT = 1;
+export const LESSON_4_RED_QUADRANTS = Object.freeze([0, 2, 3]);
 // JackpotBattle: the viewer's run plus the pot less the hottest shooter's 10%
 // (TUTORIAL_BATTLE.totalFlip in tutorial-battle-fixture.js).
-export const LESSON_3_BATTLE_FLIP = 94957;
+export const LESSON_4_BATTLE_FLIP = 94957;
 
 const LESSON_1_STEPS = [
   { id: 'welcome', title: 'Tickets and the Daily Drawing',
@@ -268,7 +316,7 @@ const LESSON_2_STEPS = [
     'This is the players’ collective ownership token. It is non-transferable and earned almost exclusively through gameplay. DGNRS can be burned to collect its share of generated protocol revenue. It is also a voting share for decentralized protocol governance.',
     '/learn/sdgnrs/'),
   BOX_STEP('l2-box-pass', 4, '10% of boxes contain automatic entries into Craps Battles.',
-    'Craps Battles are a competitive minigame that awards FLIP to the winners. These entries are for tomorrow’s battles (Lesson 3).',
+    'Craps Battles are a competitive minigame that awards FLIP to the winners. These entries are for tomorrow’s battles (Lesson 4).',
     '/learn/craps/'),
   // A box ticket plays like a bought one, but every badge is random, Champion included
   // (lootbox-legs.js decodeBoxSpin), and it draws its payout currency: ETH 5%, FLIP 10%, WWXRP 15%
@@ -289,41 +337,73 @@ const LESSON_2_STEPS = [
     hint: '', action: 'next-lesson', cta: 'Next: Lesson 3', more: '/learn/lootboxes/' },
 ];
 const LESSON_3_STEPS = [
-  { id: 'l3-welcome', title: 'Craps Battles',
-    copy: 'Lesson 3 picks up at the end of Lesson 2’s day. You’ll spin the day’s draw, follow your Level 5 ticket into a craps battle, and flip the day’s coin.',
-    hint: '', action: 'start', cta: 'Lesson 3: Craps Battles' },
-  { id: 'l3-spin', title: 'The day is over. Spin the jackpot.',
+  { id: 'l3-welcome', title: 'Passes and Degen Rating',
+    copy: 'Lesson 3 picks up where Lesson 2 left off. You’ll use your boon to buy a whale pass, then learn what your Degen Rating is and why you want a high one.',
+    hint: '', action: 'start', cta: 'Lesson 3: Passes and Degen Rating' },
+  { id: 'l3-buy', title: 'Buy a whale pass.',
+    copy: 'Click PASSES, then BUY WHALE PASS. Your 20% boon takes it from 2.4 ETH to 1.92 ETH.',
+    hint: '', target: '[data-dgx-kind="passes"]', more: '/learn/passes/',
+    // One control at a time, like the Luckbox purchase.
+    phases: {
+      open: { title: 'Click PASSES.', copy: 'A pass gets you tickets for many levels at once and a high Degen Rating right away.' },
+      // passes.js purchaseWhaleBundle: winnings are spent first, and the wallet covers the rest.
+      confirm: { title: 'Click BUY WHALE PASS.', copy: 'A whale pass costs 2.4 ETH at this level. Your boon takes 20% off, so you pay 1.92 ETH: your 1.4781 ETH of winnings first, then the rest from your wallet.' },
+    } },
+  { id: 'l3-pass', title: 'You own a whale pass.',
+    copy: 'It gives you tickets for the next 100 levels, starting with this one.\n\nYour afKing subscription token starts a subscription that plays for you. It buys tickets or a Luckbox every day, using your winnings first, and keeps your quest streak going while you’re away.',
+    hint: '', action: 'continue-pass', cta: 'Next', more: '/learn/passes/' },
+  { id: 'l3-rating', title: 'Your Degen Rating is now 116%.',
+    copy: 'Your Degen Rating goes up the more you play. The quests you finished in Lesson 2 added 1%. Your whale pass took it from 14% to 116%.',
+    hint: '', target: '.concept-degen-score', action: 'continue-rating', cta: 'Next', more: '/learn/degen-rating/' },
+  { id: 'l3-rating-how', title: 'How your rating works.',
+    copy: 'Playing every day and every level raises it. A pass is the fastest way up: it adds points of its own and maxes out both level bonuses.\n\nFrom here, your quest streak and referrals can still raise it.',
+    hint: '', action: 'continue-rating', cta: 'Next', more: '/learn/degen-rating/' },
+  { id: 'l3-rating-affects', title: 'Want an edge? Raise your rating.',
+    copy: 'These are the games where players who want an edge can find one. The higher your rating, the better they pay.\n\nAt 116%, your Luckboxes are worth more, on average, than you pay for them. That starts at 60%. ETH Degenerette gets there at about 170%.',
+    hint: '', action: 'continue-rating', cta: 'Next', more: '/learn/degen-rating/' },
+  { id: 'l3-rating-fair', title: 'These are equal for everyone.',
+    copy: 'Your rating does nothing here. A new player and a whale get the same odds on every ticket, draw and flip.\n\nYou never need a high rating to have a fair shot at these.',
+    hint: '', action: 'continue-rating', cta: 'Next', more: '/learn/degen-rating/' },
+  { id: 'l3-complete', title: 'Lesson complete.',
+    copy: 'You used your boon to buy a 2.4 ETH whale pass for 1.92 ETH. It came with 82 tickets for the next 100 levels, a bonus Luckbox and a free afKing subscription token.\nIt also took your Degen Rating from 14% to 116%, high enough that Luckboxes are now worth more, on average, than they cost.',
+    hint: '', action: 'next-lesson', cta: 'Next: Lesson 4', more: '/learn/degen-rating/' },
+];
+const LESSON_4_STEPS = [
+  { id: 'l4-welcome', title: 'Craps Battles',
+    copy: 'Lesson 4 picks up at the end of the same day. You’ll spin the day’s draw, follow your Level 5 ticket into a craps battle, and flip the day’s coin.',
+    hint: '', action: 'start', cta: 'Lesson 4: Craps Battles' },
+  { id: 'l4-spin', title: 'The day is over. Spin the jackpot.',
     copy: 'Click SPIN JACKPOT.', hint: '', target: '#site-draw-board [data-bind="reveal-btn"]', more: '/learn/jackpots/' },
-  { id: 'l3-quadrant', sealedTitle: 'Pop the Blue bubble.',
+  { id: 'l4-quadrant', sealedTitle: 'Pop the Blue bubble.',
     sealedCopy: 'One quadrant matches your Level 3 ticket. The other three can’t pay you, but you can pop them too.',
     title: 'Matched, but not picked.',
     copy: 'One of your tickets matched, but it wasn’t picked this time. 16 other entries shared this quadrant’s 4.8 ETH.',
     hint: '', target: '#site-draw-board [data-tutorial-quadrant="1"]', action: 'continue-pop', cta: 'Next', more: '/learn/jackpots/' },
   // JackpotDrawModule.sol:278-324, 369-386 (AdvanceModule.sol:211 passes _mintCeiling()):
   // on purchase days the battle's awarded seats are drawn from tickets above the mint ceiling.
-  { id: 'l3-center', sealedTitle: 'Pop the center flame.',
+  { id: 'l4-center', sealedTitle: 'Pop the center flame.',
     sealedCopy: 'On purchase days, the center is the day’s craps battle.',
     title: 'You’re in the craps battle.',
     copy: 'Six of today’s 40 seats went to tickets drawn from levels that haven’t started yet, and one was your Level 5 ticket. You never saved a board, so your seat plays ten random chips.',
     hint: '', target: '#site-draw-board [data-bind="center"]', action: 'continue-pop', cta: 'Next', more: '/learn/craps/' },
   // Craps.sol:743-805: every Goal beats every Bust; Goals rank on their high point.
   // JackpotBattle.sol:150-162: 10% of the pot to the hottest shooter, the rest to the winner.
-  { id: 'l3-battle', sealedTitle: 'Watch your battle.', sealedCopy: 'Click the dice.',
+  { id: 'l4-battle', sealedTitle: 'Watch your battle.', sealedCopy: 'Click the dice.',
     playingTitle: 'Your battle.',
     playingCopy: 'All 40 seats play the same dice from a 1,800 FLIP bankroll. Goal, 5x the bankroll, beats every Bust, and Goals rank by their high point. SKIP jumps to the end.',
     title: 'You won the battle.',
     copy: 'All 40 seats play the same dice from a 1,800 FLIP bankroll. Goal, 5x the bankroll, beats every Bust, and Goals rank by their high point. Yours peaked highest, at 18,619, and won 94,957 FLIP.',
     hint: '', target: '#site-draw-board [data-bind="center"]', action: 'continue-battle', cta: 'Next', more: '/learn/craps/' },
-  { id: 'l3-coin', sealedTitle: 'Daily Coinflip',
+  { id: 'l4-coin', sealedTitle: 'Daily Coinflip',
     sealedCopy: 'Today’s bet is 29,300 FLIP: 200 from quests, 12,500 recycling bonus and 16,600 from the FLIP box. Click the coin.',
     title: 'It lost.', copy: 'The coin landed on the losing side, so today’s 29,300 FLIP is gone. Every day is a 50/50.',
     hint: '', target: 'app-daily-flip .df-coin', action: 'coin-complete', cta: 'Next', more: '/learn/coinflip/' },
   // CoinflipCore.sol:2037-2041: credit targets requestedDailyIdx + 1, the next unknown round.
-  { id: 'l3-tomorrow', title: 'Tomorrow’s bet.',
+  { id: 'l4-tomorrow', title: 'Tomorrow’s bet.',
     copy: 'The battle paid out after today’s coinflip was set, so its winnings ride tomorrow’s flip.',
     hint: '', target: 'app-daily-flip [data-bind="df-tomorrow-bet-oval"]', action: 'continue-tomorrow', cta: 'Next', more: '/learn/coinflip/' },
   // CrapsBattleCore.sol:359-409: a day ticket's board re-spreads until its day's first window closes.
-  { id: 'l3-complete', title: 'Lesson complete.',
+  { id: 'l4-complete', title: 'Lesson complete.',
     copy: 'Tomorrow your Luckbox entries seat you in all six battles. Set your board: up to seven chips, changeable until tomorrow’s first battle starts.',
     hint: '', action: 'finish', cta: 'Play', more: '/learn/craps/' },
 ];
@@ -337,12 +417,14 @@ export function tutorialMoreLinks(step) {
 export const TUTORIAL_LESSONS = Object.freeze([
   { lesson: 1, subject: 'Tickets and the Daily Drawing', first: 'welcome' },
   { lesson: 2, subject: 'Luckboxes and Degenerette', first: 'l2-welcome' },
-  { lesson: 3, subject: 'Craps Battles', first: 'l3-welcome' },
+  { lesson: 3, subject: 'Passes and Degen Rating', first: 'l3-welcome' },
+  { lesson: 4, subject: 'Craps Battles', first: 'l4-welcome' },
 ]);
 export const TUTORIAL_STEPS = Object.freeze([
   ...LESSON_1_STEPS.map(step => Object.freeze({ ...step, lesson: 1 })),
   ...LESSON_2_STEPS.map(step => Object.freeze({ ...step, lesson: 2 })),
   ...LESSON_3_STEPS.map(step => Object.freeze({ ...step, lesson: 3 })),
+  ...LESSON_4_STEPS.map(step => Object.freeze({ ...step, lesson: 4 })),
 ]);
 
 
@@ -357,7 +439,7 @@ export function createInitialTutorialState() {
     questPrimaryComplete: false, questSecondaryComplete: false, tickets: 0, draftTickets: 0, pending: [],
     selectedBadgeId: ACTIVE_TICKET_TRAITS[SILVER_QUADRANT], packOpened: false,
     mainSpinComplete: false, popped: [], poppedSeen: [], coinWon: false,
-    boxesBought: false, dgnOpened: false, boxesOpened: 0, futureTickets: 0, dgnrs: 0, crapsPasses: 0,
+    boxesBought: false, dgnOpened: false, boxesOpened: 0, futureTickets: 0, dgnrs: 0, crapsPasses: 0, whalePass: false,
     battleOpened: false, coinLost: false, tomorrowBet: 0, sound: true };
 }
 
@@ -366,7 +448,7 @@ export function tutorialLesson(state) { return TUTORIAL_STEPS[state.step]?.lesso
 export function tutorialLessonStart(lesson) {
   return stepIndex(TUTORIAL_LESSONS.find(entry => entry.lesson === lesson)?.first || 'welcome');
 }
-// The day each lesson plays: Lesson 1 is day 1 of the Level 3 purchase phase; Lessons 2 and 3 day 2.
+// The day each lesson plays: Lesson 1 is day 1 of the Level 3 purchase phase; Lessons 2 to 4 day 2.
 export function tutorialDay(state) { return tutorialLesson(state) >= 2 ? TUTORIAL_LESSON_2_DAY : TUTORIAL_PURCHASE_DAY; }
 
 // Each lesson's draw: its pop pages, the quadrants each page uncovers, the bubbles that can be
@@ -375,9 +457,9 @@ const DRAWS = Object.freeze([
   { entry: 'bubbles', entryEvent: 'continue-bubbles', after: 'coin',
     pages: { 'pop-common': [COMMON_QUADRANT], 'pop-silver': [SILVER_QUADRANT], 'pop-rest': [...OTHER_QUADRANTS] },
     free: [], visit: new Set(['bubbles', 'pop-common', 'pop-silver', 'pop-rest']) },
-  { entry: 'l3-spin', entryEvent: 'spin-complete', after: 'l3-battle',
-    pages: { 'l3-quadrant': [LESSON_3_BLUE_QUADRANT], 'l3-center': [CENTER_POP] },
-    free: [...LESSON_3_RED_QUADRANTS], visit: new Set(['l3-quadrant', 'l3-center']) },
+  { entry: 'l4-spin', entryEvent: 'spin-complete', after: 'l4-battle',
+    pages: { 'l4-quadrant': [LESSON_4_BLUE_QUADRANT], 'l4-center': [CENTER_POP] },
+    free: [...LESSON_4_RED_QUADRANTS], visit: new Set(['l4-quadrant', 'l4-center']) },
 ]);
 const drawOf = stepId => DRAWS.find(draw => draw.visit.has(stepId) || stepId in draw.pages) || null;
 const BOX_PAGES = TUTORIAL_STEPS.filter(step => step.box).map(step => step.id);
@@ -390,8 +472,8 @@ export function tutorialFreePops(stepId) { return drawOf(stepId)?.free || []; }
 export function tutorialStepOpened(state, stepId = TUTORIAL_STEPS[state.step]?.id) {
   if (stepId === 'pack') return !!state.tickets;
   if (stepId === 'coin') return !!state.coinWon;
-  if (stepId === 'l3-coin') return !!state.coinLost;
-  if (stepId === 'l3-battle') return !!state.battleOpened;
+  if (stepId === 'l4-coin') return !!state.coinLost;
+  if (stepId === 'l4-battle') return !!state.battleOpened;
   if (stepId === 'l2-dgn-ticket') return !!state.dgnOpened;
   if (BOX_PAGES.includes(stepId)) return state.boxesOpened >= tutorialBoxNumber(stepId);
   const quadrants = tutorialPopQuadrants(stepId);
@@ -407,14 +489,16 @@ export function tutorialScoreBreakdown(state) {
   // quest streak credit is floor(streak / 2).
   const mintedLevels = state.mintStreakLevels;
   const contractLevel = state.phase === 'jackpot' ? TUTORIAL_LEVEL : TUTORIAL_LEVEL - 1;
-  const mintLevelStreakPoints = mintedLevels;
-  const mintCountPoints = Math.min(25, Math.floor(mintedLevels * 25 / contractLevel));
+  // An active pass lifts both level bonuses to its minimums and adds its own points.
+  const pass = state.whalePass ? { kind: 'whale', points: PASS_BONUS_POINTS.whale } : null;
+  const mintLevelStreakPoints = Math.max(mintedLevels, pass ? PASS_STREAK_POINTS : 0);
+  const mintCountPoints = Math.max(Math.min(25, Math.floor(mintedLevels * 25 / contractLevel)), pass ? PASS_COUNT_POINTS : 0);
   const questStreakCreditedPoints = Math.floor(state.questStreak / 2);
   return {
-    totalBps: mintLevelStreakPoints + mintCountPoints + questStreakCreditedPoints,
+    totalBps: mintLevelStreakPoints + mintCountPoints + questStreakCreditedPoints + (pass?.points || 0),
     mintLevelStreakPoints, mintCountPoints,
     questStreakPoints: state.questStreak, questStreakCreditedPoints,
-    affiliatePoints: 0, passBonus: null, cursePoints: 0,
+    affiliatePoints: 0, passBonus: pass, cursePoints: 0,
   };
 }
 
@@ -484,7 +568,7 @@ export function applyTutorialEvent(previous, event, payload = {}) {
     advance();
   } else if (event === 'continue-quest' && step === 'quest') advance();
   else if (event === 'continue-bubbles' && step === 'bubbles') goTo(nextDrawStep());
-  else if (event === 'spin-complete' && (step === 'spin' || step === 'l3-spin')) {
+  else if (event === 'spin-complete' && (step === 'spin' || step === 'l4-spin')) {
     state.mainSpinComplete = true; advance();
   } else if (event === 'pop' && draw && !state.popped.includes(payload.quadrant)
     && (popOwner(payload.quadrant) || draw.free.includes(payload.quadrant))) {
@@ -498,7 +582,7 @@ export function applyTutorialEvent(previous, event, payload = {}) {
   else if (event === 'coin-won' && step === 'coin') state.coinWon = true;
   else if (event === 'coin-complete' && step === 'coin' && state.coinWon) {
     state.flip = state.coinBet * TUTORIAL_COINFLIP_PERCENT / 100; advance();
-  } else if (event === 'next-lesson' && (step === 'complete' || step === 'l2-complete')) advance();
+  } else if (event === 'next-lesson' && (step === 'complete' || step === 'l2-complete' || step === 'l3-complete')) advance();
   // ---- Lesson 2 ----
   else if (event === 'start' && step === 'l2-welcome') {
     // A new day: yesterday's bet has paid, the quests reset and the board waits for a new draw.
@@ -525,16 +609,28 @@ export function applyTutorialEvent(previous, event, payload = {}) {
     state.boxesOpened = tutorialBoxNumber(step);
     BOX_REWARDS[step](state);
   } else if (event === 'continue-box' && BOX_PAGES.includes(step) && tutorialStepOpened(state, step)) advance();
-  // ---- Lesson 3: the same day's draw, battle and coinflip ----
+  // ---- Lesson 3: the whale pass and the rating it buys ----
   else if (event === 'start' && step === 'l3-welcome') advance();
-  else if (event === 'battle-opened' && step === 'l3-battle' && !state.battleOpened) {
+  else if (event === 'buy-pass' && step === 'l3-buy') {
+    // Winnings pay first and the wallet covers the rest.
+    const winnings = Math.min(state.claimableEth, LESSON_2_WHALE_BOON_PRICE_ETH);
+    state.claimableEth = ethRound(state.claimableEth - winnings);
+    state.eth = ethRound(state.eth - (LESSON_2_WHALE_BOON_PRICE_ETH - winnings));
+    state.whalePass = true;
+    state.crapsPasses += LESSON_3_CRAPS_PASSES;
+    advance();
+  } else if (event === 'continue-pass' && step === 'l3-pass') advance();
+  else if (event === 'continue-rating' && ['l3-rating', 'l3-rating-how', 'l3-rating-affects', 'l3-rating-fair'].includes(step)) advance();
+  // ---- Lesson 4: the same day's draw, battle and coinflip ----
+  else if (event === 'start' && step === 'l4-welcome') advance();
+  else if (event === 'battle-opened' && step === 'l4-battle' && !state.battleOpened) {
     // Craps pays in coinflip credit, which lands on tomorrow's flip.
     state.battleOpened = true;
-    state.tomorrowBet = LESSON_3_BATTLE_FLIP;
-  } else if (event === 'continue-battle' && step === 'l3-battle' && state.battleOpened) advance();
-  else if (event === 'coin-lost' && step === 'l3-coin') state.coinLost = true;
-  else if (event === 'coin-complete' && step === 'l3-coin' && state.coinLost) advance();
-  else if (event === 'continue-tomorrow' && step === 'l3-tomorrow') advance();
+    state.tomorrowBet = LESSON_4_BATTLE_FLIP;
+  } else if (event === 'continue-battle' && step === 'l4-battle' && state.battleOpened) advance();
+  else if (event === 'coin-lost' && step === 'l4-coin') state.coinLost = true;
+  else if (event === 'coin-complete' && step === 'l4-coin' && state.coinLost) advance();
+  else if (event === 'continue-tomorrow' && step === 'l4-tomorrow') advance();
   state.degenScore = tutorialScoreBreakdown(state).totalBps;
   return state;
 }
@@ -544,10 +640,12 @@ const PAGE_EVENTS = { welcome: 'start', 'buy-ticket': 'buy', pack: 'collect-pack
   'badge-symbols': 'continue-symbols', 'badge-colors': 'continue-colors',
   quest: 'continue-quest', spin: 'spin-complete', coin: 'coin-complete', complete: 'next-lesson',
   'l2-welcome': 'start', 'l2-buy': 'buy-boxes',
-  'l2-quests-done': 'continue-quests-done', 'l2-dgn-buy': 'buy-dgn', 'l2-dgn-ticket': 'continue-dgn', 'l2-complete': 'next-lesson', 'l3-welcome': 'start',
-  'l3-battle': 'continue-battle', 'l3-coin': 'coin-complete', 'l3-tomorrow': 'continue-tomorrow',
+  'l2-quests-done': 'continue-quests-done', 'l2-dgn-buy': 'buy-dgn', 'l2-dgn-ticket': 'continue-dgn', 'l2-complete': 'next-lesson',
+  'l3-welcome': 'start', 'l3-buy': 'buy-pass', 'l3-pass': 'continue-pass', 'l3-rating': 'continue-rating',
+  'l3-rating-how': 'continue-rating', 'l3-rating-affects': 'continue-rating', 'l3-rating-fair': 'continue-rating', 'l3-complete': 'next-lesson', 'l4-welcome': 'start',
+  'l4-battle': 'continue-battle', 'l4-coin': 'coin-complete', 'l4-tomorrow': 'continue-tomorrow',
   ...Object.fromEntries(BOX_PAGES.map(id => [id, 'continue-box'])) };
-const PAGE_PREPARE = { coin: 'coin-won', 'l3-coin': 'coin-lost', 'l3-battle': 'battle-opened', 'l2-dgn-ticket': 'dgn-opened',
+const PAGE_PREPARE = { coin: 'coin-won', 'l4-coin': 'coin-lost', 'l4-battle': 'battle-opened', 'l2-dgn-ticket': 'dgn-opened',
   ...Object.fromEntries(BOX_PAGES.map(id => [id, 'box-opened'])) };
 
 export function hydrateTutorialState(value) {
@@ -584,9 +682,9 @@ export function hydrateTutorialState(value) {
   const id = TUTORIAL_STEPS[state.step].id;
   if (value.packOpened === true && id === 'pack') state = applyTutorialEvent(state, 'open-pack');
   if (BOX_PAGES.includes(id) && Number(value.boxesOpened) >= tutorialBoxNumber(id)) state = applyTutorialEvent(state, 'box-opened');
-  if (id === 'l3-battle' && value.battleOpened === true) state = applyTutorialEvent(state, 'battle-opened');
+  if (id === 'l4-battle' && value.battleOpened === true) state = applyTutorialEvent(state, 'battle-opened');
   if (id === 'l2-dgn-ticket' && value.dgnOpened === true) state = applyTutorialEvent(state, 'dgn-opened');
-  if (id === 'l3-coin' && value.coinLost === true) state = applyTutorialEvent(state, 'coin-lost');
+  if (id === 'l4-coin' && value.coinLost === true) state = applyTutorialEvent(state, 'coin-lost');
   // Pops are remembered across Back, like the opened pack.
   const saved = [value.popped, value.poppedSeen].flatMap(list => Array.isArray(list) ? list : []);
   const draw = drawOf(id);
@@ -623,19 +721,19 @@ export function tutorialDrawFixture() {
     ], roll2Wins: [] };
 }
 
-// Lesson 3's draw, day 2 of the purchase phase, under the same purchase-day rules with the
+// Lesson 4's draw, day 2 of the purchase phase, under the same purchase-day rules with the
 // day's 25.38 ETH budget (0.92% of the 2,758.54 ETH future pool): shares of 5.08 ETH pay
 // 32 x 0.1, 16 x 0.3 and 4 x 1.2, and the solo takes the rest plus rounding, 12.58 ETH. The player's one matching quadrant (16 winners) is not theirs.
-export function tutorialLesson3DrawFixture() {
+export function tutorialLesson4DrawFixture() {
   const rows = (traitId, count, amount) => Array.from({ length: count }, (_, index) => ({
     winner: '0x' + (0x100 + traitId * 16 + index).toString(16).padStart(40, '0'),
     traitId, amount, ticketIndex: 0, awardType: 'eth', level: TUTORIAL_LEVEL, sourceLevel: TUTORIAL_LEVEL,
   }));
-  const traits = LESSON_3_DRAW_TRAITS;
+  const traits = LESSON_4_DRAW_TRAITS;
   return { day: TUTORIAL_LESSON_2_DAY, level: TUTORIAL_LEVEL - 1, purchaseLevel: TUTORIAL_LEVEL,
-    phase: 'P', dayInPhase: 2, player: TUTORIAL_PLAYER, entryCount: 4, bonusTraitDraw: false,
+    phase: 'P', dayInPhase: 2, player: TUTORIAL_PLAYER, entryCount: 4 + LESSON_3_PASS_TICKET_TRAITS.length, bonusTraitDraw: false,
     mainTraits: [...traits], bonusTraits: [...traits],
-    playerTraits: [...ACTIVE_TICKET_TRAITS], futureTraits: [],
+    playerTraits: [...ACTIVE_TICKET_TRAITS, ...LESSON_3_PASS_TICKET_TRAITS], futureTraits: [],
     roll1Wins: [
       ...rows(traits[0], 32, '100000000000'),
       ...rows(traits[1], 16, '300000000000'),

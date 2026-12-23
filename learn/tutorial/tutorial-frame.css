@@ -6,7 +6,7 @@ html[data-degenerus-tutorial] main { padding-bottom: 32px; }
   html[data-degenerus-tutorial] main { padding-bottom: 300px; }
 }
 html[data-degenerus-tutorial] { scroll-behavior: auto !important; }
-html[data-degenerus-tutorial]:is([data-tutorial-step="pack"], [data-tutorial-step="badge-symbols"], [data-tutorial-step="badge-colors"]) main { filter: brightness(0.2) blur(3px); }
+html[data-degenerus-tutorial].tutorial-closeup main { filter: brightness(0.2) blur(3px); }
 html[data-degenerus-tutorial] .tutorial-locked { cursor: default !important; }
 html[data-degenerus-tutorial] body.layout-basic .qst-complete-toast.tutorial-held { animation: none !important; opacity: 1; transform: translate(-50%); }
 html[data-degenerus-tutorial] .tutorial-enabled { opacity: 1 !important; filter: none !important; pointer-events: auto !important; cursor: pointer !important; }
@@ -164,6 +164,13 @@ html[data-degenerus-tutorial].tutorial-closeup :is(.unified-nav .nav-right, .mpa
 html[data-degenerus-tutorial] reveal-overlay:not(:has(.dgn-pop__cell:not(.is-open))) .dgn-pop__all { visibility: hidden; }
 /* Lesson 2's whale pass boon: the whale mark, wider than the square badge it replaces, in the up arrow's shaft. */
 html[data-degenerus-tutorial] reveal-overlay .rvl-card--boon[data-boon-product="whale"] .rvl-card-icon img { width: 66%; height: 44%; object-fit: contain; bottom: 2%; }
+/* Lesson 3 shows the same icon on the PASSES tile and the whale pass's BUY button, larger than the app's small arrow so the whale reads. */
+html[data-degenerus-tutorial] body.layout-basic boon-product-indicator[data-boon-product="whale"]::before { transform: none; }
+html[data-degenerus-tutorial] body.layout-basic boon-product-indicator[data-boon-product="whale"]::after { display: block; top: auto; bottom: 4%; width: 78%; height: 50%; background-image: url(/app/assets/whale-pass-mark.svg); }
+html[data-degenerus-tutorial] body.layout-basic #site-buy-board .site-tile-indicators > boon-product-indicator[data-boon-product="whale"] { width: 42px; height: 42px; }
+html[data-degenerus-tutorial] body.layout-basic .app-pass-section :is(.pass-product-checkout, .pass-cost-action) > boon-product-indicator[data-boon-product="whale"].pass-cost-boon { right: 6px; width: 28px; height: 28px; box-shadow: none; filter: none; }
+html[data-degenerus-tutorial] body.layout-basic .app-pass-section :is(.pass-product-checkout, .pass-cost-action) > boon-product-indicator[data-boon-product="whale"].pass-cost-boon::before { inset: 0 10%; }
+html[data-degenerus-tutorial] body.layout-basic .app-pass-section :is(.pass-product-checkout, .pass-cost-action) > boon-product-indicator[data-boon-product="whale"].pass-cost-boon::after { display: block; }
 /* Lesson 1's bubble pages: the player's paper ticket, to compare with the board. Each pop page
    brings forward the badges in the quadrants it pops. */
 html[data-degenerus-tutorial] .tut-ticket-peek { position: fixed; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px 10px; border: 1px solid rgba(226, 184, 106, 0.65); border-radius: 12px; background: linear-gradient(168deg, rgba(36, 18, 32, 0.96), rgba(16, 11, 22, 0.98) 72%); box-shadow: rgba(0, 0, 0, 0.6) 0px 12px 30px; pointer-events: none; }
@@ -175,4 +182,17 @@ html[data-degenerus-tutorial] .tut-ticket-peek.has-focus .trait-quadrant:not(.is
 @media (max-width: 760px) {
   html[data-degenerus-tutorial] .tut-ticket-peek { padding: 6px 8px 8px; gap: 5px; }
   html[data-degenerus-tutorial] .tut-ticket-peek .rvl-paper { width: 86px; }
+}
+/* Lesson 3's pass shop sits at the top of the screen, with the coach below it. */
+html[data-degenerus-tutorial] #panel-passes { place-items: start center; align-items: start; padding-top: 48px; }
+@media (max-width: 1099px) {
+  html[data-degenerus-tutorial] #panel-passes { padding: 42px 6px calc(var(--tut-coach-height, 200px) + 18px); }
+  html[data-degenerus-tutorial] #panel-passes .panel-popup__window { max-height: calc(100dvh - var(--tut-coach-height, 200px) - 64px); overflow: auto; }
+}
+@media (min-width: 1100px) {
+  html[data-degenerus-tutorial] #panel-passes .pass-whale-buy { min-width: 200px; padding-right: 34px; white-space: pre-line; }
+}
+@media (max-width: 1099px) {
+  html[data-degenerus-tutorial] #panel-passes .pass-whale-buy { padding-inline: 4px 38px; }
+  html[data-degenerus-tutorial] body.layout-basic #site-buy-board .site-tile-indicators > boon-product-indicator[data-boon-product="whale"] { width: 32px; height: 32px; }
 }
