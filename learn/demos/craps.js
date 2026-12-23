@@ -1,129 +1,186 @@
-// Shell for the /learn/craps/ demo: one button, a sound toggle, a status line, and an inner frame that
-// holds the app's craps table (see craps-table.js). The inner frame is same-origin; it reports its state,
-// the battle's progress and the height of the table card by postMessage, and this page calls its small
-// `crapsDemo` API. This page also reports its own drawn height to the embedding page.
+// The /learn/craps/ demo: set your chips under the app's own rules, then play one battle with them on fresh
+// random dice. BUY IN opens the app's real table (craps-table.html) full size over the page, as the app does.
+// All frames are same-origin. This one reports its drawn height to the embedding page by postMessage.
 (function () {
   'use strict';
 
-  var stage = document.querySelector('[data-bind="stage"]');
-  var frame = document.querySelector('[data-bind="table"]');
-  var go = document.querySelector('[data-bind="go"]');
-  var sound = document.querySelector('[data-bind="sound"]');
-  var note = document.querySelector('[data-bind="note"]');
-  var bar = document.querySelector('.bar');
+  // Contract order, three bits per spot.
+  var LEGS = ['pass', 'place-4', 'place-5', 'place-6', 'place-8', 'place-9', 'place-10', 'hard-4', 'hard-8', 'dont-pass'];
+  var NAMES = { pass: 'Pass', 'dont-pass': 'Don\'t Pass', 'hard-4': 'Hard 4', 'hard-8': 'Hard 8' };
+  var HOT = [30, 25, 20, 18, 14, 10, 7, 5];
+  var CHIPS = 10;
+  var MAX_PLACED = 7;
+  var ART = [null, 'coin-high-red', 'stack-2-high-red', 'stack-3-high-red', 'stack-4-high-red', 'stack-5-high-red'];
+  // One made-up battle at the middle of the three sizes the game draws. `share` is what a 1x boost adds.
+  var BATTLE = { bankroll: 1800, battle: 1200, share: 6000, entrants: 28, runItUp: 1284350 };
+  var ADDED = '86.4K';
 
-  // The table is laid out for a phone (up to 600px wide) or for the 960px desktop layout. Frames
-  // wider than a phone run the 960px layout and scale down to fit; phones run it at native size.
-  var DESKTOP_WIDTH = 960;
-  var PHONE_MAX = 600;
-  var PADDING = 10;
-  var GAP = 10;
-  var cardHeight = 0;
-  var facts = null;
-  var rolls = 0;
-  var current = 'loading';
+  var root = document.querySelector('.demo');
+  var counts = {};
+  var history = [];
+  var busy = false;
+  var promptTimer = null;
 
-  var BUTTONS = {
-    loading: ['Watch a run', true],
-    ready: ['Watch a run', false],
-    playing: ['Rolling', true],
-    done: ['Run again', false],
-    error: ['Watch a run', true]
-  };
+  function bind(name) { return document.querySelector('[data-bind="' + name + '"]'); }
+  function limit(id) { return id === 'dont-pass' ? 5 : 3; }
+  function placed() { return LEGS.reduce(function (sum, id) { return sum + (counts[id] || 0); }, 0); }
+  function art(count) { return '/shared/flip-chips/' + ART[count] + '.svg'; }
+  function flip(amount) { return amount.toLocaleString('en-US'); }
 
-  function plural(count, word) {
-    return count + ' ' + word + (count === 1 ? '' : 's');
+  /* The board */
+
+  function prompt(top, bottom) {
+    clearTimeout(promptTimer);
+    bind('prompt-top').textContent = top || 'PLACE';
+    bind('prompt-bottom').textContent = bottom || 'YOUR BETS';
+    if (top) promptTimer = setTimeout(prompt, 1200);
   }
 
-  function describe() {
-    if (current === 'error') return 'The recorded battle could not load. Reload the page to try again.';
-    if (!facts) return 'Loading the recorded battle.';
-    if (current === 'playing') return 'Roll <b>' + rolls + '</b> of ' + facts.rolls;
-    if (current === 'done') {
-      var money = function (value) { return Number(value).toLocaleString('en-US'); };
-      return facts.seat + ' received ' + money(facts.payout) + ' FLIP credit on roll ' + facts.rolls +
-        (facts.rank ? ' and finished #' + facts.rank + ' of ' + facts.players : '') + '. ' +
-        (facts.winner ? facts.winner + ' won the battle and its ' + money(facts.winnerPrize) + ' FLIP prize.' : '');
+  function pulse(element) {
+    if (element.animate) element.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.055)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+  }
+
+  function clear(id) {
+    delete counts[id];
+    history = history.filter(function (entry) { return entry !== id; });
+  }
+
+  function tap(id) {
+    var count = counts[id] || 0;
+    var rival = id === 'pass' ? 'dont-pass' : id === 'dont-pass' ? 'pass' : null;
+    if (count >= limit(id)) {
+      clear(id);
+      prompt('MAX ' + limit(id), 'PER SLOT');
+    } else {
+      if (rival) clear(rival);
+      if (placed() >= MAX_PLACED) {
+        prompt('MINIMUM 3', 'RANDOM');
+        pulse(bind('random-slot'));
+        return;
+      }
+      counts[id] = count + 1;
+      history.push(id);
+      prompt();
     }
-    return 'An archived testnet battle under its original rules: <b>' + facts.players + ' players</b> on one set of dice. You follow ' +
-      facts.seat + '. Current scheduled battles use a 2.5-board bankroll and a 5× goal.';
+    paintBoard();
   }
 
-  function render() {
-    var entry = BUTTONS[current] || BUTTONS.loading;
-    go.textContent = entry[0];
-    go.disabled = entry[1];
-    go.setAttribute('aria-busy', current === 'playing' ? 'true' : 'false');
-    note.innerHTML = describe();
-    report();
+  function takeBack() {
+    var id = history.pop();
+    if (!id) return;
+    counts[id] -= 1;
+    if (!counts[id]) delete counts[id];
+    prompt();
+    paintBoard();
+    pulse(bind('random-slot'));
   }
 
-  function api() {
-    try { return frame.contentWindow && frame.contentWindow.crapsDemo; }
-    catch (_error) { return null; }
+  function paintBoard() {
+    var random = CHIPS - placed();
+    document.querySelectorAll('[data-craps-bet]').forEach(function (spot) {
+      var id = spot.dataset.crapsBet;
+      var count = counts[id] || 0;
+      spot.dataset.count = String(count);
+      spot.classList.toggle('has-chip', count > 0);
+      spot.classList.toggle('is-full', count >= limit(id));
+      if (count) spot.querySelector('[data-craps-stack]').src = art(count);
+      spot.setAttribute('aria-label', (NAMES[id] || id.replace('place-', 'Place ')) + ', ' + count + (count === 1 ? ' chip. ' : ' chips. ') +
+        (count >= limit(id) ? 'Tap to clear.' : 'Tap to add a chip.'));
+    });
+    bind('random').textContent = String(random);
+    bind('hot').textContent = String(HOT[placed()]);
+    var slot = bind('random-slot');
+    slot.dataset.randomCount = String(random);
+    slot.setAttribute('aria-label', random + ' random chips.' + (history.length ? ' Tap to take back your last chip.' : ''));
+    slot.querySelectorAll('[data-random-stack]').forEach(function (stack, index) {
+      var count = index === 0 ? Math.min(5, random) : Math.max(0, random - 5);
+      stack.hidden = !count;
+      if (count) stack.src = art(count);
+    });
   }
+
+  function packed() {
+    return LEGS.reduce(function (sum, id, index) { return (sum | ((counts[id] || 0) << (3 * index))) >>> 0; }, 0);
+  }
+
+  /* The battle */
+
+  // The table loads hidden over the embedding page (or this one, opened alone), ready for BUY IN.
+  var page = window.parent.document;
+  var frame = page.createElement('iframe');
+  frame.src = '/learn/demos/craps-table.html';
+  frame.title = 'Your craps battle';
+  frame.style.cssText = 'position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;margin:0;border:0;background:transparent;visibility:hidden';
+
+  function table() { return frame.contentWindow && frame.contentWindow.crapsDemo; }
+
+  function cover(open) {
+    var html = page.documentElement;
+    // Keep the page still behind the table, and in place while its scrollbar is gone.
+    html.style.paddingRight = open ? page.defaultView.innerWidth - html.clientWidth + 'px' : '';
+    html.style.overflow = open ? 'hidden' : '';
+    frame.style.visibility = open ? 'visible' : 'hidden';
+    if (open) frame.contentWindow.focus();
+  }
+
+  function paintBuy() {
+    var buy = bind('buy');
+    buy.disabled = busy || !table();
+    buy.innerHTML = '<b>' + (busy ? 'ENTERING…' : 'BUY IN') + '</b><small>' + flip(BATTLE.bankroll + BATTLE.battle) + ' FLIP</small>';
+  }
+
+  function leave() {
+    busy = false;
+    cover(false);
+    paintBuy();
+    bind('buy').focus({ preventScroll: true });
+  }
+
+  function buyIn() {
+    busy = true;
+    bind('note').hidden = true;
+    paintBuy();
+    table().prepare({
+      chips: packed(), bankroll: BATTLE.bankroll, battle: BATTLE.battle, share: BATTLE.share,
+      runItUp: BATTLE.runItUp, entrants: BATTLE.entrants + 1
+    }).then(function (open) {
+      cover(true);
+      open(leave);
+    }).catch(function (error) {
+      console.error('craps demo', error);
+      bind('note').hidden = false;
+      leave();
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    var target = event.target.closest('button');
+    if (!target || busy) return;
+    if (target.dataset.crapsBet) tap(target.dataset.crapsBet);
+    else if (target.dataset.bind === 'random-slot') takeBack();
+    else if (target.dataset.bind === 'buy') buyIn();
+    else if (target.dataset.bind === 'how-to-play') {
+      var guide = page.getElementById('how-to-play');
+      if (guide) guide.scrollIntoView({ behavior: 'smooth' }); else window.location.href = '/learn/craps/';
+    }
+  });
+
+  frame.addEventListener('load', function () {
+    // The table's modules finish a moment after the document does.
+    var wait = setInterval(function () { if (table()) { clearInterval(wait); paintBuy(); } }, 50);
+  });
+  page.body.appendChild(frame);
 
   function report() {
-    var total = PADDING * 2 + stage.offsetHeight + GAP + bar.offsetHeight + GAP + note.offsetHeight + 2;
-    try { window.parent.postMessage({ source: 'craps-demo-embed', height: total }, window.location.origin); }
-    catch (_error) { /* standalone */ }
+    window.parent.postMessage({ source: 'craps-demo-embed', height: root.offsetHeight }, window.location.origin);
   }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(report).observe(root); else report();
 
-  function layout() {
-    var width = stage.clientWidth;
-    if (!width) return;
-    var inner = width > PHONE_MAX ? DESKTOP_WIDTH : width;
-    var scale = width / inner;
-    frame.style.width = inner + 'px';
-    frame.style.transform = scale === 1 ? '' : 'scale(' + scale + ')';
-    frame.style.transformOrigin = 'top left';
-    if (cardHeight > 120) stage.style.height = Math.ceil(cardHeight * scale) + 'px';
-    report();
-  }
-
-  window.addEventListener('resize', layout);
-
-  window.addEventListener('message', function (event) {
-    if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
-    var data = event.data;
-    if (!data || data.source !== 'craps-demo') return;
-    if (data.type === 'state') {
-      current = data.state;
-      if (data.facts) facts = data.facts;
-      rolls = current === 'playing' ? data.rolls || 0 : 0;
-      render();
-    } else if (data.type === 'progress') {
-      rolls = data.rolls;
-      if (current === 'playing') note.innerHTML = describe();
-    } else if (data.type === 'height' && data.height > 120) {
-      cardHeight = data.height;
-      layout();
-    }
-  });
-
-  go.addEventListener('click', function () {
-    var demo = api();
-    if (demo) demo.start();
-  });
-
-  sound.addEventListener('click', function () {
-    var on = sound.getAttribute('aria-pressed') !== 'true';
-    sound.setAttribute('aria-pressed', String(on));
-    sound.textContent = on ? 'Sound on' : 'Sound off';
-    var demo = api();
-    if (demo) demo.setSound(on);
-  });
-
-  // The inner frame may finish loading before this listener existed; ask for its state once.
-  frame.addEventListener('load', function () {
-    var demo = api();
-    if (demo && demo.getState) { current = demo.getState(); render(); }
-    try {
-      var card = frame.contentDocument.querySelector('[data-bind="craps-card"]');
-      if (card && card.offsetHeight > 120) { cardHeight = card.offsetHeight; layout(); }
-    } catch (_error) { /* the message channel still reports it */ }
-  });
-
-  render();
-  layout();
+  bind('added').textContent = ADDED;
+  bind('run-it-up').textContent = flip(BATTLE.runItUp);
+  bind('bankroll').textContent = flip(BATTLE.bankroll);
+  bind('battle').textContent = flip(BATTLE.battle);
+  bind('entrants').textContent = String(BATTLE.entrants);
+  paintBoard();
+  paintBuy();
 })();

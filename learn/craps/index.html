@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Craps Autobattle · Degenerus Mechanics</title>
   <meta name="description"
-    content="Build a ten-chip Craps board, run it against shared dice, and learn how Goals, Busts, battle ranking, High Roller, and Run It Up work." />
+    content="How Craps Autobattle works: place your bets, race everyone else on the same dice, reach 5x to win your run, and have the highest peak to win the main pot." />
   <link rel="stylesheet" href="/learn/learn.css" />
   <script defer src="/js/ref.js"></script>
 </head>
@@ -21,13 +21,36 @@
   <div class="crumb"><a href="/learn/">&larr; All mechanics</a></div>
 
   <h1>Craps Autobattle</h1>
-  <p class="lede">Build one ten-chip craps board, send it into a scheduled battle, and watch every entrant run against
-    the same dice. You are choosing a strategy for an automated bankroll race, not calling bets roll by roll.</p>
+  <p class="lede">Set your bets, then race everyone else on the same dice.</p>
 
-  <iframe class="embed" src="/learn/demos/craps.html" style="height: 760px;" loading="lazy"
+  <h2 id="how-to-play">How to play</h2>
+  <ol>
+    <li><strong>Place your bets.</strong> Choose up to 7 chips, with no more than 3 on a spot (5 on Don&rsquo;t Pass). Random chips fill your board to 10, or you can leave all 10 to chance</li>
+    <li><strong>Join a battle.</strong> Your bets play automatically, and everyone in the battle gets the same dice</li>
+    <li><strong>Grow your bankroll to 5x.</strong> Get there and you win whatever your run ends with. Bust first and you get nothing back</li>
+    <li><strong>Become the battle champion.</strong> Whoever&rsquo;s chip stack reaches the highest peak takes the main pot</li>
+  </ol>
+
+  <h2>The bets</h2>
+  <table>
+    <tr><th>Bet</th><th>Pays</th><th>Wins when</th></tr>
+    <tr><td>Pass Line</td><td>1:1</td><td>A 7 or 11 comes before there&rsquo;s a point, or the point is rolled again</td></tr>
+    <tr><td>Don&rsquo;t Pass</td><td>3:4</td><td>A 2 or 3 comes before there&rsquo;s a point, or a 7 comes before the point is rolled again</td></tr>
+    <tr><td>4 or 10</td><td>2:1</td><td rowspan="3">The number is rolled while there&rsquo;s a point. It can win again and again until a 7</td></tr>
+    <tr><td>5 or 9</td><td>3:2</td></tr>
+    <tr><td>6 or 8</td><td>7:6</td></tr>
+    <tr><td>Hard 4</td><td>7:1</td><td rowspan="2">The number is rolled as a pair while there&rsquo;s a point. A 7, or any other 4 or 8, loses</td></tr>
+    <tr><td>Hard 8</td><td>9:1</td></tr>
+  </table>
+  <p>The 4, 5, 9 and 10 have no house edge. Don&rsquo;t Pass has the biggest.</p>
+
+  <h2>Set your chips and play</h2>
+  <p>Tap a spot to add a chip, then buy in to open the table. Your chips play one battle on random dice, with pretend FLIP.</p>
+  <p><strong>The more chips you leave random, the bigger your Hot Shooter bonus:</strong> from 5% with 3 random chips up to 30% with all 10.</p>
+  <iframe class="embed" src="/learn/demos/craps.html" style="height: 330px;" loading="lazy"
     title="Interactive craps demo"></iframe>
   <script>
-    // The demo reports the height it actually draws; 760px is the fallback until it does.
+    // The demo reports the height it actually draws; the inline height is the fallback until it does.
     window.addEventListener('message', function (event) {
       var frame = document.querySelector('iframe.embed[src="/learn/demos/craps.html"]');
       var data = event.data;
@@ -36,110 +59,38 @@
     });
   </script>
 
-  <h2>The two-minute version</h2>
-  <ol>
-    <li>Choose zero through seven chips. Each spot accepts up to three chosen chips, except Don’t Pass, which accepts five.</li>
-    <li>The protocol scatters random chips until every entry has a ten-chip board. Leaving more to chance raises the
-      size of your Hot Shooter profit boost after roll 12 of a hand, from 5% with seven chosen chips up to 30% with
-      zero chosen.</li>
-    <li>Enter a single scheduled battle or take a day entry, which covers all six scheduled battles of a day (five
-      ordinary battles and the daily jackpot battle), and burn the required FLIP. Your finished board repeats for each
-      shooter.</li>
-    <li>Scheduled battles start with a bankroll equal to 2.5 base boards: the first board costs two-fifths of the starting bankroll. The goal remains five times the starting bankroll.</li>
-    <li>Reach the target to earn <strong>Goal</strong> status. Miss it and eventually stop as a <strong>Bust</strong>.
-      Goal always ranks above Bust, but your run keeps going after Goal to establish its high point.</li>
-  </ol>
+  <h2>How a run plays out</h2>
+  <ul>
+    <li>You bet a full board on every shooter. It starts at 40% of your bankroll and doubles every three shooters, then every shooter after the 30th</li>
+    <li>If you can&rsquo;t cover the next board but have at least half of it, a 50/50 flip either doubles your bankroll or busts you. With less than half, you bust</li>
+    <li>Once you reach 5x, that much is safe. You play on with everything above it</li>
+    <li><strong>Hot Shooter:</strong> once a shooter lasts 12 rolls, your wins on the rest of their rolls go up by your bonus. If you&rsquo;re the shooter, add another 30%</li>
+  </ul>
 
-  <h2>Build the board</h2>
-  <p>The board supports Pass Line, Don&rsquo;t Pass, Place 4/5/6/8/9/10, Hard 4, and Hard 8. You cannot submit both
-    Pass and Don&rsquo;t Pass on the same chosen board, although random scatter can create combinations you would not pick
-    yourself. Fewer chosen chips mean more variance and a larger Hot Shooter boost after roll 12 of a hand, scaling
-    from 5% at seven chosen chips to 30% at zero; more chosen chips mean more control over the strategy. Neither route
-    guarantees a stronger run.</p>
-  <p class="fine">The odds below are profit odds. A 2:1 win adds two units of profit for each unit on the spot; the
-    original stake remains part of the bankroll.</p>
+  <h2>Winning the pot</h2>
+  <p>Part of every entry goes into the pot, and the game adds more. The battle champion takes 90% of it. The other 10% goes to whoever was the shooter for the longest streak of rolls.</p>
+  <ul>
+    <li>If anyone reaches 5x, the champion is whoever had the highest peak</li>
+    <li>If nobody does, it&rsquo;s whoever lasted the most shooters</li>
+    <li><strong>Run It Up:</strong> a champion whose bankroll reached 25x also takes 5% of the Run It Up jackpot, or 10% if it reached 120x</li>
+  </ul>
 
+  <h2>Battles and prices</h2>
   <table>
-    <tr>
-      <th>Spot</th>
-      <th>Profit</th>
-      <th>What resolves it</th>
-    </tr>
-    <tr>
-      <td>Pass Line</td>
-      <td>1:1</td>
-      <td>Wins on a come-out 7 or 11, or when the point repeats. It stays through wins and leaves on its first loss.</td>
-    </tr>
-    <tr>
-      <td>Don&rsquo;t Pass</td>
-      <td>3:4</td>
-      <td>Wins on come-out 2 or 3, or on a seven-out after a point. Twelve pushes; 7, 11, or a made point can beat it.</td>
-    </tr>
-    <tr>
-      <td>Place 4 / 10</td>
-      <td>2:1</td>
-      <td rowspan="3">Place bets are off during the come-out. After a point exists, their number pays and stays;
-        a 7 removes them.</td>
-    </tr>
-    <tr>
-      <td>Place 5 / 9</td>
-      <td>3:2</td>
-    </tr>
-    <tr>
-      <td>Place 6 / 8</td>
-      <td>7:6</td>
-    </tr>
-    <tr>
-      <td>Hard 4 / Hard 8</td>
-      <td>7:1 / 9:1</td>
-      <td>Off on the come-out. The matching double pays and stays; an easy version of the number or a 7 removes it.</td>
-    </tr>
+    <tr><th>Battle</th><th>Each day</th><th>Entry</th></tr>
+    <tr><td>Regular</td><td>5</td><td>800 to 8,000 FLIP, set daily</td></tr>
+    <tr><td>Jackpot</td><td>1</td><td>6,000 to 10,000 FLIP, set daily</td></tr>
   </table>
-
-  <h2>How the automated run works</h2>
-  <p>Everybody in a battle receives the same shared dice sequence. That keeps the comparison clean, but it also means
-    player outcomes are correlated: a rough sequence can punish much of the field at once. Each resolved board is
-    replayed across successive shooters, and the mandatory board cost doubles every three shooters until shooter index 30, then every shooter, up to the engine’s cap. The longer the
-    run lasts, the more bankroll it must put at risk.</p>
-  <p>If your bankroll cannot fund the next board but can cover at least half, the engine gives it a fair
-    <strong>survival flip</strong>. Win and the bankroll doubles so play can continue; lose and the run Busts at zero.
-    Falling below half the required board cost is an immediate Bust with the remainder recorded for ranking.</p>
-  <p>At a shooter boundary, reaching 5× the starting bankroll permanently latches Goal status and protects the goal
-    reserve. The simulation keeps running to find the run&rsquo;s <strong>high point</strong>. That distinction matters:
-    reaching Goal makes a run payable, while pushing higher is how it tries to win the field.</p>
-
-  <h2>Ranking and settlement</h2>
-  <p>Every Goal beats every Bust. Goal runs rank by high point. Bust runs rank by shooters survived, then by whether
-    anything was kept, then by high point and raw ending bankroll, and finally by a deterministic tiebreaker. Even when the entire
-    field Busts, one entry still ranks first and wins the battle bounty.</p>
-  <p>A Goal run&rsquo;s individual return is paid as <strong>Coinflip stake credit</strong>, not immediately liquid FLIP.
-    That credit still faces the communal daily Coinflip before it can become claimable. A Bust pays zero even when its
-    recorded ending bankroll is above zero. Separately, in scheduled battles the field&rsquo;s battle pot, built from
-    entrant bounties and any admitted boost or donation, splits 90% to the top-ranked entry and 10% to the named
-    shooter of the longest shared hand, even if that shooter&rsquo;s own run has already ended. A qualifying winner can
-    also take a shot at the <strong>Run It Up</strong> progressive.</p>
-
-  <h2>High Roller</h2>
-  <p>High Roller uses the day&rsquo;s 10&times; or 100&times; multiplier: it burns that multiple of the entry and scales the
-    individual Goal return. It does not buy a luckier dice stream or a better board simulation. The same unscaled run
-    establishes rank, while High Roller also competes on its sideboard. It magnifies exposure as directly as it
-    magnifies a payable result.</p>
-
-  <p class="fine">Scheduled settlement and refund expiry use logical game days: an unresolved battle expires at its scheduled day + 30. Custom battles can have different declared terms; inspect the specific battle before entering.</p>
-
-  <h2>What you can lose</h2>
-  <p class="kicker">The entry is burned up front. A Bust returns nothing, a Goal can still miss the battle bounty, and
-    its credited return takes another round of Coinflip risk.</p>
-  <p>Shared dice do not make the game safe; they make the tournament comparable. Random scatter, Hot Shooter, survival
-    flips, escalating board costs, and the daily High Roller multiplier all add variance. Treat every entry as FLIP
-    you can lose in full.</p>
+  <ul>
+    <li><strong>Full day:</strong> enter all six at once before the first one closes, or buy days ahead for 25,000 FLIP each</li>
+    <li><strong>Jackpot battle:</strong> the bigger the prize pools, the more the game adds. You can also win a free seat in the <a href="/learn/jackpots/">Daily Drawings</a></li>
+    <li><strong>High Roller:</strong> pay 10x to win up to 10x on your own run, and play for a second pot against the other High Rollers. About one day in eight it&rsquo;s 100x. Your dice and your rank don&rsquo;t change</li>
+    <li>Entries cost 5% more if you&rsquo;re new and haven&rsquo;t bought tickets lately</li>
+  </ul>
 
   <div class="cta">
-    <strong>Ready to build a board?</strong>
-    <p class="fine" style="margin: 0.3rem 0 0.5rem;">Choose your chips, inspect the scheduled fields, and enter only at
-      the stake you are prepared to lose.</p>
     <a class="btn" href="/tutorial/">Play the tutorial</a>
-    <a class="btn ghost" href="/learn/coinflip/">How Coinflip credit works</a>
+    <a class="btn ghost" href="/learn/jackpots/">Daily Drawings</a>
   </div>
 
   <footer>

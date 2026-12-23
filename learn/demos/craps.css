@@ -1,0 +1,45 @@
+/* Page glue around the app's own Craps panel styles (/app/styles/app.min.css). */
+html, body.layout-basic {
+  display: block;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #0d0d0d;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+}
+
+/* `clip`, not `hidden`: focusing a spot must never scroll the panel sideways. */
+body.layout-basic .craps-entry {
+  max-width: 640px;
+  margin: 0 auto;
+  overflow: clip;
+}
+
+/* The app's Low Stakes / High Roller switch is left out here, so the prompt takes its place. */
+body.layout-basic .craps-entry__surface-strip .craps-entry__place-prompt { grid-column: 5 / -1; }
+
+/* One battle, so its button says what it does as well as what it costs. */
+body.layout-basic .craps-entry__action > button[data-bind="buy"] {
+  display: grid;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  gap: 0.2rem;
+  padding: 0.5rem 0.3rem;
+  justify-items: center;
+  line-height: 1;
+}
+[data-bind="buy"] b { font-size: clamp(1rem, 3.4cqi, 1.35rem); font-weight: 1000; }
+[data-bind="buy"] small { font-size: clamp(0.65rem, 2cqi, 0.8rem); font-weight: 900; }
+body.layout-basic .craps-entry__listing tbody tr.craps-entry__battle { height: auto; }
+
+.note {
+  margin: 0;
+  padding: 10px;
+  color: #aaa;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.note[hidden] { display: none; }

@@ -6,7 +6,7 @@
   <title>Degenerette demo</title>
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="/app/styles/base.css">
-  <link rel="stylesheet" href="/app/styles/app.min.css?v=neon-wild-20261010">
+  <link rel="stylesheet" href="/app/styles/app.min.css?v=point-count-20261222">
   <link rel="stylesheet" href="/app/styles/coinflip-chipset.css?v=number-privacy-20261006">
   <link rel="stylesheet" href="/app/styles/settings-menu.css?v=number-privacy-20261006">
   <link rel="stylesheet" href="/learn/demos/degenerette.css">
@@ -100,13 +100,18 @@
   </script>
 </head>
 <body class="layout-basic">
+  <aside class="chart" aria-label="Payouts for a 100 FLIP card">
+    <h2>Payouts</h2>
+    <p class="chart-wild" id="wild">100 FLIP card</p>
+    <table>
+      <thead><tr><th>Points</th><th>Pays</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </aside>
   <main class="demo" id="demo">
-    <button type="button" class="sound" id="sound" aria-pressed="false">Sound off</button>
     <img class="flame" src="/whitepaper/flame-logo.svg" alt="" width="120" height="120">
-    <h1>Degenerette</h1>
-    <p class="blurb">A sample card, played with the app's own reveal. Three canned results, no wallet, no real bets.</p>
     <button type="button" class="spin" id="spin">Play a card</button>
-    <p class="result" id="result" aria-live="polite">3 sample results, played in turn.</p>
+    <p class="result" id="result" aria-live="polite">100 FLIP a card.</p>
   </main>
   <reveal-overlay></reveal-overlay>
   <script type="module" src="/learn/demos/degenerette.js"></script>

@@ -3,113 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Craps table demo</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html, body {
-      height: 100%;
-      margin: 0;
-      overflow: hidden;
-      background: #0d0d0d;
-      color: #e0e0e0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
-    }
-
-    .demo {
-      display: flex;
-      height: 100%;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-      padding: 10px;
-    }
-
-    /* The table's own layouts are tuned to a tall, narrow phone or a wide desktop viewport, so it
-       runs in an inner frame that is much taller than the felt and this stage crops to the card. */
-    .stage {
-      position: relative;
-      flex: 0 0 auto;
-      height: 330px;
-      overflow: hidden;
-      border-radius: 18px;
-      background: #1a1a1a;
-    }
-
-    .stage iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 900px;
-      max-width: none;
-      border: 0;
-      background: transparent;
-    }
-
-    .bar {
-      display: flex;
-      flex: 0 0 auto;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .go {
-      min-width: 9.5rem;
-      min-height: 44px;
-      padding: 0.55rem 1.4rem;
-      border: 0;
-      border-radius: 8px;
-      background: #f5a623;
-      color: #0d0d0d;
-      font: inherit;
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-    }
-    .go:hover:not(:disabled) { background: #ffb840; }
-    .go:focus-visible, .sound:focus-visible { outline: 2px solid #f5a623; outline-offset: 2px; }
-    .go:disabled { background: #3a2a0c; color: #a9843f; cursor: default; }
-
-    .sound {
-      min-height: 44px;
-      padding: 0.4rem 0.9rem;
-      border: 1px solid #2a2a2a;
-      border-radius: 8px;
-      background: #1a1a1a;
-      color: #aaa;
-      font: inherit;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .sound:hover { color: #f5a623; border-color: #f5a623; }
-    .sound[aria-pressed="true"] { color: #f5a623; border-color: #f5a623; }
-
-    .note {
-      min-height: 2.6em;
-      margin: 0;
-      color: #aaa;
-      font-size: 0.8rem;
-      line-height: 1.3;
-      text-align: center;
-    }
-    .note b { color: #e0e0e0; font-weight: 600; }
-    @media (max-width: 600px) { .note { min-height: 3.9em; } }
-    .note[hidden] { display: none; }
-  </style>
+  <title>Craps demo</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/app/styles/base.css">
+  <link rel="stylesheet" href="/app/styles/app.min.css?v=point-count-20261222">
+  <link rel="stylesheet" href="/learn/demos/craps.css">
 </head>
-<body>
+<body class="layout-basic">
   <main class="demo">
-    <div class="stage" data-bind="stage">
-      <iframe data-bind="table" src="/learn/demos/craps-table.html" title="Craps table replaying a canned run"></iframe>
-    </div>
-    <div class="bar">
-      <button type="button" class="go" data-bind="go" disabled>Watch a run</button>
-      <button type="button" class="sound" data-bind="sound" aria-pressed="false">Sound off</button>
-    </div>
-    <p class="note" data-bind="note" aria-live="polite">Loading the recorded battle.</p>
+    <!-- The app's Craps panel (app-craps-entry): set your chips, then buy in to one
+         made-up battle. craps.js opens the battle over the whole page. -->
+    <section class="craps-entry" data-bind="lobby" aria-label="Craps betting board">
+      <header class="craps-entry__head">
+        <div class="craps-entry__display-face">
+          <div class="craps-entry__logo-deck">
+            <section class="craps-entry__identity craps-entry__identity--craps">
+              <h2 class="craps-entry__craps-logo"><img class="craps-entry__craps-lockup" src="/app/assets/craps/craps-autobattle-integrated-swords-v9-w1100.webp" width="2025" height="466" alt="Craps Autobattle"></h2>
+            </section>
+            <section class="craps-entry__identity craps-entry__identity--runup" aria-label="Run It Up Progressive Jackpot">
+              <span class="craps-entry__run-it-up-mark" aria-hidden="true">
+                <span class="craps-entry__runup-kicker">FEATURING THE</span>
+                <img src="/app/assets/craps/run-it-up-progressive-jackpot-logo-v2-w800.webp" width="1400" height="517" alt="">
+              </span>
+              <span class="craps-entry__runup-submark" aria-hidden="true">PROGRESSIVE JACKPOT</span>
+            </section>
+          </div>
+          <div class="craps-entry__header-metrics">
+            <span class="craps-entry__daily-added" data-state="live">
+              <img class="craps-entry__flip-mark" src="/shared/flip-chips/face.svg" width="64" height="64" alt="">
+              <strong><output data-bind="added"></output></strong>
+              <span class="craps-entry__added-key"><b>ADDED</b><small>PER DAY</small></span>
+            </span>
+            <strong class="craps-entry__progressive-meter" data-state="live"><span class="craps-entry__progressive-value"><img class="craps-entry__flip-mark" src="/shared/flip-chips/face.svg" width="64" height="64" alt=""><output data-bind="run-it-up"></output></span></strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="craps-entry__betting" aria-label="Place your bets">
+        <div class="craps-entry__surface-strip">
+          <span class="craps-entry__bonus-equation" aria-live="polite">
+            <span class="craps-entry__bonus-equation-line"><strong><output data-bind="random">10</output></strong><small>RANDOM</small><b>=</b>
+              <strong class="craps-entry__hot-value"><output data-bind="hot">30</output>%</strong><small>HOT SHOOTER BONUS</small></span>
+          </span>
+          <strong class="craps-entry__place-prompt" aria-live="polite" aria-atomic="true"><span data-bind="prompt-top">PLACE</span><span data-bind="prompt-bottom">YOUR BETS</span></strong>
+        </div>
+        <div class="craps-entry__mini-felt">
+          <div class="craps-entry__number-row">
+            <button class="craps-entry__bet-spot" type="button" data-craps-bet="place-4" data-count="0"><span class="craps-entry__bet-label">4</span><span class="craps-entry__pays">2:1</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+            <button class="craps-entry__bet-spot" type="button" data-craps-bet="place-5" data-count="0"><span class="craps-entry__bet-label">5</span><span class="craps-entry__pays">3:2</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+            <button class="craps-entry__bet-spot" type="button" data-craps-bet="place-6" data-count="0"><span class="craps-entry__bet-label">6</span><span class="craps-entry__pays">7:6</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+            <button class="craps-entry__bet-spot" type="button" data-craps-bet="place-8" data-count="0"><span class="craps-entry__bet-label">8</span><span class="craps-entry__pays">7:6</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+            <button class="craps-entry__bet-spot" type="button" data-craps-bet="place-9" data-count="0"><span class="craps-entry__bet-label">9</span><span class="craps-entry__pays">3:2</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+            <button class="craps-entry__bet-spot" type="button" data-craps-bet="place-10" data-count="0"><span class="craps-entry__bet-label">10</span><span class="craps-entry__pays">2:1</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+          </div>
+          <div class="craps-entry__line-row">
+            <button class="craps-entry__bet-spot craps-entry__bet-spot--hard" type="button" data-craps-bet="hard-4" data-count="0"><span class="craps-entry__hard-dice" aria-hidden="true"><img src="/symbols/dice_01_2_silver.svg" alt=""><img src="/symbols/dice_01_2_blue.svg" alt=""></span><span class="craps-entry__bet-label">HARD <b>4</b></span><span class="craps-entry__pays">7:1</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+            <button class="craps-entry__bet-spot" type="button" data-craps-bet="pass" data-count="0"><span class="craps-entry__bet-label">PASS</span><span class="craps-entry__pays">1:1</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+            <button class="craps-entry__bet-spot craps-entry__how-to-play" type="button" data-bind="how-to-play"><span class="craps-entry__bet-label">HOW TO<br>PLAY</span></button>
+            <button class="craps-entry__bet-spot craps-entry__bet-spot--hard" type="button" data-craps-bet="hard-8" data-count="0"><span class="craps-entry__hard-dice" aria-hidden="true"><img src="/symbols/dice_03_4_silver.svg" alt=""><img src="/symbols/dice_03_4_blue.svg" alt=""></span><span class="craps-entry__bet-label">HARD <b>8</b></span><span class="craps-entry__pays">9:1</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+            <button class="craps-entry__bet-spot craps-entry__bet-spot--dont" type="button" data-craps-bet="dont-pass" data-count="0"><span class="craps-entry__bet-label">DON'T<br>PASS</span><span class="craps-entry__pays">3:4</span><span class="craps-entry__chip-stack"><img data-craps-stack src="/shared/flip-chips/coin-high-red.svg" alt=""></span></button>
+            <button class="craps-entry__bet-spot craps-entry__random-slot" type="button" data-bind="random-slot" data-random-count="10"><span class="craps-entry__bet-label">RANDOM</span><span class="craps-entry__random-stack" aria-hidden="true"><img data-random-stack src="/shared/flip-chips/stack-5-high-red.svg" alt=""><img data-random-stack src="/shared/flip-chips/stack-5-high-red.svg" alt=""></span></button>
+          </div>
+        </div>
+      </section>
+
+      <div class="craps-entry__lobby">
+        <table class="craps-entry__listing" aria-label="Your battle">
+          <colgroup><col class="craps-entry__col-close"><col class="craps-entry__col-wager"><col class="craps-entry__col-operator"><col class="craps-entry__col-battle"><col class="craps-entry__col-action"><col class="craps-entry__col-entrants"></colgroup>
+          <thead><tr><th>CLOSES IN</th><th class="craps-entry__wager">WAGER</th><th class="craps-entry__operator">+</th><th class="craps-entry__battle-key">BATTLE</th><th></th><th>ENTRANTS</th></tr></thead>
+          <tbody><tr class="craps-entry__battle" data-state="current" data-terms="ready">
+            <th scope="row"><time>24m</time></th>
+            <td class="craps-entry__money craps-entry__wager"><strong data-bind="bankroll"></strong></td>
+            <td class="craps-entry__operator">+</td>
+            <td class="craps-entry__money craps-entry__battle-fee"><strong data-bind="battle"></strong></td>
+            <td class="craps-entry__action"><button type="button" data-state="buy" data-bind="buy" disabled></button></td>
+            <td class="craps-entry__entrants" data-bind="entrants"></td>
+          </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="note" data-bind="note" role="status" hidden>The battle could not load. Reload the page to try again.</p>
   </main>
   <script src="/learn/demos/craps.js"></script>
 </body>
