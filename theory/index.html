@@ -776,8 +776,7 @@
       <li class="toc-group" data-section="section-30">
         <a class="toc-entry" href="#section-30">7. Robustness and Attack Vectors</a>
         <ul>
-          <li class="toc-sub"><a class="toc-entry" href="#section-31">7.1 Coordination-Free Design</a></li>
-          <li class="toc-sub"><a class="toc-entry" href="#section-33">7.2 Griefer Analysis</a></li>
+          <li class="toc-sub"><a class="toc-entry" href="#section-33">7.1 Griefer Analysis</a></li>
         </ul>
       </li>
       <li class="toc-group" data-section="section-34">
@@ -3332,7 +3331,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
           changes.</li>
         <li><strong>Claims</strong> lower <code>claimablePool</code> and the total balance by the same amount.</li>
         <li><strong>Yield routing</strong> only hands out money above the line: 23% each to
-          <code>yieldAccumulator</code>, the vault, sDGNRS and GNRUS, after VRF funding. The other 8% stays as a buffer
+          <code>yieldAccumulator</code>, the vault, sDGNRS and GNRUS, after VRF (Verifiable Random Function) funding. The other 8% stays as a buffer
           for the next distribution, so over time each of the four gets a quarter.</li>
         <li><strong>Accumulator distributions</strong> at century milestones move 40% of <code>yieldAccumulator</code>
           into <code>futurePrizePool</code>. Both are prize pools, so nothing changes.</li>
@@ -3734,43 +3733,33 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       while the decimator floor is player-specific and rewards engagement, and the market price reflects both, as well
       as other factors like an imminent BAF. At a hundredth level the choice has a deadline. FLIP buys tickets there only from the moment the target is hit until the first jackpot day starts, so holders have to pick between tickets, The Decimator and the BAF before then.</p>
     <h3 id="section-29">6.3 The 100-Level Cycle</h3>
-    <p>Every 100 levels build up to one: level x00, the century level. Ticket prices climb from 0.04 ETH at x01 to
-      0.24 ETH at x00, and then the game makes, by far, the largest jackpot payout of the whole cycle.</p>
+    <p>Each 100-level cycle is a long buildup and one huge payout. ETH collects in the futurepool while ticket prices climb
+      from 0.04 ETH at x01 to 0.24 ETH at x00. Then level x00 pays three jackpots at once, all subsidized by that
+      buildup:</p>
     <ul>
-      <li><strong>The futurepool gets a boost.</strong> 40% of the segregated accumulator (stETH yield plus terminal
-        insurance) moves into it first.</li>
-      <li><strong>The <a href="#section-baf">BAF</a> and The Decimator take bigger shares of it.</strong> 20% for the BAF
-        and 30% for The Decimator, instead of the usual 10% each.</li>
-      <li><strong>The level's own jackpot takes a share too.</strong> A VRF roll moves 20% to 50% of what's left, 35% on
-        average, into the jackpot for that level's tickets. The rest stays for future levels.</li>
-      <li><strong>Active players get bonus tickets.</strong> The higher the Degen Rating, the more extra tickets come with
-        an ETH purchase, up to double (<a href="#g-century-bonus">exact terms</a>). That's a direct reward for staying engaged,
-        and a strong reason to go into a century level with a high rating.</li>
+      <li><strong>The <a href="#section-baf">BAF</a>:</strong> 20% of the futurepool, double its usual share.</li>
+      <li><strong>The Decimator:</strong> 30% of the futurepool, triple its usual share.</li>
+      <li><strong>The level's own jackpot:</strong> its normal pool, plus 20% to 50% of whatever the other two leave in the
+        futurepool.</li>
     </ul>
-    <p>Then it starts over. Ticket prices drop back to 0.04 ETH, which lets in smaller bankrolls and gives new players a
-      chance to build their streak cheaply again. The next level's target resets to 40% of what's left in the
-      futurepool.</p>
+    <p>40% of the segregated accumulator goes into the futurepool first, so all three are bigger. Together they draw about
+      60% of it on average, by far the largest outflow of the cycle.</p>
+    <p>The futurepool is public, so everyone can see that subsidy coming, and anyone can capture a piece of it by buying
+      tickets for the level. That makes them worth buying even at 0.24 ETH each, and active players get up to double the
+      tickets for their ETH (<a href="#g-century-bonus">exact terms</a>). The more ETH chases the subsidy, the less of it
+      each ticket gets, but the bigger the jackpot.</p>
+    <p>A jackpot that big should also bring in fresh gamblers. With no Degen Rating they get no bonus tickets, so theirs
+      might not be +EV even after the subsidy. But a shot at a massive jackpot is what they came for, and their ETH adds
+      to it.</p>
+    <p>Then the cycle resets. Ticket prices drop back to 0.04 ETH, the next level's target becomes 40% of what's left in the
+      futurepool, and new players get another cheap start at building a streak.</p>
     <hr />
     </div>
     <div class="theory-cv-sec">
     <h2 id="section-30">7. Robustness and Attack Vectors</h2>
     <p>The preceding sections characterized the protocol's economics under cooperative or self-interested play. We now
       ask: how does the system hold up under adversarial conditions?</p>
-    <h3 id="section-31">7.1 Coordination-Free Design</h3>
-    <p>Degenerus Protocol eliminates all non-trivial coordination problems from the core game. Trait assignment is
-      deterministic from VRF (Verifiable Random Function) entropy (players cannot coordinate on traits). The only
-      strategic choices are: (a) how much to invest, (b) which products to use, and (c) whether to maintain engagement
-      streaks. None require coordination with or knowledge of other players' specific strategies. This extends to the
-      most critical decision in the system: whether to rescue the game during a stall. As the GAMEOVER deadline
-      approaches, the <a href="#section-41">terminal jackpot</a> makes buying tickets for the stalling
-      level individually +EV for
-      each buyer regardless of what others do. The game's survival does not depend on solving a coordination problem. It
-      depends on at least some rational actors noticing a profitable opportunity.</p>
-    <p>Some mechanics involve mild coordination dynamics (affiliate kickback competition, decimator burn timing),
-      but they are clearly competitive and none of them require coordination for the game to continue. They create
-      strategic depth for engaged
-      players without introducing coordination failures that could threaten protocol liveness.</p>
-    <h3 id="section-33">7.2 Griefer Analysis</h3>
+    <h3 id="section-33">7.1 Griefer Analysis</h3>
     <div class="observation">
       <p><strong>Observation 7.1</strong> (Attack Surface). Every interaction with the protocol either
         deposits additional ETH into prize pools, burns FLIP supply, claims ETH that was already awarded as a
@@ -5137,7 +5126,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <h3 id="section-41c">10.3 Terminal Defense Mechanisms</h3>
     <p>If arb capital alone is insufficient, future ticket holders complete the defense. They have locked equity that
       only unlocks if the game continues, giving them additional motivation beyond the terminal payout arithmetic. For
-      these players, buying has three possible outcomes: (1) GAMEOVER fires and their new tickets pay out via terminal
+      these players, buying tickets for the stalling level has three possible outcomes: (1) GAMEOVER fires and their new tickets pay out via terminal
       distribution (the new purchase is +EV by the same math that attracted arbs, even though their locked equity from
       earlier levels is lost); (2) their purchase was marginal and prevented GAMEOVER, saving their locked equity;
       (3) the game would have continued without them, making the purchase unnecessary. States (1) and (2) are +EV.
@@ -5151,32 +5140,27 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       <a href="#section-26">Section 6</a>), so the population holding that equity can fix the problem for a fraction of
       what
       abandoning it forfeits. A rescue buys continuation rather than a terminal payout, so it pays only for holders
-      who expect the game to outlive the stall: stakeholders rescue coordination failures, not dead games.
+      who expect the game to outlive the stall: stakeholders rescue a stalled game, not a dead one.
     </p>
-    <p>The crowd mechanism in <a href="#section-41b">Section 10.2</a> needs no pivotal buyer. The final backstop
-      is not a single-savior condition either. Appendix E.9 states it as one actor covering the entire gap
-      because that is the worst-case bound: it holds even if no stakeholder trusts any other to act.</p>
-    <p>The
-      realistic requirement is weaker: the stakeholder population collectively covers the gap, and the
-      three-outcome logic above means each attempt is individually +EV whether or not the rescue succeeds, so
-      no agreement is needed, only enough holders acting on the same arithmetic. A holder who tries and fails
-      still converts the attempt into terminal-payout tickets and finishes ahead of the holders who watched.</p>
+    <p><strong>The last day pays a bonus for saving the game.</strong> This looks like a free-rider problem: every holder
+      would rather have someone else pay for the rescue. But the rescue can be a good deal by itself. From a level's
+      deadline day until it reaches its target (distress mode), luckboxes bought directly put 100% of their ETH toward that
+      target instead of 10%, and their ticket prizes are 25% bigger. That makes the whole box worth about 17% more, and
+      most of those tickets are for future levels. A player with a good Degen Rating already buys luckboxes because they're
+      +EV. If the game survives, these are the same boxes with a bonus on top, so getting to that day is a boon for them.</p>
+    <p>Waiting for someone else to do it means missing out, because the bonus ends as soon as the level reaches its target.
+      The risk is that the game dies anyway and takes the future tickets with it. Anyone who thinks it will die can buy
+      tickets for the stalling level instead, and 90% of that ETH goes toward the target too. Whichever way people bet on
+      the last day, the gap shrinks.</p>
+    <p>It doesn't take every holder either. The smaller the gap gets, the more of them have enough at stake to pay for the
+      rest alone. <a href="#appendix-e-beliefs">Appendix E.9</a> covers the worst case, where one holder has to pay for all
+      of it. A holder who buys tickets and still can't save the game gets a terminal payout from them and finishes ahead of
+      the holders who watched.</p>
     <p>The absolute numbers scale with the gamestate; what is structural is the ratio: the equity a rescue
       protects is roughly 2.7 times its gross cost, 4.4 times its net cost, in the state above. Both the gap and the
       equity held
       hostage to it are measurable on-chain at any moment. What the defense is conditional on is someone
       reading them, not on any mechanism.</p>
-    <p><strong>Distress-mode luckboxes.</strong> From the deadline day, the last day a level can still be
-      rescued, luckbox purchases switch to 100% nextpool allocation and the tickets they roll receive a 25%
-      bonus. With GAMEOVER a day away,
-      every luckbox purchase is maximally productive at closing the gap.
-      The future ticket bonus rewards players who buy during distress with additional equity that only pays off if
-      the game survives, deepening their stake in the outcome they are helping to produce.
-      Players with future-level tickets and high Degen Ratings have the most to lose
-      from GAMEOVER. Distress mode channels their natural behavior into the defense: their habitual luckbox
-      purchases now fund the nextpool directly.
-      Early ticket buyers retain their full terminal eligibility and accumulated draws; the mechanism is purely
-      additive.</p>
     <p>A pessimist has two instruments, and neither drains a pool. Stalling-level tickets are the only death
       bet, and 90% of each ticket's price lands in the nextpool it bets against; the more certain the bettor,
       the larger the order and the smaller the gap it leaves. The only liquidity is a loan from
@@ -5337,7 +5321,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         a level and the terminal paradox somehow fails to attract rational capital, there is still a population
         of players holding illiquid game assets that lose most or all of
         their value if the game ends. These players have a direct financial reason to deposit enough to prevent
-        termination, and distress mode luckboxes let them do so cheaply on the final day. The attempt is
+        termination, and on the final day distress mode luckboxes pay them a bonus for it. Trying with tickets is
         cheap insurance: a failed rescue converts into terminal-payout claims that repay it at a premium, so
         the only outcome where trying loses is the one where the game was never in danger, and the more
         likely that outcome, the less rescue was needed. The game only dies
@@ -6764,8 +6748,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   stakeholder arithmetic of <a href="#section-41c">Section 10.3</a> provides it: any single
                   actor whose threatened equity exceeds the ~523 ETH worst-case net cost of single-handedly
                   closing the gap prefers rescue to abandonment, provided they expect the game to outlive the
-                  stall (the Section 10.3 conditionality: stakeholders rescue coordination failures, not dead
-                  games). With at least one such actor present, the game does not die by inaction in any
+                  stall (the Section 10.3 conditionality: stakeholders rescue a stalled game, not a dead
+                  one). With at least one such actor present, the game does not die by inaction in any
                   subgame-perfect equilibrium. The equity side of that condition is measurable on-chain at any
                   moment.</p>
                 <p><strong>Scope.</strong> This is a steady-state argument. At level 1 the futurepool does not drip and
@@ -8236,7 +8220,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                 <h2 id="appendix-h">Appendix H: If Something Breaks</h2>
                 <p>The rest of the paper gives the normal rules. This is what happens if something breaks.</p>
                 <p><strong>If Chainlink stops, the money still gets paid out.</strong> The game waits, and it can be fixed with a
-                  coordinator swap: sDGNRS holders vote in a replacement (<a href="#section-33">Section 7.2</a>). If 14 days go by
+                  coordinator swap: sDGNRS holders vote in a replacement (<a href="#section-33">Section 7.1</a>). If 14 days go by
                   without a finished day, the game ends and everything in the prize pools is split across the final level's
                   tickets without a draw. Holders have 30 days to claim. If level 10 hasn't hit its target yet, deity passes are
                   refunded first, up to 20 ETH each.</p>
