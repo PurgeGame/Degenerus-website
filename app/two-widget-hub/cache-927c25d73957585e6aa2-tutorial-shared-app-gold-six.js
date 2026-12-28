@@ -1,0 +1,1 @@
+export{s21_GOLD_SIX_MONKEY_BADGE as GOLD_SIX_MONKEY_BADGE,s21_GOLD_SIX_TRAIT_ID as GOLD_SIX_TRAIT_ID,s21_isGoldSix as isGoldSix,s21_previewSpinTrait as previewSpinTrait}from"/app/two-widget-hub/cache-f4e3227b2d2dd2723ed6-tutorial-practice-boot.js";
