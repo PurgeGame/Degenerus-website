@@ -1562,7 +1562,7 @@
       competed
       away by ubiquitous blockchain arbitrageurs.</p>
     <div class="observation">
-      <p><strong>Observation 2.3</strong> (Arbitrage Resistance). Four structural barriers prevent the return
+      <p><strong>Observation 2.3</strong> (Arbitrage Resistance). Four structural barriers limit the return
         compression that plagues simpler systems:</p>
       <ol type="i">
         <li><strong>Variance</strong></li>
@@ -1682,7 +1682,7 @@
       rationality. But degens do not care about <span>$</span>EV, they care about excitement.</p>
     <p>The protocol is designed
       to maximize
-      entertainment delivery: luckbox rewards arrive as <em>more gambling products</em> (future tickets, FLIP, boons),
+      entertainment delivery: luckbox rewards arrive as <em>more gambling products</em> (future tickets, FLIP, Degenerette cards, boons),
       so a single luckbox open produces a cascade of further gambling opportunities. Every
       FLIP reward in the protocol except Degenerette FLIP wins, from quest completions to affiliate commissions to
       jackpot draws, is awarded as
@@ -1711,13 +1711,13 @@
     <p>Players can also burn FLIP to <strong>nudge the daily coinflip</strong>: an odd number of queued nudges reverses
       the
       next flip's result from what it would otherwise have been, an even number leaves the result unchanged, and any
-      nudge rerolls that day's payout multiplier. The BAF pays on that same result, so nudges count there too. Every other draw reads the raw random word. The cost starts at
+      nudge rerolls that day's payout multiplier. The BAF pays on that same result, so nudges count there too. The cost starts at
       100 FLIP and scales by 1.5x per queued nudge, so competitive nudging rapidly becomes expensive. The mechanic is
       unexploitable (a nudge is bought before the word exists, so the nudger never knew what either outcome would be),
       and it gives
-      players a way to act on the shared outcome rather than passively accept it. It is another FLIP sink, another
+      players a way to change the shared outcome rather than passively accept it. It is another FLIP sink, another
       source of communal drama, and another reason to pay attention to the daily flip.</p>
-    <p>Imagine being the last to nudge the coinflip that would have otherwise paid a whale a hundred-ETH win, earned by outflipping every other whale
+    <p>Imagine being the last to nudge the Big-Ass Flip that would have otherwise paid a whale a hundred-ETH win, earned by outflipping every other whale
       on
       the leaderboard over ten levels, along with 900 ETH distributed among a hundred other players. The
       nudger knows
@@ -1725,12 +1725,11 @@
       whale himself. Of course, the opposite scenario is just as likely. Gamblers routinely lose their composure at
       dealers who have no agency whatsoever over the cards. The nudger has real agency but no control, and that
       distinction will not matter to anyone who just lost a hundred ETH.</p>
-    <p><strong>Player retention has a ratchet effect.</strong> As engagement deepens (longer streaks, higher Degen
-      Ratings, more future tickets), the non-monetary switching cost (breaking streaks, abandoning progression, losing
-      status) compounds on top of the monetary switching cost (forfeiting relative EVs). The total
-      switching cost (monetary + non-monetary) grows faster than either component alone. Affiliates share this
-      incentive: their commissions are ongoing, not one-time, so they are paid to retain the players they recruit, not
-      just to bring them in.</p>
+    <p><strong>Player retention has a ratchet effect.</strong> The longer someone plays, the more it costs them to
+      quit. A broken streak lowers the Degen Rating that was earning them better returns, and they give up the progress
+      and status they have built. The future tickets they hold are one more reason to stay. Affiliates share this
+      incentive: their commissions continue for as long as their players keep buying, so they are paid to keep those
+      players active, not just to bring them in.</p>
     <p>A grinder's edge is not a position but a practice: the streak behind the Degen Rating that prices
       their returns zeroes out after a single unforgiven missed day, so keeping the edge requires
       buying every day. This has a consequence beyond retention. A luckbox is a short-dated bet that the
@@ -1750,12 +1749,9 @@
       asymmetry is the design: confidence is costly to express and therefore credible, while doubt costs
       the system nothing and costs the doubter their edge. The streak they spent months building zeroes out
       days after they stop, its future returns pass to the players still renewing theirs, and the sunk cost
-      of acquiring it is written off. Their existing positions stay behind, still collecting, still theirs unless they
-      borrow against them and default.
+      of acquiring it is written off. Their existing positions stay behind, still collecting, still theirs.
       Exit is not even final: the game keeps paying the doubter's abandoned stake, and every payment is an
       argument to come back.</p>
-    <p>Confidence, doubt, and ambition are each forced into a costly, public, machine-readable signal, and
-      each signal funds the thing it signals about.</p>
     <h3 id="section-9">2.6 The Poker Ecosystem Analogy</h3>
     <p>The player type ecosystem maps closely to poker. In poker, <strong>recreational players</strong> spend money
       for entertainment and lose at varying rates. <strong>Professional grinders</strong> extract monetary value through
@@ -1913,7 +1909,7 @@
     <p><strong>The final-day ticket.</strong> The final draw delivers the biggest jackpot of the level: the entire
       remaining
       prize
-      pool in a single draw, 80% as ETH and 20% as next-level tickets. A ticket purchased the day before the final draw
+      pool in a single draw. A ticket purchased the day before the final draw
       is also the lowest-EV decision you can make in the game. The
       degen buys it anyway because they want that shot right now and don't care about the value they missed by not
       buying earlier. The foregone draw value flows into the prize pool as cross-subsidy.</p>
@@ -1951,8 +1947,8 @@
       returns but not the system's structure. What matters for the analysis is that all of these returns draw from the
       same aggregate pool, so the strategy's profitability depends on sufficient pool inflows from other participants.
       The grinder class is self-limiting: too many grinders deplete the surplus, returns fall, and the least efficient
-      grinders exit. The <a href="#section-6b">structural barriers</a> ensure that the grinder field is
-      already thin before this mechanism even engages.</p>
+      grinders exit. The <a href="#section-6b">structural barriers</a> keep the grinder field
+      thinner than it would otherwise be, so this mechanism has less work to do.</p>
     <p>In practice, this correction is noisier than the theory suggests, in a way that strengthens it.
       Players cannot perfectly calculate their true EV because it depends on unknowable factors out of their control.
       Actual people are results-oriented: a grinder who plays optimally but runs bad may quit, feeling the game is
@@ -1995,27 +1991,26 @@
       <a href="#section-baf">BAF</a> (Big-Ass Flip) leaderboard.
     </p>
     <p><strong>The BAF as a whale product.</strong> The BAF fires every
-      10 levels, allocating 10% of the futurepool (20% at level 50 and at every x00). The entire allocation is
+      10 levels, allocating 10% of the futurepool. The entire allocation is
       contingent on that day's coinflip. If the flip loses, the full amount stays in the futurepool and the leaderboard
       gets only a WWXRP
-      consolation. Ten levels of leaderboard competition, resolved by one coin. If the flip wins, 20% of the
-      allocation goes to leaderboard positions and 80% is distributed through mechanisms that do not require
+      consolation. Ten levels of leaderboard competition, resolved by one coin. If the flip wins, 15% of the
+      allocation goes to leaderboard positions, 5% goes to one of the final purchase day's coinflip depositors, drawn
+      by deposit size and so still tilted toward whales, and 80% is distributed through mechanisms that do not require
       whale-scale capital.</p>
     <p>The leaderboard splits: 10% to the highest cumulative coinflip winnings over the
-      10-level window, 5% to a random draw between 3rd and 4th place, and 5% to a size-weighted draw over the
-      final purchase day's coinflip deposits. The dynamics are deliberately adversarial: 2nd place is guaranteed
+      10-level window and 5% to a random draw between 3rd and 4th place. The dynamics are deliberately adversarial: 2nd place is guaranteed
       nothing while 3rd or 4th
       can win by luck, incentivizing aggressive competition for the top spot rather than settling for
-      second. Large winners receive half their payout as ETH and half as tickets, or as Whale Passes
-      (<a href="#section-24">Device 4</a>) once that half exceeds 5 ETH, extending the forced long-term equity mechanic
-      to the BAF's
-      biggest payouts.</p>
+      second. Large winners receive half their payout as ETH and half as tickets or Whale Passes
+      (<a href="#section-24">Device 4</a>), extending the forced long-term equity mechanic to the BAF's biggest
+      payouts.</p>
     <p><strong>The all-time records.</strong> Five all-time records share one FLIP pool: the biggest coinflip
       deposit, the biggest Degenerette bet, the biggest luckbox deposit, the biggest ticket buy, and the biggest
-      scheduled craps run. The pool grows by 2,000 FLIP per day plus 0.2% of each completed level's prize pool. Setting
+      craps run. The pool grows by 2,000 FLIP per day plus the FLIP equivalent of 0.2% of each completed level's prize pool. Setting
       a new mark in any
       category takes that record's soulbound trophy, but claiming from the pool requires beating the standing
-      mark by a fifth (the craps run claims on any new high). A claim pays an accruing share rather than the whole pool:
+      mark by at least 20% (the craps run claims on any new high). A claim pays an accruing share rather than the whole pool:
       5% at floor, rising 0.5% for
       every day that category has gone unclaimed, capped at 75%. Each category keeps its own clock and only a
       claim resets it, so a dormant record's bounty grows with elapsed time while the bar for taking it keeps
@@ -2025,9 +2020,8 @@
       level limit
       on deity affiliate bonuses). Extraction
       analysis should use mechanism-specific upper bounds rather than a single aggregate constant.</p>
-    <p><strong>Deity pass EV clarification.</strong> Deity passes receive virtual jackpot entries equal to 2% of their
-      symbol's bucket size (minimum 2 entries per draw) on the five common colors, 1% (minimum 1) on the two rare
-      colors, and a single entry on gold (none on gold Dice 6). Their share
+    <p><strong>Deity pass EV clarification.</strong> Deity passes receive virtual jackpot entries
+      equal to as much as 2% of their symbol's bucket (<a href="#g-deity-entries">Appendix G</a>). Their share
       scales proportionally with ticket volume, so the pass value increases as the game grows.</p>
     <p>Their EV advantage comes from three sources: the permanent +80% Degen Rating bonus (which non-deity players can
       match through other components at maximum engagement), perpetuity (deity entries are drawn automatically every
@@ -2035,16 +2029,13 @@
       each level. A deity holder who goes inactive still accumulates jackpot entries indefinitely.
       The 32-pass cap (30 purchasable) limits concentration.</p>
     <p>Deity holders also have a unique angle on the Degenerette <a href="#section-57">hero symbol</a> mechanic: each
-      day, one winning symbol in the main jackpot is determined by a weighted draw over the 24 non-Dice symbols. Each
-      symbol's odds scale with the
-      ETH wagered on it in Degenerette the previous day, and the single most-wagered symbol receives a bonus 50% to its
-      weighting. Since deity entries cover every color of their symbol, a deity who pushes their symbol to the top of
+      day, one winning symbol in the main jackpot is determined by a weighted draw. Each symbol's odds scale with
+      the ETH wagered on it in Degenerette the previous day. Since deity entries cover every color of their symbol, a deity who pushes their symbol to the top of
       a day's wagering improves its odds of taking the next day's slot. This creates a natural competition among deities
       to
       back their symbol through Degenerette wagering, generating game activity and entertainment as a side effect of
       self-interested play.</p>
-    <p><strong>Temporal capital injection.</strong> Deity and whale pass purchases are heavily futurepool-weighted
-      (30% next / 70% future during level 1's purchase phase, shifting to 5% next / 95% future after it). Their returns
+    <p><strong>Temporal capital injection.</strong> Deity and whale pass purchases are heavily futurepool-weighted. Their returns
       (jackpot draws,
       BAF eligibility, free tickets per level,
       affiliate commission bonuses) accumulate across the full 100-level cycle. A deity holder who buys during level 1's
@@ -2082,7 +2073,7 @@
       additional bonus of +100 FLIP per ticket applies to affiliate commissions on fresh-ETH purchases on the day
       before the
       final jackpot draw. The final draw pays out the remaining prize pool in a
-      single draw, 80% as ETH and 20% as next-level tickets,
+      single draw,
       the biggest jackpot of the level. For degens who
       want the largest possible shot right now and don't care about draw value they missed, the final
       day is
@@ -2099,12 +2090,7 @@
       cycle.</p>
     <p>Referral activity also improves gameplay returns directly: the affiliate component of <a href="#section-53">Degen
         Rating</a> (up to 0.50) lifts a player toward the luckbox ceiling faster,
-      raising their multiplier at any given quest-streak length. The ~1.40x knee at rating 4.00
-      is reachable through quest grinding alone, since that component is uncapped; passes and affiliate activity
-      simply get a player there with less daily questing. Deity holders, whose pass alone puts them well up the
-      curve, additionally receive a <a href="#section-13">20% bonus</a> on all affiliate commissions (capped at 5
-      ETH per level).
-    </p>
+      raising their multiplier at any given quest-streak length.</p>
     <p>Affiliates also receive the largest share of the <a href="#section-dgnrs">sDGNRS</a> token supply (30% of
       total). sDGNRS is soulbound and can only be burned for its pro-rata share of accumulated ETH and FLIP,
       tying affiliate compensation directly to long-term protocol health. Earlier levels capture more value
@@ -2155,13 +2141,12 @@
       combined effect is substantial.</p>
     <p>A lazy pass, a 10-level bundle, puts a new player at 0.85 on day one. A 100-level
       whale pass puts them at 1.15. A deity pass puts them at 1.55. All before any quest streak or affiliate bonus.
-      The pass system is not just a whale product. It is an onramp that skips the grind entirely.</p>
+      The pass system is not just a whale product. It is an onramp that skips the early climb to a decent rating.
+      In the long run it is no substitute for sustained play.</p>
     <p>The lazy pass also serves as a BAF upgrade. Degens who buy only tickets and enjoy daily coinflips
       accumulate BAF score but hold almost none of the future-level tickets that must be drawn for that
-      score to be valuable. The lazy pass is on sale during the purchase phase of every x0 level but x00, just before
-      the BAF fires, and instantly
-      queues tickets across ten future levels. It is also on sale at levels 1 to 3, at every x1 level, and to holders of
-      a lazy pass boon. The degen who buys one gains a clear edge, but it requires spending
+      score to be valuable. The lazy pass goes on sale just before the BAF fires and instantly
+      queues tickets across ten future levels. The degen who buys one gains a clear edge, but it requires spending
       outside their usual
       pattern.</p>
     <div class="observation">
@@ -2209,78 +2194,25 @@
     <a id="section-dgnrs-main"></a>
     <p>I am a self-funded solo dev and the only insider. There are no VCs, team
       allocations or special shill deals.</p>
-    <p>The protocol has three privileged contracts: the creator-owned <strong>vault</strong>, the
-      <strong>sDGNRS token</strong> (collectively owned by players), and the <strong>GNRUS donation
-        contract</strong>. The vault and sDGNRS each receive similar treatment:
-    </p>
-    <ul>
-      <li>25% of stETH yield each</li>
-      <li>A genesis deity pass (one ticket, 4 entries, per level, with a deity's Degen Rating), whose three daily boons
-        are drawn automatically among ETH Degenerette bettors on its symbol</li>
-      <li>An afKing subscription that buys one luckbox a day from its claimable winnings, then its prepaid afKing
-        balance</li>
-      <li>A one-time coinflip-seeded FLIP position (200,000 FLIP staked daily on game days 2 through 21, minted only as
-        each day's flip
-        survives)</li>
-      <li>Affiliate commissions from unaffiliated players, split 50/50 between the vault and sDGNRS holders
-        (compensation for general marketing)</li>
-      <li>Any funds unclaimed 30 days after GAMEOVER (split 33/33/34% with GNRUS)</li>
-    </ul>
-    <p>Both compete for jackpot prizes on the same terms as any participant with a long-term capital investment.
-      The vault also receives 20% of DGNRS supply, the only liquid (transferable) DGNRS, released 5% at deployment and
-      0.5% per level until complete at level 30 (if the game ends before then, the rest is burned).</p>
-    <p><strong>The rest of what I get</strong></p>
-    <ul>
-      <li><strong>Craps:</strong> 20 free day passes, plus a comp budget that opens at 200 normal day passes (4.96 million
-        FLIP worth) and grows by about 2% of what players bring to craps battles. Comps can only be used for free
-        entries and battle prizes, but any player can get them, including me</li>
-      <li><strong>Loans:</strong> the interest, or the borrower's account if they don't pay, when the Vault makes the loan
-        instead of sDGNRS</li>
-      <li><strong>afKing subscriptions:</strong> the money from selling extra ones, once the 5,000 free ones are gone</li>
-      <li><strong>Unclaimed money, if the game ever ends:</strong> any unused Chainlink funds, half of whatever sDGNRS
-        holders haven't claimed a year after the final jackpot, and anything GNRUS still holds three years after that</li>
-    </ul>
+    <p>I take no cut of any bet, so I get paid as a player and an owner. Besides the Degenesis budget above, my
+      <strong>vault</strong> has its own account in the game. It holds a deity pass, buys luckboxes with its winnings and
+      plays for jackpots on the same terms as everyone else. It also gets a share of the staking yield, a fifth of the
+      DGNRS supply, and commission from players nobody referred. Almost all of it depends on people playing
+      (<a href="#g-creator">everything I get, with exact numbers</a>).</p>
+    <p><strong>sDGNRS</strong> is the players' side of the same deal. It gets the same yield, the same pass and the other
+      half of that commission, and the players own it together. The other four fifths of the supply go to players for
+      playing, with affiliates getting the most (<a href="#section-dgnrs">where it goes</a>). It can't be traded. The only
+      way to cash it in is to burn it for a share of the ETH and FLIP it holds, and even cashing out is a gamble
+      (<a href="#g-sdgnrs-burn">how burning works</a>).</p>
+    <p>sDGNRS is also the lender behind the protocol's one liquidity valve. A player can't sell future tickets, but can
+      borrow against them. The money comes from sDGNRS's own balance, so no prize pool pays for it, and a player who
+      doesn't repay loses the whole account (<a href="#g-loans">loan terms</a>).</p>
     <p><strong>WWXRP (Worthless Wrapped XRP).</strong> WWXRP is a shitcoin that I am the God of and can do anything
       with, including burning your coins at my whim. It is a joke I award to losing bets, meant to satirize
       centralized "crypto" trash like XRP. Its only backing is a daily burn draw worth about 600 FLIP per day, plus a
       century incinerator that awards one player 10% of the FLIP lost on the final day of a losing century BAF, about
       once every 200 levels. A hostile admin could mint unlimited WWXRP and take all of these prizes. Its trust model
       is the opposite of Degenerus Protocol's, and if you buy it you are a moron.</p>
-    <p><strong>sDGNRS</strong> is a net-deflationary token: at each x00 level, only 25% to 75% of the century's burns
-      are re-minted into the player pools. The other 80% is distributed to players <a
-        href="#section-dgnrs">through gameplay</a>:</p>
-    <ul>
-      <li>Affiliates (30% of total supply)</li>
-      <li>Luckbox opens (20%)</li>
-      <li>Degenesis (up to 10%)</li>
-      <li>Whale and deity purchasers (10%)</li>
-      <li>Gameplay rewards (10%)</li>
-    </ul>
-    <p>sDGNRS is soulbound. The only way to realize value is to burn tokens for a
-      pro-rata share of the contract's accumulated ETH and FLIP. The sDGNRS contract also banks
-      high-roller craps day passes at each level transition (5% of the prize pool, priced in FLIP at the current
-      ticket price), which the craps table spends on its daily seat. Even cashing out is a gamble.
-      The ETH owed is priced when the burn's batch closes at the next RNG request, rolled by a VRF multiplier
-      (21%-175%, mean 98%), then paid half to the beneficiary's claimable balance in the Game and half as luckbox
-      rewards. A burn must be worth at least 0.01 ETH, and a luckbox half under 0.01 ETH is forfeited to sDGNRS backing.
-      The FLIP owed must survive two flips and ~double in value twice before becoming liquid.</p>
-    <p>sDGNRS is also the lender behind the protocol's one liquidity valve. Far-future tickets are a player's
-      most illiquid position, paying out only if and when the game reaches their target level. An account can
-      borrow against its tickets at least two levels past a chosen due level and within 100 levels of the live
-      ticket level, up to a quote of 10% of their face two levels ahead, falling to 5% at 20 levels and 2% at 100,
-      minimum 0.05 ETH. sDGNRS lends from its own claimable balance; the vault lends when sDGNRS cannot, if its
-      owner has enabled that fallback. The principal is credited to the borrower's prepaid afKing balance, which
-      funds afKing play or withdraws as ETH, so no prize pool pays for it. More than 20 days into a purchase
-      phase, half the principal arrives instead as tickets at the live level, priced and pooled like a ticket buy,
-      so that half adds to the pools. Repayment costs the principal plus 5% per level used (at least one) and 1%
-      per unused level of the term, all to the lender. At the due level the account's claimable and afKing
-      balances repay the loan if they cover it; otherwise the lender seizes the account. Any deity pass goes with it,
-      and the borrower wallet's sDGNRS is burned. A purchase-timeout ending settles every open
-      loan the same way before its
-      draw (<a href="#section-41">Section 10</a>). Deity holders can borrow.
-      New loans close two days after the last
-      completed day and at any ending trigger. Interest, fees and seized accounts accrue to the lender, which for
-      sDGNRS means all sDGNRS holders over time.</p>
     <p>The result is an emergent collective ownership model: the people who build the protocol accumulate
       non-transferable
       equity in its future revenue, redeemable only by burning their stake. Both creator and sDGNRS holder compensation
@@ -3424,13 +3356,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <h3 id="section-permissionless-execution">4.4 Permissionless Execution</h3>
     <p>The protocol has no operator. Daily game logic (jackpot draws, RNG requests, coinflip resolution,
       level transitions) executes when any player calls the permissionless <code>mineRun()</code> function.
-      The caller receives a FLIP bounty, paid as a coinflip stake credit, for the gas the call burns above its first
-      million: that gas is priced at the block's base fee, capped at 0.5 gwei, times a 0.30x multiplier. Every 30
-      minutes the work waits (counted from the day's reset or the latest RNG request), the cap doubles and the
-      multiplier rises by 0.45x, up to 8 gwei and 2.10x after two hours, so during low-activity periods it
-      eventually exceeds the cost of calling. The bounty doubles for a caller holding an active pass and doubles
-      again for work done while the game is locked awaiting RNG. The bounty requires the caller to have an existing
-      wallet ID, and terminal work pays nothing.</p>
+      The caller receives a FLIP bounty, paid as a coinflip stake credit, for the gas the call burns. The longer the work
+      waits, the bigger the bounty, so during low-activity periods it eventually exceeds the cost of calling (formula in
+      <a href="#g-bounty">Appendix G</a>).</p>
     <p>Permissionless execution still requires one willing transaction sender: the rising bounty is the
       standing incentive to be that sender.
       Anyone can call the function whenever there is protocol work to do.</p>
@@ -3463,9 +3391,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p><strong>Demand contraction.</strong> When entertainment-seeking players leave, the deposit composition shifts:
       a larger share of capital flows to the futurepool rather than the nextpool. Level progression slows because
       the nextpool fills more slowly. But the daily drip, which extracts 4% of the futurepool, fires regardless of level
-      velocity. Of each day's
-      slice, 75% moves to the nextpool, half of it buying tickets for the day's winners and half strengthening the pot
-      for all eventual holders; 23% pays ETH to trait winners and 2% goes to the accumulator. A grinder holding tickets
+      velocity. A grinder holding tickets
       receives their share of
       the drip every day whether the level takes one week or four. Over a slower level, more drip firings
       accumulate before jackpot resolution, so drip's share of total grinder return rises as levels slow down.</p>
@@ -3598,10 +3524,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       quest slots: slot 0 is
       always "ETH purchase" (buy a ticket or luckbox with ETH),
       which is the streak requirement. A second
-      slot rolls a VRF-random bonus quest from the remaining types (coinflip, decimator, luckbox,
-      affiliate, Degenerette, or joining a craps battle), except on three days when it is set: a decimator quest on
-      the day a burn window opens, a foil-pack quest on the day a purchase phase opens, and a FLIP ticket purchase on
-      each level's first jackpot day (except at x00). Each quest pays 100 FLIP. A full quest day advances the streak by 2, adding 0.01
+      slot holds a bonus quest, usually drawn at random from the remaining types (coinflip, decimator, luckbox,
+      affiliate, Degenerette, or joining a craps battle). Each quest pays 100 FLIP. A full quest day advances the streak by 2, adding 0.01
       to
       the rating, and completing a level quest advances it by 5. The bonus quest gives
       players a reason to engage with a different product each day, broadening participation across the protocol's
@@ -4518,7 +4442,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
           only way to become eligible is to hold tickets for the stalling level.</li>
         <li><strong>Final sweep:</strong> 30 days after the payout, unclaimed player balances are forfeited. The
           vault, sDGNRS and GNRUS each take what the game owed them and split the remainder in thirds (see
-          <a href="#section-creator-comp">Section 4.1</a>).
+          <a href="#g-creator">Appendix G</a>).
         </li>
       </ol>
     </div>
@@ -5269,8 +5193,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p>The pool target is a ratchet. Each level's target equals the previous level's final prize pool at transition,
       so within a century each level's nextpool must take in at least as much ETH as the last. After each century level
       the target resets to 40% of the futurepool. Every
-      century level carries an additional floor of a curved multiple of the previous century's achieved pool (2x,
-      tapering to 1.5x above 500k ETH and 1.3x above 1M ETH), so each cycle must also outgrow the one before it. The
+      century level carries an additional floor, a multiple of the previous century's achieved pool, so each cycle must also outgrow the one before it. The
       <a href="#section-extraction">extraction function</a> skims a variable percentage to the futurepool before
       the jackpot distributes, so individual jackpot sizes fluctuate level to level. But the trend is inevitably upward.
       This is an accounting consequence of the ratchet.
@@ -5304,7 +5227,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       new
       population: people who would never buy a luckbox, never grind Degen Rating, never touch DeFi, but will buy a
       single ticket when the jackpot is large enough and the ticket cost is trivial relative to the potential outcome.
-      The contract supports fractional ticket purchases in units of 1/400 of a ticket, with a fixed minimum buy-in
+      The contract supports fractional ticket purchases, with a fixed minimum buy-in
       of 0.0025 ETH that does not rise with ticket prices at higher levels. A casual player does not need to commit to a
       full ticket.
       This population does not exist at small scale. It activates at large scale. There is no precedent for what
@@ -5345,8 +5268,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         A level that takes 10 days to fill completes in 13; one that fills in 2 days completes in 5.</li>
       <li><strong>Turbo</strong> (filled within a day of the purchase phase opening): no last purchase day, no separate
         jackpot phase. A single draw on the next morning's word pays the whole prize pool and the game transitions
-        straight to the next level. The entire cycle completes in 1 day. Decimator levels (x5, other than x95) also
-        pay their jackpot in this single draw, after a normal last purchase day.
+        straight to the next level. The entire cycle completes in 1 day.
       </li>
     </ul>
     <p>This matters for anyone holding future-level tickets. Faster levels mean those tickets reach their payout window
@@ -6317,7 +6239,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <h4 id="section-dgnrs">The sDGNRS Token</h4>
     <p>sDGNRS supply is fixed at deployment apart from a century refill: at each x00 level, 25% to 75% of the tokens
       burned during the century are re-minted into the player pools. 20% of supply is the Vault's allocation (see <a
-        href="#section-creator-comp">Section 4.1</a>), released 5% at deployment and 0.5% per level until complete at
+        href="#g-creator">Appendix G</a>), released 5% at deployment and 0.5% per level until complete at
       level 30; the remaining 80% is distributed to players from pre-allocated pools over time. Distribution sources
       span the full activity surface of the protocol:</p>
     <ul>
@@ -6342,8 +6264,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       affiliates, and the top affiliates in particular receive substantial allocations. They cannot dump tokens on
       a market. Their only path to value is a healthy, active protocol that generates yield and fills prize
       pools.</p>
-    <p>Holders receive 25% of all stETH yield generated by the protocol, plus the returns from the one ticket (4
-      entries) per level that sDGNRS holds as a genesis deity, with a deity's Degen Rating. The sDGNRS contract runs an
+    <p id="g-sdgnrs-burn">The ETH owed for a burn is priced when the burn's batch closes at the next RNG request, rolled by
+      a VRF multiplier (21%-175%, mean 98%), then paid half to the beneficiary's claimable balance in the Game and half as
+      luckbox rewards. The FLIP owed must survive two flips and ~double in value twice before becoming liquid.</p>
+    <p>Holders receive 25% of all stETH yield generated by the protocol, plus whatever sDGNRS wins with its
+      genesis deity pass: virtual jackpot entries that grow with the game, and one ticket per level. The sDGNRS contract
+      runs an
       afKing subscription that buys one luckbox a day from its claimable winnings and then its prepaid afKing balance,
       pausing on any unfunded day, and at each
       level start it spends up to a quarter of its claimable ETH on Whale Passes, in groups of five and at most
@@ -6888,7 +6814,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     the operator's ongoing cut of each wager: traditional operators take 1-10% of every bet forever,
                     state lotteries 40-60%. Degenerus takes zero. No wager, at any level, is ever skimmed. That is
                     what zero-rake means.</p>
-                  <p>The creator is still compensated, and <a href="#section-17">Section 4</a> itemizes
+                  <p>The creator is still compensated, and <a href="#g-creator">Appendix G</a> itemizes
                     exactly how. The main parts are the vault's quarter of one-time Degenesis volume, its 20% of DGNRS, a
                     share of stETH yield on pooled ETH, and a nerfed deity pass through which the vault and sDGNRS
                     contract compete for prizes on the same terms as any long-term player. None of it is a cut of a
@@ -6920,7 +6846,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     extractable profit for optimized players. Access to degens is where the margin lives.</p>
                   <p>Separately: 75% of stETH yield goes to the vault (25%), sDGNRS holders (25%), and the
                     GNRUS donation contract (25%). This is
-                    disclosed in <a href="#section-creator-comp">Section 4.1</a>. The
+                    disclosed in <a href="#g-creator">Appendix G</a>. The
                     remaining 25% accrues in a segregated accumulator (which also receives 2% of each daily futurepool
                     drip, 1% of each completed
                     level's prize pool and a quarter of Degenesis volume), distributed to players at century milestones
@@ -6951,7 +6877,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     with "smart contract risk is the dominant existential threat," states that results are not
                     empirically validated,
                     acknowledges correlated failure modes, and lists four specific ways the system could fail. <a
-                      href="#section-17">Section 4</a> itemizes
+                      href="#section-17">Section 4</a> and <a href="#g-creator">Appendix G</a> itemize
                     creator compensation, including the vault's Degenesis budget.</p>
                   <p>A sales document that tells you the product might kill your money, lists four ways it could
                     fail, calls its own
@@ -7762,8 +7688,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     as cross-subsidy.
                     But these buyers are not trying to optimize EV. They want the biggest single jackpot shot
                     available, which is
-                    exactly what the final draw offers (the remaining prize pool in a single draw, 80% as ETH and 20% as
-                    next-level tickets). The affiliate's
+                    exactly what the final draw offers (the remaining prize pool in a single draw). The affiliate's
                     job is to find
                     entertainment-seeking players and direct them toward the moment with the largest jackpot. The
                     degen wants to swing
@@ -8066,6 +7991,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   recycled), credit the daily ETH quest, the level
                   quest, and the mint streak, and floor the buyer's quest streak at 12.</p>
 
+                <h3 id="g-deity-entries">Deity Pass Jackpot Entries</h3>
+                <p>In each draw a deity pass gets virtual entries in its symbol's buckets: 2% of the bucket on the five
+                  common colors (at least 2 entries), 1% on the two rare colors (at least 1), and a single entry on gold.
+                  Gold Dice 6 gets none, and there are none in the terminal jackpot.</p>
+
                 <h3>Degenerette Payouts</h3>
                 <p>Degenerette scores 4 lanes (symbol + color each). The player picks one symbol, whose lane's
                   color is wild, and the house rolls each lane wild with probability 1/16. Per lane, a symbol match
@@ -8181,6 +8111,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   streak of at least five. Progress accrues while a wallet is ineligible and completes once it
                   qualifies.</p>
 
+                <h3 id="g-bonus-quests">Bonus Quests</h3>
+                <p>The day's second quest is set rather than drawn on three days: a decimator quest on the day a burn
+                  window opens, a foil-pack quest on the day a purchase phase opens, and a FLIP ticket purchase on each
+                  level's first jackpot day (except at x00).</p>
+
                 <h3>Growth Betting Market</h3>
                 <p>A parimutuel market in FLIP on whether pool growth accelerates. Each account may place one bet of
                   1,000 FLIP
@@ -8229,6 +8164,62 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   that cannot pay is removed and forfeits what it had not settled. The Vault and sDGNRS seats pause
                   instead and
                   resume on the first day they can pay.</p>
+
+                <h3 id="g-creator">Creator and sDGNRS Compensation</h3>
+                <p>What the vault and sDGNRS both get:</p>
+                <ul>
+                  <li>25% of stETH yield each</li>
+                  <li>A genesis deity pass: virtual entries in every jackpot draw, up to 2% of its symbol's bucket
+                    (<a href="#g-deity-entries">how they work</a>), so they grow with the game. It also comes with one ticket per level
+                    and a deity's Degen Rating. Its three daily boons are drawn automatically among ETH Degenerette bettors on its
+                    symbol</li>
+                  <li>An afKing subscription that buys one luckbox a day from its claimable winnings, then its prepaid afKing
+                    balance</li>
+                  <li>A one-time coinflip-seeded FLIP position (200,000 FLIP staked daily on game days 2 through 21, minted only as
+                    each day's flip
+                    survives)</li>
+                  <li>Affiliate commissions from unaffiliated players, split 50/50 between the vault and sDGNRS holders
+                    (compensation for general marketing)</li>
+                  <li>Any funds unclaimed 30 days after GAMEOVER (split 33/33/34% with GNRUS)</li>
+                </ul>
+                <p>The vault also receives 20% of DGNRS supply, the only liquid (transferable) DGNRS, released 5% at
+                  deployment and 0.5% per level until complete at level 30 (if the game ends before then, the rest is
+                  burned).</p>
+                <p><strong>The rest of what I get</strong></p>
+                <ul>
+                  <li><strong>Craps:</strong> 20 free day passes, plus a comp budget that opens at 200 normal day passes (4.96 million
+                    FLIP worth) and grows by about 2% of what players bring to craps battles. Comps can only be used for free
+                    entries and battle prizes, but any player can get them, including me</li>
+                  <li><strong>Loans:</strong> the interest, or the borrower's account if they don't pay, when the Vault makes the loan
+                    instead of sDGNRS</li>
+                  <li><strong>afKing subscriptions:</strong> the money from selling extra ones, once the 5,000 free ones are gone</li>
+                  <li><strong>Unclaimed money, if the game ever ends:</strong> any unused Chainlink funds, half of whatever sDGNRS
+                    holders haven't claimed a year after the final jackpot, and anything GNRUS still holds three years after that</li>
+                </ul>
+
+                <h3 id="g-loans">Account Loans</h3>
+                <p>The borrower picks the level when the loan is due and borrows against tickets at least two levels past
+                  it: up to 10% of their face value for the nearest, down to 2% for the furthest. The minimum loan is
+                  0.05 ETH. sDGNRS lends from its own claimable
+                  balance; the vault lends when sDGNRS cannot, if its owner has enabled that fallback. The principal is
+                  credited to the borrower's prepaid afKing balance, which funds afKing play or withdraws as ETH. More
+                  than 20 days into a purchase phase, half the principal arrives instead as tickets at the live level,
+                  priced and pooled like a ticket buy. New loans close two days after the last completed day and at any
+                  ending trigger. Deity holders can borrow.</p>
+                <p>Repayment costs the principal plus 5% per level used (at least one) and 1% per unused level of the
+                  term, all to the lender. At the due level the account's claimable and afKing balances repay the loan if
+                  they cover it; otherwise the lender seizes the account. Any deity pass goes with it, and the borrower
+                  wallet's sDGNRS is burned. A purchase-timeout ending settles every open loan the same way before its draw
+                  (<a href="#section-41">Section 10</a>). Interest, fees and seized accounts go to the lender, which for
+                  sDGNRS means all sDGNRS holders over time.</p>
+
+                <h3 id="g-bounty">Mining Bounty</h3>
+                <p>The bounty pays for the gas a <code>mineRun()</code> call burns above its first million. That gas is
+                  priced at the block's base fee, capped at 0.5 gwei, times a 0.30x multiplier. Every 30 minutes the work
+                  waits (counted from the day's reset or the latest RNG request), the cap doubles and the multiplier rises
+                  by 0.45x, up to 8 gwei and 2.10x after two hours. The bounty doubles for a caller holding an active pass
+                  and doubles again for work done while the game is locked awaiting RNG. The caller needs an existing
+                  wallet ID, and terminal work pays nothing.</p>
                 </div>
                 <div class="theory-cv-sec">
                 <h2 id="appendix-h">Appendix H: If Something Breaks</h2>
