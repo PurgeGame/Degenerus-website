@@ -2717,7 +2717,7 @@
             </g>
 
             <rect x="387" y="276" width="184" height="46" rx="11" fill="#2a2410" stroke="#c9a83e" stroke-width="2.3"
-              data-tip="ETH owed out, the only obligation. Backed 1:1 by ETH plus stETH.">
+              data-tip="ETH that can be withdrawn now. Backed 1:1 by ETH plus stETH.">
               <animate attributeName="stroke"
                 begin="clk.begin+12.7s;clk.begin+18.7s;clk.begin+24.7s;clk.begin+30.7s;clk.begin+36.7s;clk.begin+42.7s;clk.begin+48.7s;clk.begin+54.7s;clk.begin+60.7s;clk.begin+66.7s"
                 dur="0.8s" values="#c9a83e;#f3dd86;#c9a83e" keyTimes="0;0.35;1" />
@@ -3295,8 +3295,9 @@
     <div class="proposition">
       <p>The protocol maintains the solvency relation as a
         contract invariant:</p>
-      <p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><munder><mtext>claimablePool</mtext><mo stretchy="true">⏟</mo></munder><mtext>current obligations</mtext></munder><mtext>  </mtext><mo>≤</mo><mtext>  </mtext><munder><munder><mrow><mtext>ETH balance</mtext><mtext>  </mtext><mo>+</mo><mtext>  </mtext><mtext>stETH balance</mtext></mrow><mo stretchy="true">⏟</mo></munder><mtext>total assets held by contract</mtext></munder></mrow><annotation encoding="application/x-tex">\underbrace{\text{claimablePool}}_{\text{current obligations}} \;\leq\; \underbrace{\text{ETH balance} \;+\;
-        \text{stETH balance}}_{\text{total assets held by contract}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.1647em;vertical-align:-1.4702em;"></span><span class="mord munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-1.6659em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">current obligations</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span class="svg-align" style="top:-2.352em;"><span class="pstrut" style="height:3em;"></span><span class="stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='0.548em' viewBox='0 0 400000 548' preserveAspectRatio='xMinYMin slice'><path d='M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
+      <p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><munder><munder><mrow><mtext>prize pools</mtext><mtext>  </mtext><mo>+</mo><mtext>  </mtext><mtext>claimablePool</mtext></mrow><mo stretchy="true">⏟</mo></munder><mtext>everything it has to cover</mtext></munder></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>≤</mo><mtext>  </mtext><munder><munder><mrow><mtext>ETH balance</mtext><mtext>  </mtext><mo>+</mo><mtext>  </mtext><mtext>stETH balance</mtext></mrow><mo stretchy="true">⏟</mo></munder><mtext>total assets held by contract</mtext></munder></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}\underbrace{\text{prize pools} \;+\; \text{claimablePool}}_{\text{everything it has to cover}} \\[6pt]
+        \leq\; \underbrace{\text{ETH balance} \;+\; \text{stETH balance}}_{\text{total assets held by
+        contract}}\end{gathered}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:5.4982em;vertical-align:-2.4991em;"></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.9991em;"><span style="top:-5.1591em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-1.4715em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">everything it has to cover</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span class="svg-align" style="top:-2.1576em;"><span class="pstrut" style="height:3em;"></span><span class="stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='0.548em' viewBox='0 0 400000 548' preserveAspectRatio='xMinYMin slice'><path d='M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
  35.313 51.3 80.813 93.8 136.5 127.5 55.688 33.7 117.188 55.8 184.5 66.5.688
  0 2 .3 4 1 18.688 2.7 76 4.3 172 5h399450v120H429l-6-1c-124.688-8-235-61.7
 -331-161C60.687 138.7 32.312 99.3 7 54L0 41V6z'/></svg></span><span class="brace-center" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='0.548em' viewBox='0 0 400000 548' preserveAspectRatio='xMidYMin slice'><path d='M199572 214
@@ -3305,7 +3306,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
  11.7-311.7 78.3-403 201-6 8-9.7 12-11 12-.7.7-6.7 1-18 1s-17.3-.3-18-1c-1.3 0
 -5-4-11-12-44.7-59.3-101.3-106.3-170-141s-145.3-54.3-229-60H0V214z'/></svg></span><span class="brace-right" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='0.548em' viewBox='0 0 400000 548' preserveAspectRatio='xMaxYMin slice'><path d='M399994 0l6 6v35l-6 11c-56 104-135.3 181.3-238 232-57.3
  28.7-117 45-179 50H-300V214h399897c43.3-7 81-15 113-26 100.7-33 179.7-91 237
--174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z'/></svg></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">claimablePool</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.648em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4702em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.248em;vertical-align:-1.5535em;"></span><span class="mord munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-1.5826em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">total assets held by contract</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span class="svg-align" style="top:-2.2687em;"><span class="pstrut" style="height:3em;"></span><span class="stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='0.548em' viewBox='0 0 400000 548' preserveAspectRatio='xMinYMin slice'><path d='M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
+-174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z'/></svg></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">prize pools</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">claimablePool</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8424em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.6647em;"><span></span></span></span></span></span></span></span><span style="top:-2.3544em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-1.5826em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">total assets held by contract</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span class="svg-align" style="top:-2.2687em;"><span class="pstrut" style="height:3em;"></span><span class="stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='0.548em' viewBox='0 0 400000 548' preserveAspectRatio='xMinYMin slice'><path d='M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
  35.313 51.3 80.813 93.8 136.5 127.5 55.688 33.7 117.188 55.8 184.5 66.5.688
  0 2 .3 4 1 18.688 2.7 76 4.3 172 5h399450v120H429l-6-1c-124.688-8-235-61.7
 -331-161C60.687 138.7 32.312 99.3 7 54L0 41V6z'/></svg></span><span class="brace-center" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='0.548em' viewBox='0 0 400000 548' preserveAspectRatio='xMidYMin slice'><path d='M199572 214
@@ -3314,44 +3315,31 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
  11.7-311.7 78.3-403 201-6 8-9.7 12-11 12-.7.7-6.7 1-18 1s-17.3-.3-18-1c-1.3 0
 -5-4-11-12-44.7-59.3-101.3-106.3-170-141s-145.3-54.3-229-60H0V214z'/></svg></span><span class="brace-right" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='0.548em' viewBox='0 0 400000 548' preserveAspectRatio='xMaxYMin slice'><path d='M399994 0l6 6v35l-6 11c-56 104-135.3 181.3-238 232-57.3
  28.7-117 45-179 50H-300V214h399897c43.3-7 81-15 113-26 100.7-33 179.7-91 237
--174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z'/></svg></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">ETH balance</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">stETH balance</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7313em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.5535em;"><span></span></span></span></span></span></span></span></span></span></p>
+-174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z'/></svg></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">ETH balance</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">stETH balance</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7313em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.5535em;"><span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.4991em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
       <p><em>Every state transition in the contract preserves this inequality. It
           is an accounting identity enforced by the structure of every function that modifies balances.</em></p>
-      <p><strong>Why it holds:</strong> The contract tracks five ETH pools by name: <code>nextPrizePool</code>,
-        <code>futurePrizePool</code>, <code>currentPrizePool</code>, <code>claimablePool</code>, and
-        <code>yieldAccumulator</code>, plus a pending buffer that holds purchase revenue arriving while the live pools
-        are frozen for a draw. One more is implicit: the yield surplus that has accrued but not yet been
-        distributed, <code>totalBalance</code> minus the tracked pools. Only <code>claimablePool</code> is money the
-        contract owes anyone. The rest are game state with no withdrawal rights attached.
+      <p><strong>Why it holds:</strong> "Prize pools" here means <code>nextPrizePool</code>,
+        <code>futurePrizePool</code>, <code>currentPrizePool</code> and <code>yieldAccumulator</code>, plus a pending
+        buffer that holds purchase revenue arriving while the live pools are frozen for a draw.
+        <code>claimablePool</code> is what can already be withdrawn. Anything the contract holds above that total is
+        yield that hasn't been distributed yet.
       </p>
       <p>Every category of state transition preserves the invariant:</p>
       <ul>
-        <li><strong>Deposits</strong> increase <code>totalBalance</code> and increment prize pools, so the inequality
-          widens. Degenesis orders and prepaid afKing funding instead raise <code>claimablePool</code> by exactly
-          the deposit, which preserves it.
-        </li>
-        <li><strong>Jackpot payouts</strong> move ETH from prize pools into <code>claimablePool</code>.
-          Total balance is unchanged. The inequality is preserved.</li>
-        <li><strong>Claims</strong> decrement both <code>claimablePool</code> and total balance by the same amount.
-          The inequality is preserved.
-        </li>
-        <li><strong>Yield routing</strong> distributes the untracked surplus, after native-ETH VRF funding is taken from
-          it, four ways: 23% to
-          <code>yieldAccumulator</code> (non-obligated), and 23% each to vault, sDGNRS, and the GNRUS donation
-          contract as claimable balances (incrementing <code>claimablePool</code>). The remaining 8% stays untracked
-          as a buffer for the next distribution, so over time each of the four receives a quarter of yield net of VRF
-          funding. The ETH was already in
-          <code>totalBalance</code> before distribution, so the inequality is preserved.
-        </li>
-        <li><strong>Accumulator distributions</strong> at century milestones move 40% of
-          <code>yieldAccumulator</code> into <code>futurePrizePool</code>. From there it follows the
-          normal jackpot payout path. Both sides are non-obligated until winners are credited.
-        </li>
+        <li><strong>Deposits</strong> raise the total balance and either the prize pools or <code>claimablePool</code>
+          by the same amount.</li>
+        <li><strong>Jackpot payouts</strong> move ETH from the prize pools into <code>claimablePool</code>. Neither side
+          changes.</li>
+        <li><strong>Claims</strong> lower <code>claimablePool</code> and the total balance by the same amount.</li>
+        <li><strong>Yield routing</strong> only hands out money above the line: 23% each to
+          <code>yieldAccumulator</code>, the vault, sDGNRS and GNRUS, after VRF funding. The other 8% stays as a buffer
+          for the next distribution, so over time each of the four gets a quarter.</li>
+        <li><strong>Accumulator distributions</strong> at century milestones move 40% of <code>yieldAccumulator</code>
+          into <code>futurePrizePool</code>. Both are prize pools, so nothing changes.</li>
       </ul>
-      <p>No valid transaction sequence can cause <code>claimablePool</code> to exceed total balance.
-        Every inflow widens the margin. Every internal transfer redistributes within it. Every outflow
-        reduces both sides equally. Staking ETH to stETH is a conversion between two equivalent assets, so it has no
-        effect on solvency.</p>
+      <p>No valid transaction sequence can make the prize pools and claimable winnings exceed the total balance. Yield
+        widens the margin. Staking ETH to stETH is a conversion between two equivalent assets, so it has no effect on
+        solvency.</p>
     </div>
     <h3 id="section-permissionless-execution">4.4 Permissionless Execution</h3>
     <p>The protocol has no operator. Daily game logic (jackpot draws, RNG requests, coinflip resolution,
@@ -3359,9 +3347,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       The caller receives a FLIP bounty, paid as a coinflip stake credit, for the gas the call burns. The longer the work
       waits, the bigger the bounty, so during low-activity periods it eventually exceeds the cost of calling (formula in
       <a href="#g-bounty">Appendix G</a>).</p>
-    <p>Permissionless execution still requires one willing transaction sender: the rising bounty is the
-      standing incentive to be that sender.
-      Anyone can call the function whenever there is protocol work to do.</p>
+    <p>Permissionless execution still requires one willing transaction sender, and the rising bounty is the
+      standing incentive to be that sender. It isn't the only one. The same call delivers the day's gambling results, so
+      plenty of players would click it even if there were no bounty.</p>
     <p>The permissionless surface extends to onboarding: anyone can fund a Degenerette bet or coinflip stake
       as a gift for another player, and anyone can fund the VRF subscription with ETH, and a quarter of the donation
       becomes credit to
@@ -3377,7 +3365,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       expected returns regardless of what
       other players do.</p>
     <p>Bankroll constraints change the implementation, not the direction. Forced exit resets streaks to zero, erasing
-      the accumulated Degen Rating contribution that drives future EV, so the sustainable strategy is maximum
+      the accumulated Degen Rating contribution that drives future EV, so the optimal strategy is maximum
       sustainable engagement.
     </p>
     <h3 id="section-21">5.1 The Active Participation Equilibrium</h3>
