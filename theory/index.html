@@ -3420,6 +3420,16 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         all players choose no participation can be an equilibrium if deviation incentives are sufficiently weak.
         However, the inactive equilibrium does not survive perturbation.</p>
     </div>
+    <p><strong>Degenesis.</strong> The game opens with a seven-day sale of Degenesis boxes (<a
+        href="#section-17">Section 4</a>) that never comes back, and the fewer people buy, the better it pays. Each day
+      has a fixed sDGNRS budget that only that day's buyers share, and FLIP awards are biggest when the day's volume is
+      small. With few buyers on the first day, a box pays back about 2.5 times its cost on average in FLIP alone, at
+      level-1 ticket prices (<a href="#g-degenesis-boxes">exact odds in Appendix G</a>). If everyone else sits out, the
+      first buyer has the whole day's sDGNRS budget to themselves. So the more people sit out, the more it pays not
+      to.</p>
+    <p>It also means level 1 doesn't start from zero. Every ETH of boxes takes four ETH of game purchases first, and half
+      of the box money goes to the futurepool and the accumulator. All of that is in before level 1's 30-day clock
+      starts.</p>
     <p><strong>First-mover advantage.</strong> The earliest players start winning prizes every day from the
       moment level 1 opens: the level-1 FLIP draw and seats in the daily jackpot battle. Those prizes are gone by the
       time later entrants arrive. This creates a race-to-deviate
@@ -3430,11 +3440,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       level 1 and 0.08 at level 30. Later players pay more per day while their rating is still low, so they're probably
       playing at a loss until they catch up. What they give up goes to the players who got there first.</p>
     <p><strong>FLIP appreciation subsidy.</strong> Early levels give out FLIP cheaply (tickets cost 0.01 ETH at
-      level 1). If the game reaches even level 10 (0.04 ETH tickets), early FLIP has quadrupled in utility value. By
-      the first century milestone (0.24 ETH), early FLIP is worth 24x its acquisition cost. Degenesis boxes (<a
-        href="#section-17">Section 4</a>), sold in the seven days before the level-1 clock starts, front-load FLIP and
-      sDGNRS
-      to the earliest buyers.
+      level 1). If the game reaches even level 10 (0.04 ETH tickets), early FLIP has quadrupled in utility value. At
+      the first century milestone (0.24 ETH), early FLIP is worth 24x its acquisition cost.
       This makes early participation strictly more attractive than waiting.
     </p>
     <p><strong>Reserve accumulation.</strong> Once any deposits exist, stETH yield accrues regardless of further
@@ -3449,8 +3456,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       levels progress. Their rational response is to actively
       drive progression. The pass system converts a coordination problem (who goes first?) into a paid commitment (pass
       holders go first, and are compensated for doing so).</p>
-    <p><strong>The bootstrap sequence.</strong> These four mechanisms collectively define the bootstrap order. Smart
-      money enters first for FLIP appreciation and positional advantage. They do not need degens present to justify
+    <p><strong>The bootstrap sequence.</strong> These five mechanisms collectively define the bootstrap order. Smart
+      money enters first, for Degenesis boxes, FLIP appreciation and positional advantage. They do not need degens present to justify
       participation. Their deposits build prize
       pools and start firing jackpots. Degens can enter at any point in this sequence. Daily prize pools and luckbox
       draws fire from the first level regardless of scale, and many degens will play regardless of pool size.</p>
@@ -3675,7 +3682,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       } });
     </script>
     <p>The initial levels show the steepest appreciation: FLIP earned at level 1 (when a ticket costs 0.01 ETH) has
-      24x the purchasing power by the first century milestone (where a ticket costs 0.24 ETH). <strong>1,000 FLIP
+      24x the purchasing power at the first century milestone (where a ticket costs 0.24 ETH). <strong>1,000 FLIP
         always buys one ticket; it is the ETH price of that ticket that rises.</strong> Within each subsequent
       100-level cycle, FLIP's utility value increases 6x from x01 to x00. This is a structural appreciation mechanism:
       as long as the game progresses through levels, patient FLIP holders see their tokens' purchasing power increase.
@@ -7892,7 +7899,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   </tbody>
                 </table>
                 <p>The same ladder sizes the Craps day-pass path and the FLIP cards' stake.</p>
-                <p>Degenesis boxes (no cap) resolve per daily cohort on their own table. 50% are a FLIP award: a
+                <p id="g-degenesis-boxes">Degenesis boxes (no cap) resolve per daily cohort on their own table. 50% are a FLIP award: a
                   ladder averaging 400% of the box's ETH, times (21 &minus; n)/16 on Degenesis day n, times
                   (453,600 &minus; s)/432,000 for a box bought s seconds into its day (s capped at 21,600, so up to
                   +5% in the first six hours), times 46/(46 + V) for cohort volume V in ETH, valued at 100,000 FLIP
