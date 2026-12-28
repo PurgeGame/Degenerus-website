@@ -3806,7 +3806,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       fires at milestone levels throughout each 100-level cycle at 10% of the futurepool, and at century milestones
       (x00) at 30%.</p>
     <p>Degen score multiplies every burn's contribution to the stack, from 1.0x at zero activity to 2.0x at the
-      effective cap, and each day a burn waits after the window opens multiplies its weight by 0.9. A high-activity
+      effective cap, and each day a burn waits after the window opens multiplies its weight by 0.9. Waiting always costs you weight, but it shows you how much everybody else has
+      burned, and you can still decide not to play. A high-activity
       player builds up to twice the stack of a zero-activity player burning the same FLIP on the same day, and the
       stack scales the score of their craps run. Both compete for 10% of the futurepool. This makes FLIP's value to any
       individual player hard to
@@ -4290,9 +4291,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         thrive during the same bear market that is supposed to be killing Degenerus.</li>
       <li><strong><a href="#section-41">Terminal arbitrage</a></strong> (rational buying as GAMEOVER approaches).
         Driver:
-        rational capital with blockchain access. The expected value of buying increases as P(GAMEOVER) rises over the
-        course of the stall. Fails only if no actor on the Ethereum network responds to an increasingly attractive
-        trade as the deadline approaches.</li>
+        rational capital with blockchain access. The expected value of buying rises with P(GAMEOVER) and falls with
+        each missed drawing. Fails only if not enough people on the Ethereum network take a +EV
+        trade before the deadline.</li>
     </ol>
     <p>These cluster into three groups with different drivers. Mechanism 1 depends on accumulated capital, not current
       human activity. It operates as long as the smart contract is deployed and Ethereum produces blocks. Mechanisms 2
@@ -4624,13 +4625,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       42's whole 30-day window the offer was public, on-chain and computable: the pools, the target
       and the cohort are contract state anyone can read. When the level died it paid 3.7x face per ticket,
       and about 9.6x on a ticket held from its first day. A final-day buyer needed to put only about 18% on
-      GAMEOVER for the death bet to be +EV, and a day-one buyer needed no belief at all.</p>
+      GAMEOVER for the death bet to be +EV, and a day-one buyer only needed the stall to last, not the game to die.</p>
     <p>Affiliates earn a 15% to 20% commission, paid as FLIP coinflip credits, on every fresh-ETH ticket a referred player buys
       at this level, so
       the people paid to recruit buyers have a standing reason to advertise exactly this arithmetic, and the
       game's death ends their commission stream. In a live market the strike holds only if the whole ETH
       ecosystem passes on a public, advertised bet that paid 3.7x inside a month, unanimously and for the
-      full 30 days, while each holdout is offered rising pay to defect on an anonymous, permissionless sale
+      full 30 days, while each holdout is offered good pay to defect on an anonymous, permissionless sale
       that nobody can detect or punish, and while the holders of passes, future tickets and staked tokens,
       all claims on the game continuing, watch that equity die. The realistic question about a stalled
       level is who leaves that on the table.</p>
@@ -5137,12 +5138,14 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     </p>
     <h3 id="section-41b">10.2 Why GAMEOVER Prevents Itself</h3>
     <p>The preceding math shows that buying tickets during a stall is +EV. Stated as a market claim: a
-      stall is a mispricing, a fixed ticket price under a rising expected payout, and EV hunters arbitrage
+      stall is a mispricing, a fixed ticket price under a higher expected payout, and EV hunters arbitrage
       it away like any other. What is unusual is that the buying which closes the edge is the same buying
       that fills the pool, so closing the mispricing closes the stall. Tickets resolve fast, so the edge
       is short-dated and killing it means buying early; exactly how many tickets that calibration demands
       is a hard question, but the equilibrium admits only two shapes: a standing nonzero flow of early
-      buying, or a zero flow whose edge grows with every stalled day until buying resumes. Zero demand can
+      buying, or a zero flow, where everybody is waiting. Nobody knows a stall will last, because the level could
+      always meet its target the next day. Waiting always costs the drawings you miss, but every day nobody buys,
+      GAMEOVER gets more likely, and you can still decide not to buy at all. Zero demand can
       only ever be a stall of bounded length, never a resting state. This section traces how that incentive
       creates a self-correcting system where multiple independent mechanisms close the gap.</p>
     <p><strong>The grinder pivot.</strong> During normal play, EV maximizers prefer luckbox, which are mostly
