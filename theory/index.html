@@ -3431,7 +3431,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       of the box money goes to the futurepool and the accumulator. All of that is in before level 1's 30-day clock
       starts.</p>
     <p><strong>First-mover advantage.</strong> The earliest players start winning prizes every day from the
-      moment level 1 opens: the level-1 FLIP draw and seats in the daily jackpot battle. Those prizes are gone by the
+      moment level 1 opens: the level-1 FLIP draw and seats in the daily craps battle. Those prizes are gone by the
       time later entrants arrive. This creates a race-to-deviate
       dynamic: knowing the game will eventually start, earlier deviators are structurally advantaged. The rational
       response is to deviate early.</p>
@@ -3493,7 +3493,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       have a strictly positive incentive to help the game reach those levels, whether through their own purchases or by
       recruiting other players who accelerate progression.</p>
     <p>Crucially, future tickets also have <strong>time-value</strong>: they can be drawn for awarded seats in the daily
-      jackpot battle, which come only from holders of tickets one to 99 levels ahead, <em>before</em> their target level
+      craps battle, which come only from holders of tickets one to 99 levels ahead, <em>before</em> their target level
       arrives. Earlier acquisition means more cumulative draws,
       making the time of purchase economically relevant.
     </p>
@@ -3501,7 +3501,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       <p><strong>Observation 5.3</strong> (Future Tickets as Commitment Device). A player holding future tickets has a
         strictly positive incentive to help the game reach those levels. The expected payoff is their share of the
         target level's prize pool (proportional to their ticket count relative to total tickets) plus every daily
-        jackpot-battle seat it draws while waiting.</p>
+        craps-battle seat it draws while waiting.</p>
     </div>
     <p>Future ticket holders are also the class with the most to lose from GAMEOVER. Their tickets become worthless if
       the game dies before reaching their target levels. This exposure creates a natural rescue army: the players most
@@ -3874,7 +3874,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         activates when the others prove insufficient.</p>
     </div>
     <p><strong>(i) Early positioning advantage.</strong> The protocol rewards being early in any level cycle.
-      Daily ETH drip prizes and the daily jackpot battle fire regardless of population size, so fewer
+      Daily ETH drip prizes and the daily craps battle fire regardless of population size, so fewer
       active players means higher win probability per participant. Futurepool drip tickets are awarded to existing
       holders, so players present during a slow period receive equity that latecomers do not. This creates a
       forward-looking incentive: a player who anticipates a stall has <em>more</em> reason to buy before it, not
@@ -3883,7 +3883,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       wait, which is exactly the purchasing activity that delays or prevents the downturn.</p>
     <p>The earliest positions in any level are not day-1 ticket purchases. They are future tickets created by
       luckbox and pass purchases at prior levels, activated before the new level begins. These tickets can draw
-      seats in the daily jackpot battle while still waiting for their level to start. On day 1 of the jackpot phase,
+      seats in the daily craps battle while still waiting for their level to start. On day 1 of the jackpot phase,
       they
       participate in the early-bird jackpot, a 3% futurepool draw available only to pre-existing next-level
       holders. Once their level's purchase phase opens, they accumulate drip income and ETH jackpot
@@ -4741,7 +4741,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       prizes and new tickets to existing holders in proportion to their holdings. Over 30 daily firings, a
       day-1 ticket holder receives &asymp;0.079 ETH in direct prizes and grows their holding from 1 ticket to
       &asymp;2.3 tickets, the growth itself distributive rather than additive to expected value. The daily
-      craps jackpot battle keeps running through a stall, but its FLIP seats are drawn from tickets queued
+      craps battle keeps running through a stall, but its FLIP seats are drawn from tickets queued
       for later levels, so the stalling cohort's income is the drip.</p>
     <p>All of this income is state-independent: received whether GAMEOVER fires or not. The ETH-only EV
       below therefore understates the true return: it leaves out the whale passes the drip pays past 25
@@ -5396,7 +5396,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
           holder accumulates more drip income, more jackpot draws, and more drip-awarded ticket growth than
           a later entrant, at the same price: a pointwise superset of draws. Across levels, the claim is
           conditional on the spend decision: for ETH a player has already decided to deploy, luckbox purchases
-          create future tickets that win seats in the daily jackpot battle
+          create future tickets that win seats in the daily craps battle
           before their target level starts and drip income from day 1 when it does. The earliest possible
           position at any
           level is a future ticket from a prior-level luckbox, not a day-1 ticket purchase.</p>
@@ -5733,8 +5733,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       is paid as ETH prizes to trait-matched ticket holders. This is the primary mechanism by which the futurepool
       contributes to filling the nextpool during a live purchase phase. Level 1 has no drip: its purchase days instead
       pay a FLIP draw worth 0.25% of the 50 ETH bootstrap target to its trait-matched ticket holders.</p>
-    <p><strong>Daily jackpot battle:</strong> One craps jackpot battle runs each day in both phases from the
-      second Degenesis day, seating paid entrants, day-pass holders and awarded seats; Degenesis-day battles award no
+    <p><strong>Daily craps battle:</strong> The main event of the day's six craps battles, called the Jackpot Battle in the
+      app, runs each day in both phases from the second Degenesis day, seating paid entrants, day-pass holders and awarded seats; Degenesis-day battles award no
       seats. Awarded seats go to ticket holders drawn from levels
       +1 to +99, one per 10,000 FLIP of the game's baseline addition (at most 500). The baseline is FLIP worth 0.5% of
       the
@@ -7127,7 +7127,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     operate
                     mechanically: the futurepool drip fires daily, moving ETH into the next prize pool.
                     Jackpot draws
-                    continue daily, paying the drip's ETH to the level's ticket holders, and the daily craps jackpot
+                    continue daily, paying the drip's ETH to the level's ticket holders, and the daily craps
                     battle
                     keeps running. Any player
                     still holding tickets is still receiving jackpot draw entries. The protocol does not
