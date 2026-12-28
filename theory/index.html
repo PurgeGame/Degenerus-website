@@ -1264,7 +1264,7 @@
         effect.</p>
     </div>
     <p>Two pool names recur throughout: tickets fund mostly the current level's prize pool, the
-      <strong>nextpool</strong>, while luckbox fund mostly the reserve for future levels, the
+      <strong>nextpool</strong>, while luckboxes fund mostly the reserve for future levels, the
       <strong>futurepool</strong>.
     </p>
     <table>
@@ -1375,9 +1375,9 @@
       long run.</p>
     <div style="margin:1.5rem 0">
       <canvas id="activity-ev-chart" style="max-height:380px"></canvas>
-      <p style="margin:0.4rem 0 0;font-size:0.82rem;color:#888;display:flex;justify-content:space-between">
+      <p style="margin:0.4rem 0 0;font-size:0.82rem;color:#888;display:flex;flex-wrap:wrap;gap:0.2rem 1.5rem">
         <span><span style="color:#4ade80">&mdash;</span> Luckbox EV multiplier</span>
-        <span>Dashed: pass starting ratings | Dotted: pass + 100 days of both daily quests</span>
+        <span>Dashed: day-one rating with each pass. Dotted: the same pass plus a 100-day streak of both daily quests. The 100 days is an arbitrary example: streaks have no cap, so ratings keep climbing.</span>
       </p>
     </div>
     <script>
@@ -1394,12 +1394,13 @@
           else mu = 1.439 + (a - 5.00) * 0.011 / 295; // reaches the 1.45 cap at score 300
           evs.push(+mu.toFixed(4));
         }
+        // Labels step down away from the middle so no line crosses one, even on a phone.
         var passTiers = [
-          { label: 'No pass', score: 0.00, color: '#888' },
-          { label: 'Lazy pass', score: 0.85, color: '#60a5fa' },
-          { label: 'Whale pass', score: 1.15, color: '#a78bfa' },
-          { label: 'Deity pass', score: 1.55, color: '#fbbf24' }
+          { label: 'Lazy', s: 85, c: '#60a5fa', top: 1.45, streakTop: 1.55 },
+          { label: 'Whale', s: 115, c: '#a78bfa', top: 1.50, streakTop: 1.50 },
+          { label: 'Deity', s: 155, c: '#fbbf24', top: 1.55, streakTop: 1.45 }
         ];
+        var STREAK_DAYS = 100; // example streak: both daily quests, so +0.01 rating a day
         new Chart(document.getElementById('activity-ev-chart'), {
           type: 'line',
           data: {
@@ -1426,6 +1427,7 @@
           },
           options: {
             responsive: true,
+            aspectRatio: window.innerWidth < 600 ? 1.15 : 2,
             plugins: {
               title: {
                 display: true,
@@ -1445,7 +1447,7 @@
             },
             scales: {
               x: {
-                title: { display: true, text: 'Degen Rating', color: '#a0a0c0' },
+                title: { display: true, text: 'Degen Rating (continues past 5.0)', color: '#a0a0c0' },
                 ticks: {
                   color: '#888',
                   autoSkip: true,
@@ -1460,10 +1462,10 @@
               },
               y: {
                 title: { display: true, text: 'EV Multiplier', color: '#a0a0c0' },
-                ticks: { color: '#888' },
+                ticks: { color: '#888', stepSize: 0.1, callback: function (v) { return v > 1.55 ? '' : v.toFixed(1) + 'x'; } },
                 grid: { color: 'rgba(160,160,192,0.1)' },
-                min: 0.85,
-                max: 1.50
+                min: 0.90,
+                max: 1.60
               }
             }
           },
@@ -1471,42 +1473,26 @@
             id: 'passTiers',
             afterDraw: function (chart) {
               var ctx = chart.ctx, xScale = chart.scales.x, yScale = chart.scales.y;
-              var tiers = [
-                { s: 85, label: 'afKing', c: '#60a5fa', quest: 185 },
-                { s: 115, label: 'Whale', c: '#a78bfa', quest: 215 },
-                { s: 155, label: 'Deity', c: '#fbbf24', quest: 255 }
-              ];
-              ctx.save();
-              tiers.forEach(function (t) {
-                var x = xScale.getPixelForValue(t.s);
-                var yTop = (yScale.getPixelForValue(1.30) + yScale.getPixelForValue(yScale.max)) / 2;
-                var yBot = yScale.getPixelForValue(yScale.min);
-                ctx.strokeStyle = t.c;
+              var yBot = yScale.getPixelForValue(yScale.min);
+              function mark(color, s, top, label, dash, align) {
+                var x = xScale.getPixelForValue(s), yTop = yScale.getPixelForValue(top);
+                ctx.strokeStyle = color;
                 ctx.lineWidth = 1;
-                ctx.setLineDash([4, 4]);
+                ctx.setLineDash(dash);
                 ctx.beginPath();
                 ctx.moveTo(x, yTop);
                 ctx.lineTo(x, yBot);
                 ctx.stroke();
                 ctx.setLineDash([]);
-                ctx.fillStyle = t.c;
-                ctx.font = '10px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(t.label, x, yTop - 4);
-                // Pass + 100-day quest streak line
-                var xq = xScale.getPixelForValue(t.quest);
-                if (xq >= xScale.left && xq <= xScale.right) {
-                  ctx.strokeStyle = t.c;
-                  ctx.lineWidth = 1;
-                  ctx.setLineDash([2, 3]);
-                  ctx.beginPath();
-                  ctx.moveTo(xq, yTop);
-                  ctx.lineTo(xq, yBot);
-                  ctx.stroke();
-                  ctx.setLineDash([]);
-                  ctx.fillStyle = t.c;
-                  ctx.fillText(t.label + '+Q', xq, yTop - 4);
-                }
+                ctx.fillStyle = color;
+                ctx.textAlign = align;
+                ctx.fillText(label, x, yTop - 3);
+              }
+              ctx.save();
+              ctx.font = '10px sans-serif';
+              passTiers.forEach(function (t) {
+                mark(t.c, t.s, t.top, t.label, [4, 4], 'right');
+                mark(t.c, t.s + STREAK_DAYS, t.streakTop, t.label + ' + ' + STREAK_DAYS + ' days', [2, 3], 'left');
               });
               ctx.restore();
             }
@@ -1519,7 +1505,7 @@
         gambling with a negative expectation. This is the primary source of revenue for the winners in this
         zero-sum game (which the addition of stETH yield then turns slightly positive-sum).</p>
     </div>
-    <p>There is an equilibrium Degen Rating at which luckbox become +EV. In a world where every player is a GTO
+    <p>There is an equilibrium Degen Rating at which luckboxes become +EV. In a world where every player is a GTO
       (Game Theory Optimal) maximizer and the only system yield is stETH, this breakeven point would be close to the
       maximum rating (since the only surplus is yield). The more entertainment-seeking players brought into the system,
       the more
@@ -1527,7 +1513,7 @@
     <div class="observation" id="obs-absolute-volume">
       <p><strong>Observation 2.1</strong> (Absolute Volume). What matters is the absolute volume of
         degen yield entering the system, not the ratio of player types. A single whale buying 10 ETH of
-        luckbox at low activity contributes more surplus than ten players buying 0.1 ETH each. The grinder population
+        luckboxes at low activity contributes more surplus than ten players buying 0.1 ETH each. The grinder population
         adjusts itself to whatever surplus that volume creates.
         The system's health depends on sustained entertainment demand, not on maintaining a particular
         composition.</p>
@@ -1553,8 +1539,8 @@
       and 10% to the
       <span class="dfn"
         data-def="Long-term reserve pool. Feeds future levels via daily drip, milestone events, and level transitions.">futurepool</span>;
-      luckbox split the opposite way (10% next, 90% future), except from a level's deadline day, when distress mode
-      sends luckbox ETH entirely to the nextpool. The grinder's preferred product (luckbox,
+      luckboxes split the opposite way (10% next, 90% future), except from a level's deadline day, when distress mode
+      sends luckbox ETH entirely to the nextpool. The grinder's preferred product (luckboxes,
       at up to 1.45x EV) funnels their capital into the long-term futurepool rather than the nextpool that
       determines level progression. Grinder dominance does not slow the game down. It over-funds the future while
       degens' ticket purchases drive the levels forward.
@@ -1621,8 +1607,8 @@
       players
       can only extract value through the game's own payout mechanisms, so the pools never shrink from exits. Players who
       stop participating cannot withdraw the ETH they have already spent on positions. Their one source of liquidity is
-      a loan against far-future tickets, funded from the house's own balance, and defaulting on it hands the whole
-      account to the house. Their unrealized returns only materialize if
+      a loan against far-future tickets, funded from sDGNRS's own balance, and defaulting on it hands the whole
+      account to sDGNRS. Their unrealized returns only materialize if
       the game continues, which requires other players' activity. An exiting player can stop depositing,
       which frees up the future returns they would have extracted to those who remain. The
       locked capital is productive: pooled ETH earns stETH yield, funding the positive-sum surplus that the rest of the
@@ -1672,7 +1658,7 @@
       that identifies the return curve tomorrow can buy the curve's floor tomorrow: a pass sets the rating's
       minimum the moment it settles. Everything above the floor accrues at one day per day. The nearest
       thing to acceleration is the activity boon, a bounded jump to the rating's counters that rolls
-      randomly out of luckbox, which fund it from their own prize budget, or arrives from a deity holder
+      randomly out of luckboxes, which fund it from their own prize budget, or arrives from a deity holder
       who rolled one. Chasing boons with capital is possible, but the chase is -<span>$</span>EV volume
       that feeds the pools, the rolls are random, and the top jump is worth weeks of dailies against the
       months the curve demands. Splitting capital
@@ -1691,7 +1677,7 @@
     <h3 id="section-8">2.5 Entertainment Mechanics and Retention</h3>
     <p>Degens stay for the excitement, not the EV. That single fact changes the stability math.</p>
     <p><strong>The active participation equilibrium is more robust than monetary analysis alone suggests.</strong> A
-      degen has multiple ways to play (luckbox, Degenerette cards, ticket purchases, coinflips, the decimator), all
+      degen has multiple ways to play (luckboxes, Degenerette cards, ticket purchases, coinflips, the decimator), all
       -<span>$</span>EV at low Degen Ratings. Under pure monetary utility, this violates individual
       rationality. But degens do not care about <span>$</span>EV, they care about excitement.</p>
     <p>The protocol is designed
@@ -1902,7 +1888,7 @@
       Degen Rating, and irregular ticket purchases.</p>
     <p><strong>Individual rationality check:</strong> The degen participates when the entertainment value exceeds the
       monetary loss. For a degen spending 0.1 ETH on Degenerette at an effective 90% ROI (0.95x paid, about half of it
-      as luckbox worth 0.90x at Degen Rating 0), the expected loss
+      as luckboxes worth 0.90x at Degen Rating 0), the expected loss
       is 0.01 ETH. The required entertainment value is 0.01 ETH-equivalent, the price of a few seconds of genuine
       excitement.</p>
     <p>Low-engagement degens are the <em>primary EV donors</em> to the system, but they are not victims. They are
@@ -1918,11 +1904,11 @@
       toward a legitimate product is, in effect, a public service to their audience.</p>
     <p><strong>Important nuance:</strong> Apart from the rating-scaled bonus tickets on x00 levels, ticket purchases have
       the same EV for all player classes at any given time,
-      but that EV is, under typical circumstances, below the equilibrium return available through luckbox at high
+      but that EV is, under typical circumstances, below the equilibrium return available through luckboxes at high
       Degen Ratings. This means ticket
-      purchases are themselves a source of cross-subsidy: grinders avoid them (preferring luckbox where their
-      rating multiplies returns), while degens buy them freely. The cross-subsidy also flows through luckbox,
-      Degenerette, and the Decimator. The degen who buys luckbox at a low Degen Rating is
+      purchases are themselves a source of cross-subsidy: grinders avoid them (preferring luckboxes where their
+      rating multiplies returns), while degens buy them freely. The cross-subsidy also flows through luckboxes,
+      Degenerette, and the Decimator. The degen who buys luckboxes at a low Degen Rating is
       donating surplus to the pool that high-rating buyers extract from.</p>
     <p><strong>The final-day ticket.</strong> The final draw delivers the biggest jackpot of the level: the entire
       remaining
@@ -1985,7 +1971,7 @@
       grinders but somewhere in between. The hybrid is anyone on this spectrum: a broad category
       spanning from near-degen (plays for fun, likes that winning is possible) to near-grinder (plays to win, likes that
       it's fun). Some play near-optimally with occasional leaks. Others intend to play optimally but are
-      underbankrolled, miss quest days, open luckbox below breakeven Degen Rating, or play Degenerette for
+      underbankrolled, miss quest days, open luckboxes below breakeven Degen Rating, or play Degenerette for
       entertainment when they "should" be waiting. As a population they are probably slightly negative on aggregate, but
       the distribution is wide and many could be winners over meaningful samples.</p>
     <p>Crucially, when a hybrid wins, it feels <em>earned</em>. A lottery winner got lucky. A hybrid who maintained
@@ -2066,7 +2052,7 @@
       contributes capital to the prize pools before the first jackpot phase begins, but their extraction is spread
       across years of
       play. This temporal mismatch makes whales net capital providers at early levels, pushing down the equilibrium
-      breakeven point (Observation 2.1) and making luckbox (and potentially even tickets) +EV at lower Degen Ratings
+      breakeven point (Observation 2.1) and making luckboxes (and potentially even tickets) +EV at lower Degen Ratings
       than they would be without
       whale deposits.</p>
     <h3 id="section-15">3.5 The Affiliate</h3>
@@ -3861,7 +3847,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <div class="observation">
       <p><strong>Observation 7.1</strong> (Attack Surface). Every interaction with the protocol either
         deposits additional ETH into prize pools, burns FLIP supply, claims ETH that was already awarded as a
-        prize, or borrows from the house against an account, which lends from its own balance and leaves the pools
+        prize, or borrows from sDGNRS against an account, which lends from its own balance and leaves the pools
         untouched. An on-chain adversary has two options: participate (which funds the pools
         and strengthens the game) or don't participate (which is indistinguishable from exit). Non-participation is the
         strongest available attack.</p>
@@ -3984,7 +3970,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       holders. Once their level's purchase phase opens, they accumulate drip income and ETH jackpot
       draws without taking any new action.</p>
     <p>This early positioning is a byproduct of luckbox mechanics:
-      luckbox direct 90% of each purchase to the futurepool, so the behavior that creates the most advantaged
+      luckboxes direct 90% of each purchase to the futurepool, so the behavior that creates the most advantaged
       early positions is the same behavior that builds the mechanical defense described in
       <a href="#section-39a">Section 9.2</a>. Any level where luckbox activity occurred in prior cycles already
       has a funded futurepool and a population of pre-positioned holders with locked equity.
@@ -3998,7 +3984,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <div style="margin:1.5rem 0">
       <canvas id="grinder-exit-chart" style="max-height:340px"></canvas>
       <p style="margin:0.4rem 0 0;font-size:0.82rem;color:#888">
-        Simplified model: degens buy tickets (1.0x + 100 FLIP). Grinders buy luckbox at max activity (1.45x).
+        Simplified model: degens buy tickets (1.0x + 100 FLIP). Grinders buy luckboxes at max activity (1.45x).
       </p>
     </div>
     <script>
@@ -4175,7 +4161,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       experience two competing effects: increased per-capita pool share (positive) and reduced progression velocity
       (negative). The net impact depends on the whale's contribution-to-extraction ratio and the time-sensitivity of
       remaining players' positions.</p>
-    <p>A whale with Degen Rating <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>W</mi></msub><mo>=</mo><mn>3.05</mn></mrow><annotation encoding="application/x-tex">a_W = 3.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.05</span></span></span></span> has a protocol multiplier above 1.0 on luckbox, positive-EV
+    <p>A whale with Degen Rating <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>W</mi></msub><mo>=</mo><mn>3.05</mn></mrow><annotation encoding="application/x-tex">a_W = 3.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.05</span></span></span></span> has a protocol multiplier above 1.0 on luckboxes, positive-EV
       Degenerette, and BAF prize eligibility. In a sufficiently funded pool, they extract more than they deposit in
       the long run. When they exit:</p>
     <ol>
@@ -4209,7 +4195,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         target is met instead of paying
         ETH, creating buy pressure that supports the price.</p>
     </div>
-    <p>FLIP ticket purchases cannot complete the ETH-purchase quest that keeps a streak alive, and luckbox cannot be
+    <p>FLIP ticket purchases cannot complete the ETH-purchase quest that keeps a streak alive, and luckboxes cannot be
       bought with FLIP at all,
       so grinders cannot substitute FLIP for their core loop. But the floor does not
       depend on grinders. Degens buy tickets regardless of streak value, and the ones who bother to check
@@ -4500,7 +4486,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       watch their locked value sit idle. Progression slows to mechanical drip speed. The community thins. This is a
       real cost of participation, and I don't minimize it. Temporary illiquidity during a stall is a genuine risk for
       players with large locked positions. The only liquidity for a locked position during a stall is a loan from
-      the house of a few percent of its far-future face, secured by the whole account.</p>
+      sDGNRS of a few percent of its far-future face, secured by the whole account.</p>
     <p>Stalls can happen; markets deviate from equilibrium all the time. The question that matters is whether they can
       deviate far enough, and for long enough, for the game to die. Only if every
       mechanical, rational, entertainment-driven, and competitive force in the system fails simultaneously, for the
@@ -4538,11 +4524,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     </div>
     <p>The terminal jackpot's eligibility rule is the key design choice. Eligible recipients must hold tickets for the
       in-progress level (the one being filled when the game stalled). Direct ticket purchases are the most
-      efficient way to acquire them. Luckbox can also produce stalling-level tickets,
+      efficient way to acquire them. Luckboxes can also produce stalling-level tickets,
       but at significantly fewer tickets per ETH. A player who believes GAMEOVER is likely wants maximum tickets per
       ETH
       and buys directly. A
-      grinder who believes the game continues prefers luckbox for their multiplied returns across future levels.</p>
+      grinder who believes the game continues prefers luckboxes for their multiplied returns across future levels.</p>
     <p>Either way, the mechanism that funds the pool target overlaps heavily with the mechanism that determines
       terminal eligibility. Claiming
       insurance and preventing the insured event are the same action. To enforce this, the contract
@@ -4579,7 +4565,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <h4 id="section-worst-case">The Worst Case, Scripted</h4>
     <p>Consider the most adversarial demand-side scenario the protocol admits. The contract has no
       withdrawal function for the prize pools, and the one liquidity it offers a position, a loan against
-      far-future tickets from the house's own balance, draws on no pool. The only way to force the pools out is the
+      far-future tickets from sDGNRS's own balance, draws on no pool. The only way to force the pools out is the
       terminal
       distribution, and the only way to force that is a buyer strike: nobody buys anything, through every
       level the reserve can rescue on its own, until a death clock finally lapses. Testnet run 68 scripted
@@ -5143,9 +5129,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       GAMEOVER gets more likely, and you can still decide not to buy at all. Zero demand can
       only ever be a stall of bounded length, never a resting state. This section traces how that incentive
       creates a self-correcting system where multiple independent mechanisms close the gap.</p>
-    <p><strong>The grinder pivot.</strong> During normal play, EV maximizers prefer luckbox, which are mostly
+    <p><strong>The grinder pivot.</strong> During normal play, EV maximizers prefer luckboxes, which are mostly
       futurepool-directed. During a stall, tickets provide far more
-      terminal jackpot exposure per ETH than luckbox, and the drip makes day-1 tickets +EV in
+      terminal jackpot exposure per ETH than luckboxes, and the drip makes day-1 tickets +EV in
       the survival state alone. When grinders switch from luckboxes to tickets, their nextpool contribution jumps
       9&times; per ETH spent. The stall is self-correcting: anticipation of it triggers the spending shift that
       ends it. <a href="#appendix-e-grinder">Appendix E.7</a> develops the full comparison across activity levels.</p>
@@ -5160,7 +5146,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p>Terminal arbitrageurs do not need to complete the level by themselves. Future ticket holders have locked
       equity that only pays out if the game continues past their target levels. Once the stall becomes visible enough
       to threaten that equity, they step in and defend it with real current-level purchases. They do not even need to
-      buy tickets: luckbox are +EV for engaged players, and a portion of each luckbox purchase flows into the
+      buy tickets: luckboxes are +EV for engaged players, and a portion of each luckbox purchase flows into the
       nextpool. Future ticket holders can defend their equity while playing a +EV game the entire time. The terminal
       arbitrageurs only need to buy enough to close the gap to the point where this defense activates.</p>
     <p>Account loans (<a href="#section-creator-comp">Section 4.1</a>) offer the doubtful liquidity, and they
@@ -5253,7 +5239,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       equity held
       hostage to it are measurable on-chain at any moment. What the defense is conditional on is someone
       reading them, not on any mechanism.</p>
-    <p><strong>Distress-mode luckbox.</strong> From the deadline day, the last day a level can still be
+    <p><strong>Distress-mode luckboxes.</strong> From the deadline day, the last day a level can still be
       rescued, luckbox purchases switch to 100% nextpool allocation and the tickets they roll receive a 25%
       bonus. With GAMEOVER a day away,
       every luckbox purchase is maximally productive at closing the gap.
@@ -5266,9 +5252,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       additive.</p>
     <p>A pessimist has two instruments, and neither drains a pool. Stalling-level tickets are the only death
       bet, and 90% of each ticket's price lands in the nextpool it bets against; the more certain the bettor,
-      the larger the order and the smaller the gap it leaves. The only liquidity is a loan from the
-      house's own balance against far-future tickets, and a borrower who defaults into the ending hands the account,
-      stalling-level tickets included, to the lender. Doubt funds the gap or pledges the future to the house at a
+      the larger the order and the smaller the gap it leaves. The only liquidity is a loan from
+      sDGNRS's own balance against far-future tickets, and a borrower who defaults into the ending hands the account,
+      stalling-level tickets included, to the lender. Doubt funds the gap or pledges the future to sDGNRS at a
       discount.</p>
     <p>Taken together, the terminal defense mechanisms ensure that the distribution structure itself makes
       termination maximally unlikely.</p>
@@ -5426,7 +5412,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         a level and the terminal paradox somehow fails to attract rational capital, there is still a population
         of players holding illiquid game assets that lose most or all of
         their value if the game ends. These players have a direct financial reason to deposit enough to prevent
-        termination, and distress mode luckbox let them do so cheaply on the final day. The attempt is
+        termination, and distress mode luckboxes let them do so cheaply on the final day. The attempt is
         cheap insurance: a failed rescue converts into terminal-payout claims that repay it at a premium, so
         the only outcome where trying loses is the one where the game was never in danger, and the more
         likely that outcome, the less rescue was needed. The game only dies
@@ -5441,10 +5427,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       early-participation cascade, and reaching a state where termination is even possible requires the
       simultaneous failure of every rational, entertainment-driven, and affiliate-driven mechanism for several
       months.</p>
-    <p><strong>Why the condition is achieved early.</strong> Luckbox direct 90% of every purchase to the
-      futurepool, and luckbox are the rational product for EV maximizers. Grinder
+    <p><strong>Why the condition is achieved early.</strong> Luckboxes direct 90% of every purchase to the
+      futurepool, and luckboxes are the rational product for EV maximizers. Grinder
       activity is overwhelmingly futurepool-directed by
-      construction. A single level where luckbox account for 40% of purchases produces a
+      construction. A single level where luckboxes account for 40% of purchases produces a
       futurepool of ~0.7-1.0x the level target depending on completion speed, after accounting for the
       extraction skim, measured before the next transition drawdown; against the
       smaller opening gap that carryover leaves behind, that already approaches the ~1.9x mechanical
@@ -5473,7 +5459,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <div class="proposition">
       <p>Conditional on the decision to participate, the optimal individual strategy is to maximize
         Degen Rating and deploy planned spend early rather than late. The product split follows player
-        type more than state: luckbox are the highest-EV deployment for engaged players at normal
+        type more than state: luckboxes are the highest-EV deployment for engaged players at normal
         velocity, foil packs the boosted-ticket alternative early in the level, and during a visible
         stall, stalling-level tickets are +EV on their own terms. Every branch funds one of the
         resilience defenses.</p>
@@ -5502,10 +5488,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
           time-value of deploying early against the higher multiplier of deploying later; tickets are
           rating-flat, so the early rule needs no qualification below the crossover.</p>
       </li>
-      <li><strong>At normal velocity, luckbox are the highest-EV deployment for engaged players.</strong>
+      <li><strong>At normal velocity, luckboxes are the highest-EV deployment for engaged players.</strong>
         Against fresh-ETH tickets (1.10x effective, counting the FLIP rebate), the luckbox multiplier
         crosses over at a &asymp; 1.46; around rating 4.00, the ~1.40x return beats every ticket variant in
-        Section 3's comparison table. Luckbox also direct
+        Section 3's comparison table. Luckboxes also direct
         90% of each purchase to the futurepool, funding the mechanical defense that makes level
         completion more certain. The individual optimum and the collective good are the same
         action.</li>
@@ -5515,12 +5501,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       a priority ordering under constraint (Observation 3.2): streak
       maintenance first, then luckbox volume at whatever scale the bankroll sustains. "Early rather
       than late" operates inside that constraint, not against it.</p>
-    <p>The product split is the strategy's least binding branch. For most players tickets and luckbox are
-      not substitutes: degens buy tickets for the draw, engaged players buy luckbox for the multiplier,
+    <p>The product split is the strategy's least binding branch. For most players tickets and luckboxes are
+      not substitutes: degens buy tickets for the draw, engaged players buy luckboxes for the multiplier,
       hybrids buy both, and the two choices couple only through the bankroll and the daily streak mint.
       One margin is piecewise: the luckbox multiplier applies in full to the first 10 ETH of bonus spend per wallet per
       level, tapers to half at 20 ETH and to nothing at 40 ETH, so a wallet spending past the first 10 ETH faces a live
-      product choice again, luckbox at a shrinking premium and then at face
+      product choice again, luckboxes at a shrinking premium and then at face
       value versus the 1.10x ticket, or simply stopping. Every branch of that choice routes to a defense pool,
       so the thesis is indifferent to which one the optimizer picks.
       <a href="#appendix-e-grinder">Appendix E.7</a> quantifies the one case where the comparison binds, a
@@ -5531,7 +5517,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p>The protocol does not care who supplies the tickets. During a visible stall, stalling-level tickets
       are +EV on their own terms (<a href="#section-41">Section 10</a>), so the demand arrives from
       reallocating optimizers, degens drawn by the growing jackpot, and outsiders alike; on the final day,
-      distress-mode luckbox route to the nextpool as well. Either way the spend engages the game, and every
+      distress-mode luckboxes route to the nextpool as well. Either way the spend engages the game, and every
       product's flow lands in one of the defenses. When enough players judge a stall likely to persist, their
       purchases are themselves the mechanism that ends it.</p>
     <p>The only lever any player holds against the game's pace is their own absence; no one can make anyone
@@ -5945,7 +5931,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         </tr>
       </tbody>
     </table>
-    <p>The Degen Rating EV benefit on luckbox applies in full to the first 10 ETH of bonus spend per level per account,
+    <p>The Degen Rating EV benefit on luckboxes applies in full to the first 10 ETH of bonus spend per level per account,
       tapers to half at 20 ETH and to neutral at 40 ETH, and is drawn when the box opens, against the level it opens in.
       Daily afKing boxes draw no allowance. Degen Rating also stratifies
       returns on Degenerette cards (90%-99.9% base ROI) and decimator burns (a 1.0x to 2.0x stack multiplier). The
@@ -6166,7 +6152,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       - <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>0.20</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\kappa_i \in [0, 0.20]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6891em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">κ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.20</span><span class="mclose">]</span></span></span></span> is the curse penalty (0.02 per stack, from a deity's smite or a stale cashout)
       An active 10-level or 100-level pass floors the first two terms at 0.50 and 0.25, a deity pass fixes them
       there, and the rating floors at zero.</p>
-    <p>The Degen Rating maps to a relative EV <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>:</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>300</mn><mo stretchy="false">]</mo><mo>→</mo><mo stretchy="false">[</mo><mn>0.90</mn><mo separator="true">,</mo><mn>1.45</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\mu: [0, 300] \rightarrow [0.90, 1.45]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">300</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.90</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.45</span><span class="mclose">]</span></span></span></span> for luckbox:</p>
+    <p>The Degen Rating maps to a relative EV <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>:</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>300</mn><mo stretchy="false">]</mo><mo>→</mo><mo stretchy="false">[</mo><mn>0.90</mn><mo separator="true">,</mo><mn>1.45</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\mu: [0, 300] \rightarrow [0.90, 1.45]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">300</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.90</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.45</span><span class="mclose">]</span></span></span></span> for luckboxes:</p>
     <p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>0.90</mn><mo>+</mo><mfrac><mi>a</mi><mn>6</mn></mfrac></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mi>a</mi><mo>≤</mo><mn>0.60</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1.00</mn><mo>+</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mn>0.60</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>0.395</mn></mrow><mn>3.40</mn></mfrac></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mn>0.60</mn><mo>&lt;</mo><mi>a</mi><mo>≤</mo><mn>4.00</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1.395</mn><mo>+</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mn>4.00</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>0.044</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mn>4.00</mn><mo>&lt;</mo><mi>a</mi><mo>≤</mo><mn>5.00</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1.439</mn><mo>+</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mn>5.00</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>0.011</mn></mrow><mn>295</mn></mfrac></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mn>5.00</mn><mo>&lt;</mo><mi>a</mi><mo>≤</mo><mn>300</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.45</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mi>a</mi><mo>&gt;</mo><mn>300</mn></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\mu(a) = \begin{cases}
       0.90 + \frac{a}{6} &amp; \text{if } a \leq 0.60 \\
       1.00 + \frac{(a - 0.60) \cdot 0.395}{3.40} &amp; \text{if } 0.60 &lt; a \leq 4.00 \\ 1.395 + (a - 4.00) \cdot 0.044 &amp;
@@ -6175,15 +6161,15 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         \end{cases}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">μ</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:7.204em;vertical-align:-3.352em;"></span><span class="minner"><span class="mopen"><span class="delimsizing mult"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-1.366em;"><span class="pstrut" style="height:3.816em;"></span><span class="delimsizinginner delim-size4"><span>⎩</span></span></span><span style="top:-1.358em;"><span class="pstrut" style="height:3.816em;"></span><span style="height:1.816em;width:0.8889em;"><svg xmlns="http://www.w3.org/2000/svg" width='0.8889em' height='1.816em' style='width:0.8889em' viewBox='0 0 888.89 1816' preserveAspectRatio='xMinYMin'><path d='M384 0 H504 V1816 H384z M384 0 H504 V1816 H384z'/></svg></span></span><span style="top:-3.816em;"><span class="pstrut" style="height:3.816em;"></span><span class="delimsizinginner delim-size4"><span>⎨</span></span></span><span style="top:-4.958em;"><span class="pstrut" style="height:3.816em;"></span><span style="height:1.816em;width:0.8889em;"><svg xmlns="http://www.w3.org/2000/svg" width='0.8889em' height='1.816em' style='width:0.8889em' viewBox='0 0 888.89 1816' preserveAspectRatio='xMinYMin'><path d='M384 0 H504 V1816 H384z M384 0 H504 V1816 H384z'/></svg></span></span><span style="top:-6.766em;"><span class="pstrut" style="height:3.816em;"></span><span class="delimsizinginner delim-size4"><span>⎧</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span></span><span class="mord"><span class="mtable"><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.852em;"><span style="top:-5.854em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord">0.90</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6954em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-4.412em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord">1.00</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3.40</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mathnormal mtight">a</span><span class="mbin mtight">−</span><span class="mord mtight">0.60</span><span class="mclose mtight">)</span><span class="mbin mtight">⋅</span><span class="mord mtight">0.395</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-2.972em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord">1.395</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4.00</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.044</span></span></span><span style="top:-1.53em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord">1.439</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">295</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mathnormal mtight">a</span><span class="mbin mtight">−</span><span class="mord mtight">5.00</span><span class="mclose mtight">)</span><span class="mbin mtight">⋅</span><span class="mord mtight">0.011</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-0.09em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord">1.45</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.352em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:1em;"></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.852em;"><span style="top:-5.854em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord text"><span class="mord">if </span></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">0.60</span></span></span><span style="top:-4.412em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord text"><span class="mord">if </span></span><span class="mord">0.60</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">4.00</span></span></span><span style="top:-2.972em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord text"><span class="mord">if </span></span><span class="mord">4.00</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">5.00</span></span></span><span style="top:-1.53em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord text"><span class="mord">if </span></span><span class="mord">5.00</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">300</span></span></span><span style="top:-0.09em;"><span class="pstrut" style="height:3.01em;"></span><span class="mord"><span class="mord text"><span class="mord">if </span></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">300</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.352em;"><span></span></span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
     <p>And to a Degenerette ROI <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>:</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>300</mn><mo stretchy="false">]</mo><mo>→</mo><mo stretchy="false">[</mo><mn>0.90</mn><mo separator="true">,</mo><mn>0.999</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\rho: [0, 300] \rightarrow [0.90, 0.999]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">300</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.90</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.999</span><span class="mclose">]</span></span></span></span>, mapped piecewise: 0.90 at zero rising
       steeply to ~0.989 at 3.05, ~0.997 at 5.00, then crawling to 0.999 at the effective cap.</p>
-    <p>The key thresholds: at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">a_i = 0.60</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.60</span></span></span></span>, luckbox EV reaches 1.00 (break-even). Above 0.60, luckbox are positive EV.
+    <p>The key thresholds: at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">a_i = 0.60</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.60</span></span></span></span>, luckbox EV reaches 1.00 (break-even). Above 0.60, luckboxes are positive EV.
       The Degenerette curve delivers nearly all of its gain by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>3.05</mn></mrow><annotation encoding="application/x-tex">a_i = 3.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.05</span></span></span></span>, while luckbox EV keeps climbing steeply
       to ~1.40x at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>4.00</mn></mrow><annotation encoding="application/x-tex">a_i = 4.00</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.00</span></span></span></span>, a level reachable only through a sustained quest streak, since that component is
       uncapped. Past their knees both curves flatten, crawling to their 0.999 and 1.45x maxima at the effective cap.</p>
     <p>Note that the Degenerette base ROI understates the effective return
-      for high-activity players in two ways. First, ETH wins above 3x the stake are paid partly as luckbox (2.5x the
+      for high-activity players in two ways. First, ETH wins above 3x the stake are paid partly as luckboxes (2.5x the
       stake in ETH up to a 10x win, a
-      quarter of the payout above that), and luckbox are
-      worth up to 1.45x at high activity, so a player who would buy luckbox anyway receives more than face value on
+      quarter of the payout above that), and luckboxes are
+      worth up to 1.45x at high activity, so a player who would buy luckboxes anyway receives more than face value on
       that
       component. Second, ETH Degenerette bets receive a +5% ETH bonus on high-match outcomes, which is not reflected in
       <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\rho(a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ρ</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span>. Together, these make Degenerette ETH bets individually +EV for high-activity players, not merely
@@ -6386,8 +6372,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p><strong>Vector:</strong> High-activity player places maximum ETH wagers, exploiting near-parity ROI.
       <strong>Analysis:</strong> ETH payouts are hard-capped at 10% of the futurepool per card. The S=9 jackpot is
       astronomically rare. Even at the maximum configured ROI, net extraction per card is marginal. Wins above
-      3&times; the bet pay partly in luckbox (everything above 2.5&times; the bet up to a 10&times; win, 75% of
-      larger wins), which converts extraction into future game participation, and the Degen Rating bonus on luckbox is
+      3&times; the bet pay partly in luckboxes (everything above 2.5&times; the bet up to a 10&times; win, 75% of
+      larger wins), which converts extraction into future game participation, and the Degen Rating bonus on luckboxes is
       full for the first 10 ETH per level per account and gone by 40 ETH.
       Degenerette win boxes draw the same allowance as any other box.
       <strong>Verdict:</strong> Not a threat. Caps and luckbox conversion prevent meaningful pool drain.
@@ -6690,10 +6676,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   the drip is running.</p>
 
                 <h3 id="appendix-e-grinder">E.7 The Grinder Pivot</h3>
-                <p>During normal play, EV maximizers prefer luckbox (up to 1.45&times; at max activity), which
+                <p>During normal play, EV maximizers prefer luckboxes (up to 1.45&times; at max activity), which
                   send 90% of each purchase to the futurepool and only 10% to the nextpool. During a stall,
                   tickets
-                  provide far more terminal jackpot exposure per ETH than luckbox.</p>
+                  provide far more terminal jackpot exposure per ETH than luckboxes.</p>
                 <p>Two comparisons matter: the ex-post bound for a holder already positioned when the stall
                   began, and the decision-node comparison for a player observing a stall in progress. The
                   first is the ceiling: on the opening state of testnet run 68's final level
@@ -6701,7 +6687,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.62</mn><mo>⋅</mo><mi>P</mi><mo stretchy="false">(</mo><mtext>GAMEOVER</mtext><mo stretchy="false">)</mo><mo>+</mo><mn>0.07</mn></mrow><annotation encoding="application/x-tex">0.62 \cdot P(\text{GAMEOVER}) + 0.07</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.62</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">GAMEOVER</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.07</span></span></span></span> ETH of profit per 0.08 ETH ticket, positive at
                   every <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>GAMEOVER</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(\text{GAMEOVER})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">GAMEOVER</span></span><span class="mclose">)</span></span></span></span> including zero, about 1.9 times cost if the level is
                   rescued, above even the max-activity 1.45&times; luckbox. Capturing it requires no foresight,
-                  because day-1 positioning is the default state of an engaged player: prior-level luckbox
+                  because day-1 positioning is the default state of an engaged player: prior-level luckboxes
                   create the position before the level begins.</p>
                 <p>The decision-node comparison governs the pivot. A buyer entering on stall day <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> captures
                   only the remaining drip: their pool share is fixed at purchase, daily prizes decay with the
@@ -6716,7 +6702,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     href="#section-37">Section
                     8.2</a>, which deepens as the stall ages, erodes the luckbox premium and pulls that
                   threshold back toward the outsider threshold. The 1.45&times; applies in full to the first 10 ETH of
-                  luckbox per level and tapers to neutral by 40 ETH, so these thresholds are upper bounds for larger
+                  luckboxes per level and tapers to neutral by 40 ETH, so these thresholds are upper bounds for larger
                   luckbox positions.</p>
                 <p>The face-value figures are conservative
                   for tickets: the
@@ -6749,7 +6735,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                 <p>Degenerette (the symbol-matching slot machine) reaches ~105% total ROI at max Degen
                   Rating, combining a near-neutral base ROI (99.9%) with a flat ETH add-on worth 5 points of return, paid
                   only on the rare S=6 to S=9 outcomes. Since ETH wins above 3&times; the bet resolve partly as
-                  luckbox (all but 2.5&times; the bet up to a 10&times; win, 75% of anything larger) through the
+                  luckboxes (all but 2.5&times; the bet up to a 10&times; win, 75% of anything larger) through the
                   standard luckbox pipeline, Degenerette generates luckbox EV benefit
                   automatically. A natural question is whether Degenerette is a superior entry point
                   to the luckbox system compared to direct luckbox purchases.</p>
@@ -6791,7 +6777,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                 <p>At the literal <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> of this counterfactual the choice of purchase
                   vehicle is roughly a wash for a typical grinder, and any perceptible <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> tips it to tickets
                   (E.7). The coverage gate (E.4) keeps every current-level ticket ETH-funded in exactly the
-                  dangerous states, and streak ETH routed through luckbox still reaches the nextpool through
+                  dangerous states, and streak ETH routed through luckboxes still reaches the nextpool through
                   the drip at roughly half a ticket's efficiency, which is where the upper end of the range
                   comes from. So:</p>
                 <p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>p</mi><mo>∗</mo></msup><mtext>  </mtext><mo>≤</mo><mtext>  </mtext><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mtext>  </mtext><mo>≤</mo><mtext>  </mtext><mi>P</mi><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mtext>fewer than </mtext><mo>∼</mo><mtext> ⁣</mtext><mn>360</mn><mtext>-</mtext><mn>720</mn><mtext> players sustain near-daily ETH purchases across the 30-day window</mtext><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">p^* \;\leq\; \Phi(0) \;\leq\; P\!\left(\text{fewer than } \sim\!360\text{-}720 \text{ players
@@ -6803,7 +6789,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                 <p><strong>The one-way valve.</strong> Realized risk is decreasing in perceived risk, and the
                   reason is structural: there is no withdrawal channel through which fear can drain the prize
                   pools. The valve is one-way with respect to principal: a position can be drawn on early only by a
-                  loan from the house's own balance, so no pool pays it. Accrued winnings are claimable, and a run on
+                  loan from sDGNRS's own balance, so no pool pays it. Accrued winnings are claimable, and a run on
                   them pays out in
                   full, in ETH or in stETH, as covered in Appendix D Attack 4. Fear still cannot touch the
                   prize pools themselves.</p>
@@ -6815,7 +6801,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   an inflow.</p>
                 <p>Fear's remaining expressions are bounded: withholding new spend is the
                   participation premise the scope note concedes, and borrowing against an account
-                  never draws on the pools: the house lends roughly 2-10% of its far-future face from its own balance,
+                  never draws on the pools: sDGNRS lends roughly 2-10% of its far-future face from its own balance,
                   and
                   every ticket stays with the account, or with the lender on default. The worst
                   belief profile is therefore universal complacency (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≡</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p \equiv 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6582em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>), which
@@ -6825,7 +6811,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                 <p><strong>Complacency is self-funding.</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Phi(0)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord">0</span><span class="mclose">)</span></span></span></span> is small for a second, independent
                   reason: perceived <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> is not a passive state. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> and normal velocity, the optimal
                   allocation (<a href="#section-44a">Section 12.2</a>) sends engaged-player spend 90% to the
-                  futurepool (luckbox above the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≈</mo><mn>1.46</mn></mrow><annotation encoding="application/x-tex">a \approx 1.46</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.46</span></span></span></span> crossover) and lower-rating spend 90% to the
+                  futurepool (luckboxes above the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≈</mo><mn>1.46</mn></mrow><annotation encoding="application/x-tex">a \approx 1.46</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.46</span></span></span></span> crossover) and lower-rating spend 90% to the
                   nextpool (tickets below it). Complacent optimal play continuously rebuilds the futurepool
                   ratio that the mechanical defense draws on (<a href="#section-45">Section 12.1</a>: a 40%
                   luckbox share yields ~0.7-1.0x per level before the transition drawdown).</p>
@@ -7296,7 +7282,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     recruit others
                     who pay to join. In Degenerus, affiliate commissions are a side effect of real gameplay
                     spending. Nobody
-                    deposits ETH in order to recruit. They deposit ETH to buy tickets and luckbox, and the
+                    deposits ETH in order to recruit. They deposit ETH to buy tickets and luckboxes, and the
                     affiliate system
                     distributes a portion of the resulting FLIP as referral rewards.</p>
                   <p>The three-tier structure
