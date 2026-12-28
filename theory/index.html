@@ -3783,34 +3783,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       surplus flows to the futurepool, funding the mechanical defenses that fill the inflated next
       target, and the inflated jackpot attracts new players to close any remaining gap.</p>
     <p><strong>Even coercing the creator is futile.</strong> Suppose a state-level adversary compels the creator to
-      destroy the game under threat of force. The creator <em>cannot comply</em>. The contract is immutable and
-      ownerless in the relevant sense: the vault's admin privileges are exercised only through an owner-governance
-      contract, which acts
-      on a proposal backed by more than 50.1% of the live DGVE supply, or directly on the same majority for the vault's
-      own play (<code>playerAction</code> and <code>spendDegenesis</code> only), and cannot reach the prize pools. The
-      only one that touches the game's integrity is proposing
-      emergency VRF recovery, which requires the governance approval described below. The rest is housekeeping that
-      reaches neither the prize pools nor the odds:
-      managing the stETH/ETH ratio (in order to
-      maximize external yield while ensuring claims don't fallback to stETH payments due to an empty ETH balance),
-      RNG retry and timing thresholds, a "thanos" redenomination that
-      divides entry counts from a level at least three ahead while leaving every holder's pot share unchanged,
-      vault fallback lending for account loans, sales of afKing subscription tokens once all 5,000 free ones are minted,
-      ETH recovery from retired VRF subscriptions, custom craps battles, NFT presentation, the charity ballot slate,
-      post-game GNRUS cleanup, and the positions and assets the vault already owns.</p>
-    <p>The vault owner can also grant complimentary craps entries, day passes, and upgrades. The comp budget
-      starts at 4,960,000 FLIP-equivalent (200 normal day passes) and grows by 2% of each completed battle's
-      eligible starting bankroll, roughly half the minimum expected burn. Comps spend that budget at
-      contract-set prices; the allowance cannot be withdrawn as FLIP or ETH. The owner may delegate comp
-      distribution within revocable spending limits, but delegates draw from the same budget.</p>
-    <p>The
-      admin has no
-      power to pause the
-      game, extract funds, modify rules, or trigger GAMEOVER. There is no upgrade proxy. The creator could burn every
-      private key they hold and the game would continue operating identically. GAMEOVER
-      has three triggers: a level that misses its target within 30 days of its purchase phase opening,
-      14 days in which no day is sealed, or a VRF request left unanswered for 14 days. Any player can seal a
-      day and VRF recovery needs sDGNRS holder approval, so coercing the creator can produce none of them.</p>
+      destroy the game under threat of force. The creator <em>cannot comply</em>. The contracts are immutable, and no admin
+      power can take ETH from the prize pools, change the odds, pause the game or end it
+      (<a href="#g-admin">full list of admin powers</a>). The only one that touches the game's integrity is proposing a new
+      VRF coordinator if Chainlink fails, and sDGNRS holders have to approve that. The creator could burn every private key
+      they hold and the game would continue operating identically.</p>
     <p><strong>Chainlink VRF failure.</strong> VRF is the protocol's only external dependency with a recovery
       path. If, and only if, Chainlink stops delivering randomness, the admin can propose a VRF coordinator swap after a
       44-hour stall. Execution requires sDGNRS holder approval exceeding rejection, with a threshold starting at 50%
@@ -8190,6 +8167,33 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   <li><strong>afKing subscriptions:</strong> the money from selling extra ones, once the 5,000 free ones are gone</li>
                   <li><strong>Unclaimed money, if the game ever ends:</strong> any unused Chainlink funds, half of whatever sDGNRS
                     holders haven't claimed a year after the final jackpot, and anything GNRUS still holds three years after that</li>
+                </ul>
+
+                <h3 id="g-admin">Admin Powers</h3>
+                <p>This is everything the admin can do. The list is fixed in the contracts and nothing can be added to it. An
+                  action needs the approval of more than 50.1% of DGVE, the vault's ownership token.</p>
+                <ul>
+                  <li><strong>Randomness:</strong> retry an unanswered Chainlink request once after 20 hours, or propose a new
+                    VRF coordinator after a 44-hour stall, which sDGNRS holders have to approve
+                    (<a href="#section-33">Section 7.1</a>). Set how much luckbox ETH has to be waiting, and how cheap gas has
+                    to be, for an extra draw between the daily ones. Recover ETH from old VRF subscriptions</li>
+                  <li><strong>Staking:</strong> stake the game's idle ETH, never the part set aside to pay claims, and swap ETH for
+                    the game's stETH one for one</li>
+                  <li><strong>Ticket counts, only at a huge scale:</strong> divide everyone's entries by the same number, from a
+                    level at least three ahead. Every holder's share of the pot stays the same</li>
+                  <li><strong>The vault's own money:</strong> play the game with it under the same rules as any player, spend its
+                    Degenesis budget on tickets, luckboxes and whale passes, make account loans when sDGNRS can't, and move the
+                    tokens and NFTs it owns</li>
+                  <li><strong>Craps:</strong> give out free entries, passes, upgrades and battle prizes from the
+                    <a href="#g-creator">comp budget</a>, at the same prices players pay. The budget can't be withdrawn as FLIP or
+                    ETH. Others can be allowed to hand out comps up to a set limit, or to open custom battles</li>
+                  <li><strong>afKing subscription tokens:</strong> mint more to sell once the 5,000 free ones are gone, with room
+                    for 10,000 player subscriptions in total</li>
+                  <li><strong>GNRUS:</strong> edit the charity list, except the first three once they're set. Long after the game ends,
+                    cash holders out to their own wallets and collect what nobody claimed</li>
+                  <li><strong>WWXRP:</strong> anything, including minting as much as I want and burning yours
+                    (<a href="#section-17">Section 4</a>)</li>
+                  <li><strong>Looks:</strong> the art and colors of the NFTs, and the symbol icons until they're locked</li>
                 </ul>
 
                 <h3 id="g-loans">Account Loans</h3>
