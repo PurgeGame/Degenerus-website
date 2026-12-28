@@ -1,5 +1,5 @@
 import { DGN_COLORS, DGN_QUADRANTS, DGN_SYMBOLS, DGN_CARD_IDX, dgnBadgePath, dgnDisplaySymbol, dgnTraitIdToQSC } from '../../app/app/dgn-traits.js';
-import { ACTIVE_TICKET_TRAITS } from './tutorial-state.js?v=85';
+import { ACTIVE_TICKET_TRAITS } from './tutorial-state.js?v=86';
 
 // Regular ticket color widths from DegenerusTraitUtils.weightedColorBucket.
 export const COLOR_WEIGHTS = Object.freeze([64, 64, 64, 32, 16, 8, 6, 2]);
