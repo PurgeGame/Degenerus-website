@@ -1,0 +1,1 @@
+export{s27_closePanelPopup as closePanelPopup,s27_mountPanelPopups as mountPanelPopups,s27_openPanelPopup as openPanelPopup}from"/app/two-widget-hub/cache-9c996ffcec566f5c0a59-tutorial-practice-boot.js";

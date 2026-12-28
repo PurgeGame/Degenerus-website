@@ -1,0 +1,2 @@
+var o=Object.defineProperty;var n=(t,r)=>o(t,"name",{value:r,configurable:!0});let c=0;const s=n(t=>new Promise(r=>{setTimeout(r,t)}),"_wait");async function l(t,r,i){try{return await t()}catch(e){await s(i);try{return await t()}catch{}if(!r)throw e;const a=new URL(r);return a.searchParams.set("load_retry",`${Date.now().toString(36)}-${c+=1}`),import(a.href)}}n(l,"_load");export function lazyModule(t,r=null,{retryMs:i=300}={}){let e=null;return()=>e??=l(t,r,i).catch(a=>{throw e=null,a})}n(lazyModule,"lazyModule");
+//# sourceMappingURL=lazy-import.js.map

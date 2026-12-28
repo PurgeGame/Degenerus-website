@@ -1,0 +1,1 @@
+export{s59_ETH_DISPLAY_SCALE as ETH_DISPLAY_SCALE,s59_formatEth as formatEth,s59_formatEthTruncated as formatEthTruncated,s59_formatFlip as formatFlip,s59_formatWei as formatWei,s59_truncateAddress as truncateAddress}from"/app/two-widget-hub/cache-9c996ffcec566f5c0a59-tutorial-practice-boot.js";

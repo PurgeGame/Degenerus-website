@@ -2,15 +2,18 @@ import {
   ACTIVE_TICKET_TRAITS, TUTORIAL_LEVEL, TUTORIAL_PLAYER, TUTORIAL_STORAGE_KEY, TUTORIAL_STEPS, TUTORIAL_LESSONS,
   TUTORIAL_TICKET_PRICE_ETH, TUTORIAL_COINFLIP_PERCENT, TUTORIAL_STATE_VERSION, applyTutorialEvent, createInitialTutorialState,
   hydrateTutorialState, previousTutorialPage, CENTER_POP, tutorialDrawFixture, tutorialLesson4DrawFixture, tutorialPopQuadrants,
-  tutorialStepOpened, tutorialLesson, tutorialLessonStart, tutorialDay, tutorialMoreLinks, LESSON_2_BOX_COUNT, LESSON_2_RECYCLE_FLIP, LESSON_2_DGN_STAKE_FLIP } from './tutorial-state.js?v=85';
-import { renderBadgeLesson, badgeDetail } from './tutorial-traits.js?v=85';
-import { PASS_PAGES, renderPassPage } from './tutorial-rating.js?v=85';
+  tutorialStepOpened, tutorialLesson, tutorialLessonStart, tutorialDay, tutorialMoreLinks, SILVER_QUADRANT, LESSON_4_WIN_QUADRANT, LESSON_4_EXAMPLE_BETS, cleanCrapsBets, LESSON_2_BOX_COUNT, LESSON_2_RECYCLE_FLIP, LESSON_2_DGN_STAKE_FLIP } from './tutorial-state.js?v=86';
+import { renderBadgeLesson, badgeDetail } from './tutorial-traits.js?v=86';
+import { PASS_PAGES, renderPassPage } from './tutorial-rating.js?v=86';
+import { createControlLockPainter } from './control-locks.js?v=86';
 
-// The published page (/tutorial/) sets these on <html>: how many lessons are open, and the page that
-// serves the practice game. Locally every lesson is open and the game is the app at /app/.
+// The published page (/tutorial/) sets these on <html>: how many lessons are open, whether Play leads
+// to the game yet, and the page that serves the practice game. Locally everything is open and the game
+// is the app at /app/.
 const RELEASED_LESSONS = Number(document.documentElement.dataset.tutorialLessons) || TUTORIAL_LESSONS.length;
-const PREVIEW_RELEASE = RELEASED_LESSONS < TUTORIAL_LESSONS.length;
-const FRAME_URL = (document.documentElement.dataset.tutorialFrame || '/app/') + '?as=0x000000000000000000000000000000000000dead&tutorial=1&feature=degenerette&lesson=85';
+const PLAY_LOCKED = !!document.documentElement.dataset.tutorialLessons && document.documentElement.dataset.tutorialPlay !== 'open';
+const FRAME_URL = (document.documentElement.dataset.tutorialFrame || '/app/') + '?as=0x000000000000000000000000000000000000dead&tutorial=1&feature=degenerette&lesson=86';
+const syncControlLocks = createControlLockPainter();
 const frame = document.querySelector('[data-bind="app-frame"]');
 const outer = name => document.querySelector('[data-bind="' + name + '"]');
 // Closeup pages: Lesson 1's ticket and badges, and Lesson 3's pass and Degen Rating tables.
@@ -27,7 +30,7 @@ const CURRENCY_ICONS = Object.freeze({
 });
 const DGN_QUICK_PLAY = '.site-degenerette-quickplay';
 // Clicks on these pages go through to the production draw board.
-const JACKPOT_STEPS = new Set(['spin', 'bubbles', 'pop-common', 'pop-silver', 'pop-rest', 'l4-spin', 'l4-quadrant', 'l4-center', 'l4-battle']);
+const JACKPOT_STEPS = new Set(['spin', 'bubbles', 'pop-common', 'pop-silver', 'pop-rest', 'l4-spin', 'l4-win', 'l4-gold', 'l4-center', 'l4-battle']);
 const SPIN_STEPS = new Set(['spin', 'l4-spin']);
 const stepAt = id => TUTORIAL_STEPS.findIndex(step => step.id === id);
 // From Lesson 1's quest page on, the cabinet shows the day's draw, not Buy In. Lesson 2
@@ -45,13 +48,29 @@ const PASSES = '[data-dgx-kind="passes"]';
 const PASS_SHOP = '#panel-passes .panel-popup__window';
 const PASS_BUY = '#panel-passes [data-bind="pass-whale-buy"]';
 const PASS_CLOSE = '#panel-passes [data-panel-close]';
+// Lesson 4's ticket section: the desktop rail's TICKETS tab (a phone keeps it on the dock's MORE page),
+// its LEVEL 3 button, and the list of tickets that opens.
+const TICKETS_TAB = '[data-info-tab="tickets"]';
+const MORE_TAB = '[data-mpager-tab="more"]';
+const LEVEL_TAB = 'app-tickets-inventory [data-bind="inv-level-tab"][data-level-offset="0"]';
+const LEVEL_POPUP = '#panel-tickets .panel-popup__window';
+const LEVEL_CLOSE = '#panel-tickets [data-panel-close]';
+// Lesson 4's craps section: the desktop's GAMES button (a phone has CRAPS on its dock), then the bet
+// table and the CHANGE BET button on tomorrow's battles (tutorial-presentation.js paintCraps).
+const GAMES_LINK = '[data-desktop-page-link]';
+const CRAPS_TAB = '[data-mpager-tab="craps"]';
+const CRAPS_SECTION = 'app-craps-entry .craps-entry';
+const CRAPS_SPOTS = 'app-craps-entry [data-craps-bet]';
+const CRAPS_RANDOM = 'app-craps-entry [data-craps-random]';
+const CRAPS_SET = 'app-craps-entry [data-tutorial-craps-set]';
 // The popup's pieces click the desk's own controls, so those clicks must pass too.
 const DESK_LARGE = 'app-decimator-panel [data-bind="dec-box-add-large"]';
 const COIN_FLIP_STEPS = new Set(['coin', 'l4-coin']);
 const BOX_STEPS = new Set(TUTORIAL_STEPS.filter(step => step.box).map(step => step.id));
 // Pages that open a production reveal: each Luckbox, then the order's boon.
 // Each box, and the Degenerette card bought before them, plays in the reveal overlay.
-const REVEAL_STEPS = new Set([...TUTORIAL_STEPS.filter(step => step.box).map(step => step.id), 'l2-dgn-ticket']);
+// Lesson 4's whale pass tickets open there too, as the app's own ticket pack.
+const REVEAL_STEPS = new Set([...TUTORIAL_STEPS.filter(step => step.box).map(step => step.id), 'l2-dgn-ticket', 'l4-pack']);
 const BATTLE_CENTER = DRAW_BOARD + ' [data-bind="center"]';
 // Desktop shows the cabinet with its own face keys; phones show its Buy In
 // face on the dock's BUY page.
@@ -65,9 +84,9 @@ let restoringPage = false;
 let popObserver = null, buyObserver = null, faceRetries = 0;
 let coinAnimating = false, coinTimer = 0;
 const COIN = 'app-daily-flip .df-coin';
-const COIN_STEPS = new Set(['coin', 'complete', 'l4-coin', 'l4-tomorrow', 'l4-complete']);
+const COIN_STEPS = new Set(['coin', 'complete', 'l4-coin']);
 const SKIP_STEPS = new Set(['buy-ticket', 'pack', 'spin', 'pop-common', 'pop-silver', 'pop-rest', 'coin',
-  'l2-buy', 'l2-dgn-buy', 'l3-buy', ...REVEAL_STEPS, 'l4-spin', 'l4-quadrant', 'l4-center', 'l4-battle', 'l4-coin']);
+  'l2-buy', 'l2-dgn-buy', 'l3-buy', ...REVEAL_STEPS, 'l4-tickets', 'l4-spin', 'l4-win', 'l4-gold', 'l4-center', 'l4-battle', 'l4-coin', 'l4-bets']);
 let revealAttempt = 0;
 let scriptedClick = false;
 
@@ -115,7 +134,7 @@ function render(scroll = false) {
   document.body.classList.toggle('is-welcome', welcome);
   // A lesson's ending is framed like its welcome: the game dims behind a centered summary. Endings on a
   // coinflip result keep pointing at the bet that won or lost instead.
-  document.body.classList.toggle('is-finale', complete && step.action === 'next-lesson' && !COIN_STEPS.has(step.id));
+  document.body.classList.toggle('is-finale', complete && ['next-lesson', 'finish'].includes(step.action) && !COIN_STEPS.has(step.id));
   document.body.classList.toggle('is-badges', BADGE_STEPS.has(step.id));
   // Closeup pages (the ticket and its badges) hide the game's own menus (tutorial-frame.css).
   frameDocument?.documentElement.classList.toggle('tutorial-closeup', BADGE_STEPS.has(step.id));
@@ -129,18 +148,18 @@ function render(scroll = false) {
   // A lesson's last page continues to the next; Play stays one click away.
   outer('coach-play').hidden = !(complete && step.action === 'next-lesson');
   // Before the game opens, Play is greyed out.
-  outer('coach-play').disabled = PREVIEW_RELEASE;
-  if (PREVIEW_RELEASE) outer('coach-play').title = 'Coming soon';
+  outer('coach-play').disabled = PLAY_LOCKED;
+  if (PLAY_LOCKED) outer('coach-play').title = 'Coming soon';
   // Pack and pop pages teach the action first: sealed copy until it is done.
   const sealed = !!step.sealedTitle && !reviewingPage() && !tutorialStepOpened(state);
   // The unopened ticket pack is ringed until it is clicked (tutorial-frame.css).
-  frameDocument?.documentElement.classList.toggle('tutorial-pack-sealed', step.id === 'pack' && sealed);
+  frameDocument?.documentElement.classList.toggle('tutorial-pack-sealed', (step.id === 'pack' || step.id === 'l4-pack') && sealed);
   // The battle's result waits until its replay finishes.
   const playing = step.playingTitle && state.battleOpened && !reviewingPage() && battleTableOpen() && !battleFinished();
   // The luckbox purchase and the Degenerette card speak to whichever control is next.
-  const phaseKey = step.id === 'l2-buy' ? boxBuyPhase() : step.id === 'l3-buy' ? passBuyPhase() : DGN_GUIDES[step.id] ? degenPhase() : null;
+  const phaseKey = step.id === 'l2-buy' ? boxBuyPhase() : step.id === 'l3-buy' ? passBuyPhase() : step.id === 'l4-tickets' ? ticketPhase() : step.id === 'l4-bets' ? crapsPhase() : DGN_GUIDES[step.id] ? degenPhase() : null;
   const phase = step.phases && !reviewingPage() && frameReady
-    ? (DGN_GUIDES[step.id] ? degenPhaseText(step, phaseKey) : step.phases[phaseKey]) : null;
+    ? (DGN_GUIDES[step.id] ? degenPhaseText(step, phaseKey) : step.id === 'l4-bets' ? crapsPhaseText(step, phaseKey) : step.phases[phaseKey]) : null;
   setCoachText('coach-title', phase ? phase.title : sealed ? step.sealedTitle : playing ? step.playingTitle : step.title);
   outer('coach-title').hidden = welcome;
   setCoachText('coach-copy', phase ? phase.copy.replace('{count}', String(Math.min(largeBoxCount(), LESSON_2_BOX_COUNT)))
@@ -152,7 +171,7 @@ function render(scroll = false) {
   const cta = outer('coach-cta');
   // A page still waiting on its own action (buy, open, spin, pop, flip) still offers Next:
   // it does that action for the player and shows its result, as if they had done it.
-  const skip = !reviewingPage() && SKIP_STEPS.has(step.id) && (!step.action || sealed);
+  const skip = !reviewingPage() && SKIP_STEPS.has(step.id) && (!step.action || sealed || phaseKey === 'save');
   cta.disabled = (!step.action && !reviewingPage() && !skip) || !frameReady || restoringPage;
   cta.dataset.action = reviewingPage() ? 'next-page' : skip ? 'skip' : step.action || '';
   cta.textContent = skip ? 'Next' : step.cta || 'Continue';
@@ -161,15 +180,16 @@ function render(scroll = false) {
   cta.classList.toggle('is-loading', loading);
   if (loading) cta.textContent = 'Loading the game…';
   outer('coach-step').disabled = !frameReady;
-  // The last released lesson's ending names the next lesson, greyed out until it is released.
-  const lockedLesson = nextLessonLocked();
-  cta.classList.toggle('is-coming-soon', lockedLesson);
-  if (lockedLesson) { cta.disabled = true; cta.textContent = 'Lesson ' + (step.lesson + 1) + ': Coming soon'; }
+  // The last released lesson's ending names what comes next (the next lesson, or the game), greyed
+  // out until it is open.
+  const lockedEnding = nextLessonLocked() ? 'Lesson ' + (step.lesson + 1) : step.action === 'finish' && PLAY_LOCKED ? 'Play' : '';
+  cta.classList.toggle('is-coming-soon', !!lockedEnding);
+  if (lockedEnding) { cta.disabled = true; cta.textContent = lockedEnding + ': Coming soon'; }
   // A held Degenerette draw plays on Next.
   if (drawHold && DGN_GUIDES[step.id] && !reviewingPage()) {
     cta.disabled = false; cta.dataset.action = 'release-draw'; cta.textContent = 'Next';
   } else if (drawHold || drawHoldObserver) releaseDraw();
-  const nextLabel = lockedLesson || loading ? cta.textContent : step.cta || (reviewingPage() ? 'Next tutorial page' : 'Complete the highlighted action to continue');
+  const nextLabel = lockedEnding || loading ? cta.textContent : step.cta || (reviewingPage() ? 'Next tutorial page' : 'Complete the highlighted action to continue');
   cta.setAttribute('aria-label', nextLabel);
   cta.title = nextLabel;
   outer('coach-back').disabled = !frameReady || restoringPage || previousTutorialPage(state) == null;
@@ -254,30 +274,36 @@ function syncCoachHeight() {
 }
 
 async function onFrameLoad() {
+  const doc = frame.contentDocument;
+  if (!doc || !doc.URL.includes('tutorial=1') || doc.readyState === 'loading' || !doc.body || doc.__tutorialAttached) return;
+  doc.__tutorialAttached = true;
   const generation = ++loadGeneration;
   try {
-    frameDocument = frame.contentDocument; frameWindow = frame.contentWindow;
-    if (!frameDocument || frameDocument.location.href === 'about:blank') return;
+    frameDocument = doc; frameWindow = frame.contentWindow;
     frameDocument.documentElement.setAttribute('data-degenerus-tutorial', '');
     // Hiding the first-visit dialog with CSS leaves its body scroll lock active.
     // Removal also cancels a pending show timer, including in cached app code.
     frameDocument.querySelector('app-onboarding')?.remove();
-    const style = frameDocument.createElement('link');
-    style.rel = 'stylesheet'; style.href = '/learn/tutorial/tutorial-frame.css?v=85';
-    frameDocument.head.appendChild(style);
-    const traitStyle = frameDocument.createElement('link');
-    traitStyle.rel = 'stylesheet'; traitStyle.href = '/learn/tutorial/tutorial-traits.css?v=85';
-    frameDocument.head.appendChild(traitStyle);
+    if (!frameDocument.querySelector('link[href^="/learn/tutorial/tutorial-frame.css"]')) {
+      const style = frameDocument.createElement('link');
+      style.rel = 'stylesheet'; style.href = '/learn/tutorial/tutorial-frame.css?v=86';
+      frameDocument.head.appendChild(style);
+    }
+    if (!frameDocument.querySelector('link[href^="/learn/tutorial/tutorial-traits.css"]')) {
+      const traitStyle = frameDocument.createElement('link');
+      traitStyle.rel = 'stylesheet'; traitStyle.href = '/learn/tutorial/tutorial-traits.css?v=86';
+      frameDocument.head.appendChild(traitStyle);
+    }
     frameDocument.body.appendChild(frameDocument.importNode(outer('badges'), true));
     // The published practice page carries the bridge itself, so it loads alongside the game.
-    if (!frameDocument.querySelector('script[src^="/learn/tutorial/tutorial-frame.js"]')) {
+    if (!frameWindow.__DEGENERUS_TUTORIAL_REVEAL__ && !frameDocument.querySelector('script[data-tutorial-bridge], script[src^="/learn/tutorial/tutorial-frame.js"]')) {
       const bridgeScript = frameDocument.createElement('script');
-      bridgeScript.type = 'module'; bridgeScript.src = '/learn/tutorial/tutorial-frame.js?v=85';
+      bridgeScript.type = 'module'; bridgeScript.src = '/learn/tutorial/tutorial-frame.js?v=86';
       frameDocument.head.appendChild(bridgeScript);
     }
     const purchaseReady = () => frameQuery(QUICK_BUY);
-    for (let i = 0; i < 300 && !(frameWindow.__DEGENERUS_TUTORIAL_REVEAL__ && purchaseReady()); i++) {
-      await new Promise(resolve => setTimeout(resolve, 100));
+    for (let i = 0; i < 1875 && !(frameWindow.__DEGENERUS_TUTORIAL_REVEAL__ && purchaseReady()); i++) {
+      await new Promise(resolve => setTimeout(resolve, 16));
       if (generation !== loadGeneration) return;
     }
     if (!frameWindow.__DEGENERUS_TUTORIAL_REVEAL__ || !purchaseReady()) throw Error('The game components did not load.');
@@ -296,6 +322,10 @@ async function onFrameLoad() {
     }
     frameWindow.addEventListener('scroll', updateSpotlight, { passive: true });
     frameDocument.addEventListener('scroll', updateSpotlight, true);
+    frameDocument.addEventListener('degenerus:tutorial-craps-ready', () => { if (currentStep().id === 'l4-bets') render(); });
+    frameDocument.addEventListener('degenerus:tutorial-panel-painted', () => {
+      if (frameReady && !restoringPage) { paintQuestToast(); paintControlLocks(); updateSpotlight(); }
+    });
     frameDocument.addEventListener('degenerus:pack-reveal-complete', event => {
       if (String(event.detail?.address).toLowerCase() === TUTORIAL_PLAYER) revealCompleted = true;
     });
@@ -319,7 +349,7 @@ async function onFrameLoad() {
         const tile = quadrant === CENTER_POP ? board.querySelector('[data-bind="center"]') : board.querySelectorAll('.replay-tq')[quadrant];
         const shown = quadrant === CENTER_POP ? tile?.classList.contains('revealed') : tile?.classList.contains('q-result-revealed');
         if (shown && !tile.querySelector('.replay-bubble-trigger')) {
-          const winner = tutorialLesson(state) === 1 && quadrant === 2;
+          const winner = quadrant === (tutorialLesson(state) === 1 ? SILVER_QUADRANT : LESSON_4_WIN_QUADRANT);
           dispatch('pop', { quadrant });
           tone(winner ? 'reveal' : 'tap');
         }
@@ -340,6 +370,10 @@ async function onFrameLoad() {
     if (buyBoard) buyObserver.observe(buyBoard, { subtree: true, childList: true });
     // Reload the exact visited page, including its spun board and popped bubbles.
     restoringPage = true;
+    if (currentStep().id !== 'welcome') {
+      await frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.ensureStep?.(currentStep().id, currentStep().lesson);
+      if (generation !== loadGeneration) return;
+    }
     await restoreDrawBoard();
     if (generation !== loadGeneration) return;
     restoringPage = false;
@@ -347,9 +381,8 @@ async function onFrameLoad() {
     render(true);
     outer('loading').classList.add('is-ready');
     window.dispatchEvent(new Event('degenerus:tutorial-ready'));
-    // The page the player opened is up: the game now loads its other panels in the background.
+    // Allow future on-demand section/popup clicks without triggering the 25-panel IDLE_MODULES flood.
     frameWindow.__DEGENERUS_TUTORIAL_READY__ = true;
-    frameWindow.dispatchEvent(new Event('degenerus:tutorial-ready'));
     frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.setSound?.(state.sound);
   } catch (error) {
     if (generation !== loadGeneration) return;
@@ -400,7 +433,7 @@ function paintCabinet() {
   const face = onDrawFace() ? 'draw' : 'buy';
   const machine = frameQuery('.jackpot-hero__machine');
   // Quest pages show the quest cards: on a phone they are the dock's QUESTS page.
-  const page = COIN_STEPS.has(currentStep().id) ? 'flip' : QUEST_STEPS.has(currentStep().id) || currentStep().id === 'l3-rating' ? 'quests' : face;
+  const page = COIN_STEPS.has(currentStep().id) ? 'flip' : QUEST_STEPS.has(currentStep().id) || currentStep().id === 'l3-rating' ? 'quests' : ticketsWanted() ? 'more' : crapsWanted() ? 'craps' : face;
   const control = cabinetLayout()
     ? machine && machine.dataset.hubFace !== face && frameQuery('[data-cabinet-view="' + face + '"]')
     : frameDocument.body.dataset.mobilePage !== page && frameQuery('[data-mpager-tab="' + page + '"]');
@@ -414,6 +447,12 @@ function paintCabinet() {
     const stuck = cabinetLayout() ? machine?.dataset.hubFace !== face : frameDocument.body.dataset.mobilePage !== page;
     if (stuck && faceRetries++ < 40) setTimeout(() => { if (frameReady) paintCabinet(); }, 100);
     else if (!stuck) faceRetries = 0;
+  }
+  // The desktop keeps craps on its second page.
+  const section = crapsWanted() ? 'games' : 'daily';
+  if (cabinetLayout() && frameDocument.body.dataset.desktopPage !== section) {
+    scriptedClick = true;
+    try { frameQuery(GAMES_LINK)?.click(); } finally { scriptedClick = false; }
   }
   // A late live quote (or a remounted button) must not replace the practice price.
   const holder = frameQuery('ticket-quick-buy');
@@ -451,12 +490,13 @@ function paintCabinet() {
       attributes: true, attributeFilter: ['disabled'] });
     hold();
   }
-  // The desktop bottom rail stays on QUESTS: a tab click holds it there instead of rotating.
-  const questsTab = frameQuery('[data-info-tab="quests"]');
-  if (questsTab && !questsTab.hidden
-    && (frameDocument.body.dataset.desktopInfo !== 'quests' || !('tutorialHeld' in questsTab.dataset))) {
+  // The desktop bottom rail stays on QUESTS (TICKETS while Lesson 4 shows them): a tab click holds it
+  // there instead of rotating.
+  const railName = ticketsWanted() ? 'tickets' : 'quests', railTab = frameQuery('[data-info-tab="' + railName + '"]');
+  if (railTab && !railTab.hidden
+    && (frameDocument.body.dataset.desktopInfo !== railName || !('tutorialHeld' in railTab.dataset))) {
     scriptedClick = true;
-    try { questsTab.click(); questsTab.dataset.tutorialHeld = ''; } finally { scriptedClick = false; }
+    try { railTab.click(); railTab.dataset.tutorialHeld = ''; } finally { scriptedClick = false; }
   }
   holdReadout(frameQuery('.site-level-display'), String(TUTORIAL_LEVEL), { showBlank: true, label: 'Level ' + TUTORIAL_LEVEL });
   const score = Math.round(state.degenScore);
@@ -481,6 +521,10 @@ function allowedSelectorsForStep(id) {
   if (id === 'l4-coin') return coinAnimating || state.coinLost ? [] : [COIN, 'app-daily-flip [data-bind="df-reveal-hint"]'];
   if (id === 'l2-buy') return boxBuySelectors();
   if (id === 'l3-buy') return passBuySelectors();
+  if (id === 'l4-tickets') return [ticketControl()];
+  if (id === 'l4-level') return [LEVEL_CLOSE];
+  if (id === 'l4-bets') return !crapsWanted() ? [cabinetLayout() ? GAMES_LINK : CRAPS_TAB] : crapsPlacing ? []
+    : crapsPhase() === 'save' ? [CRAPS_SPOTS, CRAPS_RANDOM, CRAPS_SET] : [CRAPS_SPOTS, CRAPS_RANDOM];
   // The battle opens from the craps dice in the center, or the cabinet's battle key.
   if (id === 'l4-battle') return state.battleOpened || battleOpening ? [] : [BATTLE_CENTER, SPIN_BUTTON];
   // Any remaining bubble of the draw pops from the bubble-color page or any pop page.
@@ -547,31 +591,7 @@ function paintQuestToast() {
   toast.classList.toggle('tutorial-held', show);
 }
 function paintControlLocks() {
-  const table = battleTableOpen();
-  frameDocument.querySelectorAll('button,input,select,textarea,a,[tabindex]').forEach(control => {
-    if (control.closest('reveal-overlay')) return;
-    // The open battle table is the production replay: its own controls stay live.
-    if (table && control.closest('app-craps-table')) {
-      if (control.classList.contains('tutorial-locked')) {
-        control.classList.remove('tutorial-locked'); control.removeAttribute('aria-disabled'); control.tabIndex = 0;
-      }
-      return;
-    }
-    control.classList.add('tutorial-locked'); control.classList.remove('tutorial-enabled');
-    control.tabIndex = -1; control.setAttribute('aria-disabled', 'true');
-  });
-  for (const selector of allowedSelectorsForStep(currentStep().id)) {
-    frameDocument.querySelectorAll(selector).forEach(control => {
-      control.classList.remove('tutorial-locked'); control.classList.add('tutorial-enabled');
-      control.removeAttribute('disabled'); control.disabled = false;
-      control.removeAttribute('data-write-locked'); control.removeAttribute('aria-disabled');
-      control.tabIndex = 0;
-      // A focusable tile around it (a revealed quadrant) must not read as disabled either.
-      for (let host = control.parentElement?.closest('.tutorial-locked'); host; host = host.parentElement?.closest('.tutorial-locked')) {
-        host.classList.remove('tutorial-locked'); host.removeAttribute('aria-disabled');
-      }
-    });
-  }
+  syncControlLocks(frameDocument, allowedSelectorsForStep(currentStep().id), { tableOpen: battleTableOpen() });
 }
 // ---- Lessons 2 to 4: the Luckbox purchase, the box reveals and the battle ----------------
 let battleOpening = false, activeRevealKey = null, watchTimer = 0, watchKey = '';
@@ -668,8 +688,9 @@ function closePassShop() {
   scriptedClick = true;
   try { frameQuery(PASS_CLOSE)?.click(); } finally { scriptedClick = false; }
 }
-function advancePassBuy() {
+async function advancePassBuy() {
   if (passBuyPhase() === 'confirm') { buyPass(); return; }
+  await frameWindow?.__DEGENERUS_TUTORIAL_REVEAL__?.ensureStep?.(currentStep().id, currentStep().lesson);
   scriptedClick = true;
   try { frameQuery(PASSES)?.click(); } finally { scriptedClick = false; }
   render();
@@ -678,6 +699,82 @@ function buyPass() {
   if (!passBuyPhase()) return;
   closePassShop();
   dispatch('buy-pass'); tone('reveal');
+}
+// Lesson 4's ticket section, one control at a time: its tab, then LEVEL 3. The level's tickets open on
+// the page after, however the player gets there.
+let ticketsShown = false;
+function ticketsWanted() { return currentStep().id === 'l4-level' || (currentStep().id === 'l4-tickets' && ticketsShown); }
+function ticketPhase() { return ticketsShown ? 'level' : cabinetLayout() ? 'open' : 'openPhone'; }
+function ticketControl() { return ticketsShown ? LEVEL_TAB : cabinetLayout() ? TICKETS_TAB : MORE_TAB; }
+function advanceTickets() {
+  if (ticketsShown) { dispatch('open-level'); tone('tap'); return; }
+  ticketsShown = true; tone('tap');
+  lastScrolledStep = null; render(true);
+}
+let levelPopupTimer = 0;
+function syncLevelPopup() {
+  if (currentStep().id !== 'l4-tickets') ticketsShown = false;
+  clearTimeout(levelPopupTimer);
+  const want = currentStep().id === 'l4-level' && !restoringPage, open = visible(frameQuery(LEVEL_POPUP));
+  if (want === open) return;
+  const control = frameQuery(want ? LEVEL_TAB : LEVEL_CLOSE);
+  scriptedClick = true;
+  try { control?.click(); } finally { scriptedClick = false; }
+  // The section can still be loading when the page opens on it (a reload, or a jump from the menu).
+  if (want && !visible(frameQuery(LEVEL_POPUP))) levelPopupTimer = setTimeout(() => { if (frameReady) applyFramePresentation(); }, 150);
+}
+// Lesson 4's bets: the craps section, then the bet table, where every change needs CHANGE BET.
+let crapsShown = false, crapsPlacing = false, crapsSynced = false;
+function crapsWanted() { return currentStep().id === 'l4-bets' && (crapsShown || state.betsSet); }
+function crapsBoard() {
+  return cleanCrapsBets([...frameDocument.querySelectorAll(CRAPS_SPOTS)]
+    .flatMap(spot => Array(Number(spot.dataset.count) || 0).fill(spot.dataset.crapsBet)));
+}
+function crapsPhase() {
+  if (!crapsWanted()) return cabinetLayout() ? 'open' : 'openPhone';
+  // Saved bets show as saved while the game loads and until the table has its chips back.
+  if (!crapsSynced) return state.betsSet ? 'done' : 'place';
+  const board = crapsBoard();
+  if (state.betsSet && board.join() === state.crapsBets.join()) return 'done';
+  return board.length || state.betsSet ? 'save' : 'place';
+}
+function crapsPhaseText(step, phase) {
+  if (phase === 'done') return { title: step.title, copy: step.copy };
+  const placed = crapsBoard().length;
+  return { title: step.phases[phase].title, copy: step.phases[phase].copy.replace('{placed}', String(placed)).replace('{random}', String(10 - placed))
+    .replace('{hot}', frameQuery('app-craps-entry [data-bind="craps-hot-shooter-percent"]')?.textContent || '30') };
+}
+function scriptedSpot(selector) {
+  scriptedClick = true;
+  try { frameQuery(selector)?.click(); } finally { scriptedClick = false; }
+}
+function crapsSpot(bet) { return 'app-craps-entry [data-craps-bet="' + bet + '"]'; }
+// The table starts from the page's own bets: none on the way in, the saved ones after a reload.
+function syncCraps() {
+  if (currentStep().id !== 'l4-bets') { crapsShown = crapsPlacing = crapsSynced = false; return; }
+  const button = frameQuery(CRAPS_SET);
+  if (!button) return;
+  if (!crapsSynced) {
+    for (let chips = 0; chips < 10 && crapsBoard().length; chips++) scriptedSpot(CRAPS_RANDOM);
+    for (const bet of state.crapsBets) scriptedSpot(crapsSpot(bet));
+    crapsSynced = true;
+  }
+  const save = crapsPhase() === 'save';
+  button.dataset.state = save ? 'amend' : 'entered';
+  button.textContent = save ? 'CHANGE BET' : 'ENTERED';
+}
+async function advanceBets() {
+  if (crapsPlacing) return;
+  if (!crapsWanted()) { crapsShown = true; tone('tap'); lastScrolledStep = null; render(true); return; }
+  if (crapsPhase() === 'save') { dispatch('set-bets', { bets: crapsBoard() }); tone('good'); return; }
+  // Next puts down an example, one chip at a time.
+  crapsPlacing = true;
+  for (const bet of LESSON_4_EXAMPLE_BETS) {
+    if (!crapsPlacing || currentStep().id !== 'l4-bets') return;
+    scriptedSpot(crapsSpot(bet)); tone('tap');
+    await new Promise(resolve => setTimeout(resolve, 220));
+  }
+  crapsPlacing = false; render();
 }
 // Close the Buy In popup and empty its order, through the popup's own controls.
 function resetBoxOrder() {
@@ -689,10 +786,13 @@ function resetBoxOrder() {
 }
 // Next on the purchase does the current control's part only, as the player would: open the
 // popup, then fill the order with five Large boxes, then buy.
-function advanceBoxBuy() {
+async function advanceBoxBuy() {
   const phase = boxBuyPhase();
   if (!phase) return;
   if (phase === 'confirm') { buyBoxes(); return; }
+  if (phase === 'open') {
+    await frameWindow?.__DEGENERUS_TUTORIAL_REVEAL__?.ensureStep?.(currentStep().id, currentStep().lesson);
+  }
   scriptedClick = true;
   try {
     if (phase === 'open') frameQuery(LUCKBOXES)?.click();
@@ -786,6 +886,8 @@ function syncNextBoxButton() {
 function revealShowsResult() {
   // The lesson hides the collect button itself, so test the overlay's own hidden flags.
   const shown = node => { for (let at = node; at && at.tagName !== 'REVEAL-OVERLAY'; at = at.parentElement) if (at.hidden) return false; return !!node; };
+  // The ticket pack is open once its tickets are out.
+  if (currentStep().id === 'l4-pack') return visible(frameQuery('reveal-overlay .rvl-ticket-grid-stage .rvl-paper--in'));
   // The last box holds a Degenerette card: it is open once that card has been played.
   if (currentStep().id === 'l2-box-spin' || currentStep().id === 'l2-dgn-ticket') return shown(frameQuery('reveal-overlay .rvl-dgn-spin-cta'));
   // The page turns to the box's contents as its reward card starts to flip over.
@@ -838,6 +940,9 @@ function watchStep() {
     }
     if (step === 'l2-dgn-ticket' && !reviewingPage() && !state.dgnOpened && revealShowsResult()) {
       dispatch('dgn-opened'); tone('good'); return;
+    }
+    if (step === 'l4-pack' && !reviewingPage() && !state.passPackOpened && revealShowsResult()) {
+      dispatch('pass-pack-opened'); tone('reveal'); return;
     }
     if (step === 'l4-battle' && !state.battleOpened && battleTableOpen()) {
       battleOpening = false; dispatch('battle-opened'); tone('good'); return;
@@ -949,6 +1054,7 @@ function paintDgnRunningWin() {
   dgnRun.frame = win.requestAnimationFrame(step);
 }
 function applyFramePresentation() {
+  void frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.ensureStep?.(currentStep().id, currentStep().lesson)?.catch?.(() => {});
   frameDocument.documentElement.dataset.tutorialStep = currentStep().id;
   // The coin idles in the production pre-flip spin until it is clicked (Lessons 1 and 4).
   const coinWaiting = currentStep().id === 'coin' ? !state.coinWon : currentStep().id === 'l4-coin' ? !state.coinLost : false;
@@ -966,7 +1072,7 @@ function applyFramePresentation() {
   if (onDrawFace() && frameQuery(DRAW_BOARD)?.dataset.tutorialFixture !== drawFixtureKey()) installDrawFixture();
   paintCabinet(); tagDrawQuadrants();
   if (SPIN_STEPS.has(currentStep().id) && !state.mainSpinComplete) frameQuery(DRAW_BOARD)?.startTutorialAttract?.();
-  syncReveal(); watchStep(); paintQuestToast(); paintControlLocks(); updateSpotlight();
+  syncLevelPopup(); syncCraps(); syncReveal(); watchStep(); paintQuestToast(); paintControlLocks(); updateSpotlight();
 }
 function targetElement() {
   const id = currentStep().id;
@@ -977,6 +1083,13 @@ function targetElement() {
   // The purchase rings one control at a time.
   if (id === 'l2-buy') { const next = boxBuySelectors()[0]; return next ? frameQuery(next) : null; }
   if (id === 'l3-buy') { const next = passBuySelectors()[0]; return next ? frameQuery(next) : null; }
+  if (id === 'l4-tickets') return frameQuery(ticketControl());
+  if (id === 'l4-bets') {
+    const phase = crapsPhase();
+    return frameQuery(!crapsWanted() ? (cabinetLayout() ? GAMES_LINK : CRAPS_TAB) : phase === 'place' ? 'app-craps-entry .craps-entry__mini-felt' : phase === 'save' ? CRAPS_SET : CRAPS_SECTION);
+  }
+  // A phone shows the prize pool as a bar above the drawing.
+  if (id === 'l4-target' && !cabinetLayout()) return frameQuery('app-pool-progress');
   // The rating shows on the cabinet's readout, and on a phone in the quest panel.
   if (id === 'l3-rating' && !cabinetLayout()) return frameQuery(RATING_CHIP);
   if (id === 'l4-battle' && (state.battleOpened || battleTableOpen())) return null;
@@ -1002,6 +1115,10 @@ function spotlightElement() {
   }
   // The pass purchase lights the PASSES tile, then the shop.
   if (currentStep().id === 'l3-buy') return state.whalePass ? null : passShopOpen() ? frameQuery(PASS_SHOP) : frameQuery(PASSES);
+  // The ticket section is lit whole, with LEVEL 3 ringed on it.
+  if (currentStep().id === 'l4-tickets' && ticketsShown) return frameQuery('app-tickets-inventory .app-tickets-inventory') || targetElement();
+  // So is the craps section, with the bet table or its button ringed.
+  if (currentStep().id === 'l4-bets' && crapsWanted()) return frameQuery(CRAPS_SECTION) || targetElement();
   // The Degenerette buy lights the whole Degenerette quadrant, then rings QUICK PLAY on it.
   if (currentStep().id === 'l2-dgn-buy') return frameQuery('.site-degenerette-cell') || targetElement();
   // The spin lights the whole jackpot cabinet, then rings SPIN JACKPOT on it.
@@ -1259,6 +1376,22 @@ function handleFrameClick(event) {
     getAudioContext(); buyPass();
     return;
   }
+  // The tab and LEVEL 3 turn the lesson's page, which opens them; closing the tickets moves on.
+  if (currentStep().id === 'l4-tickets' && !reviewingPage() && eventIsAllowed(event)) {
+    blockFrameEvent(event); getAudioContext(); advanceTickets();
+    return;
+  }
+  if (currentStep().id === 'l4-level' && !reviewingPage() && eventIsAllowed(event)) {
+    blockFrameEvent(event); getAudioContext(); dispatch('continue-level'); tone('tap');
+    return;
+  }
+  // The bet table takes its own chips; the lesson opens the section and saves the bets.
+  if (currentStep().id === 'l4-bets' && !reviewingPage() && eventIsAllowed(event)) {
+    getAudioContext();
+    if (event.target.closest([CRAPS_SPOTS, CRAPS_RANDOM].join())) { tone('tap'); setTimeout(() => { if (frameReady && currentStep().id === 'l4-bets') render(); }, 0); return; }
+    blockFrameEvent(event); void advanceBets();
+    return;
+  }
   // The draw board's own spin and bubbles run the practice draw, and its dice open the battle.
   if (JACKPOT_STEPS.has(currentStep().id) && !reviewingPage() && eventIsAllowed(event)) {
     if (currentStep().id === 'l4-battle') battleOpening = true;
@@ -1320,10 +1453,13 @@ async function skipStep() {
   // The coin shows its win first; the next Next moves on.
   if (id === 'coin') { stopCoin(); if (!state.coinWon) { dispatch('coin-won'); tone('good'); } else dispatch('coin-complete'); return; }
   if (id === 'l4-coin') { stopCoin(); dispatch('coin-lost'); tone('miss'); return; }
-  if (id === 'l2-buy') { advanceBoxBuy(); return; }
-  if (id === 'l3-buy') { advancePassBuy(); return; }
+  if (id === 'l2-buy') { await advanceBoxBuy(); return; }
+  if (id === 'l3-buy') { await advancePassBuy(); return; }
+  if (id === 'l4-tickets') { advanceTickets(); return; }
+  if (id === 'l4-bets') { void advanceBets(); return; }
   if (id === 'l2-dgn-buy') { dispatch('buy-dgn'); tone('reveal'); return; }
   // The bought card's bubbles each have their own page text: Next pops one at a time.
+  if (id === 'l4-pack') { if (!tapBoxReveal()) dispatch('pass-pack-opened'); return; }
   if (id === 'l2-dgn-ticket') { if (!popNextDgnBubble() && !tapBoxReveal()) { dispatch('dgn-opened'); tone('good'); } return; }
   // Skip opens the box on screen too; the watcher marks the page open once its result shows.
   if (BOX_STEPS.has(id)) { if (!tapBoxReveal()) { dispatch('box-opened'); tone('reveal'); } return; }
@@ -1488,6 +1624,7 @@ async function navigateTutorial(action, target = null) {
   state = next; saveState();
   render(true);
   try {
+    await frameWindow.__DEGENERUS_TUTORIAL_REVEAL__.ensureStep?.(TUTORIAL_STEPS[next.step].id, TUTORIAL_STEPS[next.step].lesson)?.catch?.(() => {});
     await restoreDrawBoard();
     await new Promise(resolve => setTimeout(resolve, 0));
   } finally {
@@ -1565,7 +1702,9 @@ function restartTutorial() {
   heldReadouts.clear();
   outer('loading').classList.remove('is-ready');
   window.dispatchEvent(new Event('degenerus:tutorial-loading'));
-  frame.src = FRAME_URL + '&restart=' + Date.now(); render();
+  frame.src = FRAME_URL + '&restart=' + Date.now();
+  watchFrameInteractive();
+  render();
 }
 document.addEventListener('click', event => {
   const control = event.target.closest('[data-action]');
@@ -1582,7 +1721,7 @@ document.addEventListener('click', event => {
   else if (action === 'restart') restartTutorial();
   else if (action === 'skip') void skipStep();
   else if (action === 'release-draw') { getAudioContext(); releaseDraw(); tone('spin'); render(); }
-  else if (action === 'finish') { if (!PREVIEW_RELEASE) location.href = '/app/'; }
+  else if (action === 'finish') { if (!PLAY_LOCKED) location.href = '/app/'; }
   else if (action === 'next-lesson') { if (nextLessonLocked()) return; getAudioContext(); dispatch(action); tone('tap'); }
   else if (action === 'toggle-sound') {
     dispatch(action); frameWindow?.__DEGENERUS_TUTORIAL_REVEAL__?.setSound?.(state.sound);
@@ -1662,12 +1801,27 @@ setInterval(() => {
   if (key !== spotlightKey) { spotlightKey = key; updateSpotlight(); }
   placeTicketPeek();
 }, 250);
+let frameAttachTimer = 0;
+function watchFrameInteractive() {
+  clearInterval(frameAttachTimer);
+  const check = () => {
+    const doc = frame.contentDocument;
+    if (doc && doc.URL.includes('tutorial=1') && doc.readyState !== 'loading' && doc.body) {
+      clearInterval(frameAttachTimer);
+      frameAttachTimer = 0;
+      void onFrameLoad();
+      return true;
+    }
+    return false;
+  };
+  if (!check()) frameAttachTimer = setInterval(check, 16);
+}
 window.addEventListener('pagehide', () => { releaseDraw(); clearActiveReveal(); });
-frame.addEventListener('load', onFrameLoad);
+frame.addEventListener('load', () => { clearInterval(frameAttachTimer); frameAttachTimer = 0; void onFrameLoad(); });
 render();
-// The published page starts the game loading itself, so it may already be here.
+// The published page (and dev index.html) starts the game loading itself; attach as soon as DOM is interactive.
 if (frame.getAttribute('src') !== FRAME_URL) frame.src = FRAME_URL;
-else if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.URL !== 'about:blank') void onFrameLoad();
+watchFrameInteractive();
 
 function setCoachText(name, value) {
   const element = outer(name), text = String(value);

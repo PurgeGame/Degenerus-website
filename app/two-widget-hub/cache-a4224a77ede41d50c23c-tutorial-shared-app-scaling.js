@@ -1,0 +1,1 @@
+export{s19_displayEth as displayEth,s19_displayEthCompact as displayEthCompact,s19_displayTickets as displayTickets,s19_displayToken as displayToken,s19_displayTokenSnapped as displayTokenSnapped,s19_formatEther18 as formatEther18,s19_trimDisplayZeros as trimDisplayZeros}from"/app/two-widget-hub/cache-9c996ffcec566f5c0a59-tutorial-practice-boot.js";
