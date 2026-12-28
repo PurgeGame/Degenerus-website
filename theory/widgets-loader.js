@@ -7,8 +7,11 @@ const timer = setTimeout(() => {
   retry.hidden = false;
 }, 20000);
 
+// The paper keeps the finished demo's space open, so nothing is reported until there is a demo.
+let settled = false;
 let lastHeight = 0;
 function resize() {
+  if (!settled) return;
   const height = Math.ceil(document.querySelector('.widget-shell').getBoundingClientRect().height);
   if (height === lastHeight) return;
   lastHeight = height;
@@ -27,5 +30,6 @@ try {
   retry.hidden = false;
 } finally {
   clearTimeout(timer);
+  settled = true;
   resize();
 }
