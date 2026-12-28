@@ -1,11 +1,11 @@
 import {
   LESSON_2_WHALE_PRICE_ETH, LESSON_2_WHALE_BOON_PRICE_ETH, LESSON_2_WHALE_DISCOUNT, LESSON_2_SCORE,
   LESSON_3_PASS_TICKETS, LESSON_3_PASS_BOX_ETH, LESSON_3_SCORE, LESSON_3_RATING_EFFECTS, LESSON_3_NO_EFFECT,
-  PASS_STREAK_POINTS, PASS_COUNT_POINTS, PASS_BONUS_POINTS, tutorialScoreBreakdown, LESSON_4_JACKPOT_DAYS, LESSON_4_JACKPOT_POOL_ETH,
-} from './tutorial-state.js?v=86';
+  PASS_STREAK_POINTS, PASS_COUNT_POINTS, PASS_BONUS_POINTS, tutorialScoreBreakdown,
+} from './tutorial-state.js?v=85';
 
-// The closeup pages in the same panel as the ticket and badge pages. Lesson 3: what the whale pass
-// came with, what the Degen Rating is made of, and what it changes. Lesson 4: the jackpot days ahead.
+// Lesson 3's closeup pages, in the same panel as the ticket and badge pages: what the whale pass
+// came with, what the Degen Rating is made of, and what it changes.
 const heading = (title, note = '') => '<header class="tut-page__heading"><h2>' + title + '</h2>' + (note && '<p>' + note + '</p>') + '</header>';
 const PASS_ROWS = [
   ['Tickets', LESSON_3_PASS_TICKETS + ' tickets', '5 per level through Level 9, then 1 every other level through Level 102'],
@@ -61,22 +61,7 @@ function fairPage() {
     + '<ul class="tut-fair">' + LESSON_3_NO_EFFECT.map(({ name, why, icon }) => '<li><img src="' + icon + '" alt=""><span>' + name + '<small>' + why + '</small></span></li>').join('') + '</ul>';
 }
 
-// Lesson 4's look ahead: what each jackpot day pays next to today's drawing, one bar each, split into
-// the single winner's prize and everyone else's.
-function jackpotsPage() {
-  const most = Math.max(...LESSON_4_JACKPOT_DAYS.map(day => day.eth)), whole = eth => String(Math.round(eth));
-  return heading('Where the big winners are', 'Level 3’s prize pool is paid out over the next three days.')
-    + '<div class="tut-jackpots"><p class="tut-jackpots__key"><span><i data-part="top"></i>One winner</span><span><i data-part="rest"></i>All other winners</span></p>'
-    + '<div class="tut-jackpots__rows" role="table" aria-label="ETH prizes by day">'
-    + '<div class="tut-jackpots__row tut-jackpots__head" role="row"><span role="columnheader">DAY</span><span role="columnheader">ETH PRIZES</span><span role="columnheader">BIGGEST PRIZE</span></div>'
-    + LESSON_4_JACKPOT_DAYS.map(({ name, eth, top }, index) => '<div class="tut-jackpots__row' + (index === 0 ? ' is-today' : eth === most ? ' is-most' : '') + '" role="row">'
-      + '<span role="rowheader">' + name + '</span><span role="cell" class="tut-jackpots__bar" title="' + whole(top) + ' ETH to one winner, ' + whole(eth - top) + ' ETH to all the others">'
-      + '<i data-part="top" style="flex-basis:' + (top / most * 84).toFixed(2) + '%"></i><i data-part="rest" style="flex-basis:' + ((eth - top) / most * 84).toFixed(2) + '%"></i><b>' + whole(eth) + '</b></span>'
-      + '<strong role="cell">' + whole(top) + ' ETH</strong></div>').join('')
-    + '</div><p class="tut-jackpots__note">Jackpot days are estimates from a prize pool of about ' + LESSON_4_JACKPOT_POOL_ETH + ' ETH, after the share saved for future levels. About a quarter of each biggest jackpot prize is paid in whale passes. Every jackpot day also pays Level 4 tickets.</p></div>';
-}
-
-const PAGES = { 'l3-pass': passPage, 'l3-rating-how': howPage, 'l3-rating-affects': affectsPage, 'l3-rating-fair': fairPage, 'l4-jackpots': jackpotsPage };
+const PAGES = { 'l3-pass': passPage, 'l3-rating-how': howPage, 'l3-rating-affects': affectsPage, 'l3-rating-fair': fairPage };
 export const PASS_PAGES = Object.freeze(Object.keys(PAGES));
 export function renderPassPage(root, page, state) {
   const key = page + ':' + state.degenScore;

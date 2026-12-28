@@ -1,62 +1,25 @@
 import { syncVerticalPoolScale } from '/app/two-widget-hub/vertical-pool.js?v=goal-complete-20261218';
 import { poolProgressModel, poolTargetMarkerLabel } from '/app/components/app-pool-progress.js';
 import { ETH_DIVISOR } from '/app/app/chain-config.js';
-import { subscribe, update, getViewedAddress } from '/app/app/store.js';
+import { subscribe, update } from '/app/app/store.js';
 import {
   TUTORIAL_LEVEL, TUTORIAL_PURCHASE_DAY, TUTORIAL_HISTORICAL_DAY,
   TUTORIAL_TICKET_PRICE_ETH, TUTORIAL_POOL_TARGET_ETH,
-  TUTORIAL_PRIZE_POOL_ETH, TUTORIAL_PLAYER, tutorialPools, TUTORIAL_LEVEL_POOLS_ETH, tutorialHeadlineEth,
+  TUTORIAL_PRIZE_POOL_ETH, TUTORIAL_PLAYER, TUTORIAL_POOLS_BY_DAY, TUTORIAL_LEVEL_POOLS_ETH, tutorialHeadlineEth,
   TUTORIAL_COINFLIP_PERCENT, tutorialScoreBreakdown, tutorialLesson, tutorialDay,
   LESSON_2_BOX_ETH, LESSON_2_BOXES_ETH, LESSON_2_LOOTBOX_QUEST_TYPE, LESSON_2_TICKET_LEVEL, LESSON_2_TICKETS,
   LESSON_2_DGNRS, LESSON_2_BOX_FLIP, LESSON_2_CRAPS_PASSES, LESSON_2_SPIN_WEI, LESSON_2_WHALE_DISCOUNT,
   TUTORIAL_LESSON_2_DAY, LESSON_2_DGN_STAKE_FLIP, LESSON_2_DGN_CARD_FLIP, LESSON_2_WHALE_BOON_PRICE_ETH,
-  ACTIVE_TICKET_TRAITS, LESSON_3_PASS_TICKET_TRAITS, LESSON_4_HOLDINGS,
   LESSON_3_LAZY_PRICE_ETH, LESSON_3_DEITY_PRICE_ETH, LESSON_3_PASS_BOX_ETH, PASS_STREAK_POINTS, PASS_COUNT_POINTS, PASS_BONUS_POINTS,
-} from './tutorial-state.js?v=86';
+} from './tutorial-state.js?v=85';
 
 const tokenWei = amount => BigInt(Math.round(amount * 1e6)) * 10n ** 12n;
 const ethWei = amount => tokenWei(amount) / ETH_DIVISOR;
 const painted = new Map();
-const pendingPaint = new Map();
-
-export function ensureLazyStyle(fragment) {
-  if (typeof document === 'undefined') return;
-  for (const link of document.querySelectorAll(`link[data-href*="${fragment}"]`)) {
-    if (link.hasAttribute('href')) continue;
-    const href = link.getAttribute('data-href');
-    if (!href) continue;
-    const rev = String(link.dataset.rev || '').trim();
-    link.setAttribute('href', rev && !href.includes('?') ? `${href}?v=${encodeURIComponent(rev)}` : href);
-  }
-}
-
 function paint(tag, key, fixture) {
   if (painted.get(tag) === key) return;
   const host = document.querySelector(tag);
-  if (typeof host?.setTutorialFixture === 'function') {
-    if (!host.dataset.tutorialDisconnected) {
-      host.dataset.tutorialDisconnected = '';
-      try { host.disconnectedCallback?.(); } catch (_error) {}
-    }
-    if (host.setTutorialFixture(fixture)) {
-      painted.set(tag, key);
-      if (tag === 'app-reveal-tray') {
-        host.querySelector('[data-action-id="tutorial-pack"]')?.setAttribute('data-tutorial-pending', 'pack');
-      }
-    }
-    return;
-  }
-  const waiting = pendingPaint.has(tag);
-  pendingPaint.set(tag, { key, fixture });
-  if (!waiting && typeof customElements?.whenDefined === 'function') {
-    customElements.whenDefined(tag).then(() => {
-      const latest = pendingPaint.get(tag);
-      pendingPaint.delete(tag);
-      if (!latest) return;
-      paint(tag, latest.key, latest.fixture);
-      document.dispatchEvent(new CustomEvent('degenerus:tutorial-panel-painted', { detail: tag }));
-    });
-  }
+  if (host?.setTutorialFixture(fixture)) painted.set(tag, key);
 }
 
 // The cabinet's prize-pool thermometer reads the live store, which the lesson never fills, so it
@@ -67,7 +30,7 @@ function paint(tag, key, fixture) {
 const TUTORIAL_JACKPOT_REMAINING_PERCENT = 38;
 let paintedThermometer = null, thermometerHold = null;
 const poolHistory = () => [{ level: 1, poolWei: ethWei(TUTORIAL_LEVEL_POOLS_ETH[1]) }, { level: 2, poolWei: ethWei(TUTORIAL_LEVEL_POOLS_ETH[2]) }];
-function paintThermometer(key, { jackpot, purchaseDay, pools, level }) {
+function paintThermometer(key, { jackpot, purchaseDay, level }) {
   const thermo = document.querySelector('.concept-thermo'), progress = document.querySelector('app-pool-progress');
   if (!thermo || !progress || paintedThermometer === key) return;
   paintedThermometer = key;
@@ -78,17 +41,17 @@ function paintThermometer(key, { jackpot, purchaseDay, pools, level }) {
   const hold = thermometerHold = { observer: new MutationObserver(() => repaint()) };
   const repaint = () => {
     hold.observer.disconnect();
-    drawThermometer(thermo, progress, { jackpot, purchaseDay, pools, level });
+    drawThermometer(thermo, progress, { jackpot, purchaseDay, level });
     if (thermometerHold === hold) hold.observer.observe(thermo, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'title', 'aria-busy', 'aria-valuenow'] });
   };
   repaint();
 }
-function drawThermometer(thermo, progress, { jackpot, purchaseDay, pools, level }) {
+function drawThermometer(thermo, progress, { jackpot, purchaseDay, level }) {
   const set = (selector, text) => { const node = thermo.querySelector(selector); if (node && node.textContent !== text) node.textContent = text; };
   const show = (selector, shown) => { const node = thermo.querySelector(selector); if (node) node.hidden = !shown; };
   let preview = null;
   if (!jackpot) {
-    preview = poolProgressModel({ nextWei: ethWei(pools.next), targetWei: ethWei(TUTORIAL_POOL_TARGET_ETH),
+    preview = poolProgressModel({ nextWei: ethWei(TUTORIAL_POOLS_BY_DAY[purchaseDay].next), targetWei: ethWei(TUTORIAL_POOL_TARGET_ETH),
       history: poolHistory(), currentLevel: level + 1 });
     preview.targetTitle = poolTargetMarkerLabel({ level: level + 1, targetWei: preview.target, complete: preview.levelReady });
     preview.growthTitle = '';
@@ -100,7 +63,7 @@ function drawThermometer(thermo, progress, { jackpot, purchaseDay, pools, level 
   show('.site-pool-phase', jackpot);
   show('.site-pool-win-label', jackpot); set('.site-pool-win-label', 'WIN UP TO');
   set('.site-pool-day b', String(jackpot ? 3 : purchaseDay));
-  const amount = jackpot ? whole(TUTORIAL_PRIZE_POOL_ETH * TUTORIAL_JACKPOT_REMAINING_PERCENT / 100) : whole(pools.next);
+  const amount = jackpot ? whole(TUTORIAL_PRIZE_POOL_ETH * TUTORIAL_JACKPOT_REMAINING_PERCENT / 100) : whole(TUTORIAL_POOLS_BY_DAY[purchaseDay].next);
   set('.concept-pool-amount strong', amount);
   set('.concept-pool-amount > span', jackpot ? 'ETH' : 'ETH IN POOL');
   thermo.style.setProperty('--site-win-size', amount.length > 5 ? '16px' : '25px');
@@ -120,7 +83,7 @@ export function paintTutorialGame(state, { coinAnimating = false, step } = {}) {
   const day = jackpot ? TUTORIAL_HISTORICAL_DAY : tutorialDay(state);
   const purchaseDay = lesson >= 2 ? 2 : 1;
   const priceWei = ethWei(TUTORIAL_TICKET_PRICE_ETH);
-  const pools = tutorialPools(lesson);
+  const pools = TUTORIAL_POOLS_BY_DAY[purchaseDay];
   const contractLevel = jackpot ? TUTORIAL_LEVEL : TUTORIAL_LEVEL - 1;
   const gameState = {
     level: contractLevel, phase: jackpot ? 'JACKPOT' : 'PURCHASE',
@@ -131,15 +94,15 @@ export function paintTutorialGame(state, { coinAnimating = false, step } = {}) {
       lastPrizePool: ethWei(jackpot ? TUTORIAL_PRIZE_POOL_ETH : TUTORIAL_LEVEL_POOLS_ETH[2]) },
   };
   const phaseClock = { level: contractLevel, jackpot, day: jackpot ? 2 : purchaseDay,
-    purchaseDay, jackpotDays: 3, lastPurchaseDay: false, rngLocked: false };
-  const goldRush = { headlineWei: ethWei(jackpot ? TUTORIAL_PRIZE_POOL_ETH + pools.future + pools.yield : tutorialHeadlineEth(lesson)),
+    purchaseDay, jackpotDays: 3, rngLocked: false };
+  const goldRush = { headlineWei: ethWei(jackpot ? TUTORIAL_PRIZE_POOL_ETH + pools.future + pools.yield : tutorialHeadlineEth(purchaseDay)),
     level: contractLevel, phaseClock,
     components: { nextWei: ethWei(pools.next), currentWei: jackpot ? ethWei(TUTORIAL_PRIZE_POOL_ETH) : 0n } };
   paint('gold-rush-headline', state.phase + lesson, goldRush);
   paint('app-pool-progress', state.phase + lesson, { gameState, goldRush,
     benchmarks: { level: contractLevel, targetWei: ethWei(TUTORIAL_POOL_TARGET_ETH), contractPhase: phaseClock,
       history: poolHistory() } });
-  paintThermometer(state.phase + lesson, { jackpot, purchaseDay, pools, level: contractLevel });
+  paintThermometer(state.phase + lesson, { jackpot, purchaseDay, level: contractLevel });
   paint('app-decimator-panel', String(state.draftTickets), {
     level: TUTORIAL_LEVEL, priceWei, tickets: state.draftTickets,
   });
@@ -166,7 +129,6 @@ export function paintTutorialGame(state, { coinAnimating = false, step } = {}) {
 
   // The shop is ready before the page that opens it.
   if (lesson === 3) paintPassShop(state);
-  if (lesson === 4) { paintTickets(); paintCraps(); }
   paintBoons(state);
 
   const packVisible = step === 'pack';
@@ -217,7 +179,6 @@ function paintPassShop(state) {
   passShopPaint = passShopText(state);
   if (passShop) { passShop.repaint?.(); return; }
   passShop = { repaint: null };
-  ensureLazyStyle('deity-pass-purchase.css');
   import('/app/components/app-pass-section.js').then(() => {
     const host = document.querySelector('app-pass-section');
     try { host.disconnectedCallback?.(); } catch (_error) {}
@@ -236,72 +197,6 @@ function paintPassShop(state) {
     };
     passShop.repaint();
   }).catch(() => { passShop = null; });
-}
-// Lesson 4's TICKETS section is the app's own (app-tickets-inventory.js). It shows whatever the app last
-// saved for the viewed account and then refreshes that from the chain: the lesson saves its tickets
-// there first, puts them back over any chain read that lands later, and stops the section's own
-// refreshes once it has them.
-const paper = traits => Array.from({ length: traits.length / 4 }, (_, index) => traits.slice(index * 4, index * 4 + 4));
-const LEVEL_TICKETS = [...paper(ACTIVE_TICKET_TRAITS), ...paper(LESSON_3_PASS_TICKET_TRAITS)];
-function ticketSnapshots(address) {
-  const holdings = LESSON_4_HOLDINGS.map(({ level, tickets }) => ({ level, entryCount: tickets * 4, wholeTickets: tickets,
-    generatedEntries: level === TUTORIAL_LEVEL ? tickets * 4 : 0, pendingEntries: level === TUTORIAL_LEVEL ? 0 : tickets * 4 }));
-  const path = 'ticket:/player/' + address;
-  return new Map([
-    ['ticket-view:' + address, { activeLevel: TUTORIAL_LEVEL, holdings }],
-    [path + '/holdings', { tickets: holdings }],
-    [path + '/tickets/by-trait?level=' + TUTORIAL_LEVEL, { totalEntries: LEVEL_TICKETS.length * 4,
-      cards: LEVEL_TICKETS.map((traits, cardIndex) => ({ cardIndex, status: 'opened',
-        entries: traits.map((traitId, entry) => ({ entryId: cardIndex * 4 + entry, traitId })) })) }],
-    [path + '/foil?level=' + TUTORIAL_LEVEL, { present: false, lines: [] }],
-  ]);
-}
-let ticketSection = null;
-function paintTickets() {
-  if (ticketSection) return;
-  ticketSection = true;
-  const snapshots = ticketSnapshots(String(getViewedAddress() || TUTORIAL_PLAYER).toLowerCase());
-  // They are practice tickets: the browser does not keep them.
-  window.addEventListener('pagehide', () => {
-    try { for (const key of Object.keys(localStorage)) if ([...snapshots.keys()].some(name => key.endsWith(name))) localStorage.removeItem(key); } catch (_error) {}
-  });
-  import('/app/app/local-display-cache.js').then(({ readDisplaySnapshot, writeDisplaySnapshot, subscribeDisplayCache }) => {
-    const restore = key => {
-      const value = snapshots.get(key);
-      if (value && JSON.stringify(readDisplaySnapshot(key)?.value) !== JSON.stringify(value)) writeDisplaySnapshot(key, value);
-    };
-    ticketSection = subscribeDisplayCache(key => key == null ? snapshots.forEach((_value, name) => restore(name)) : restore(key));
-    snapshots.forEach((_value, key) => restore(key));
-    return import('/app/components/app-tickets-inventory.js');
-  }).then(async () => {
-    const host = document.querySelector('app-tickets-inventory');
-    const ready = () => host.querySelector('[data-bind="inv-level-tab"]')?.disabled === false;
-    for (let tries = 0; tries < 60 && !ready(); tries++) await new Promise(resolve => setTimeout(resolve, 100));
-    host.disconnectedCallback?.();
-  }).catch(() => { ticketSection = null; });
-}
-// Lesson 4's craps section is the app's own (app-craps-entry.js), with its battle list cut to the one
-// entry the player has: tomorrow's six battles, booked by the Luckbox's craps pass. The bet table below it
-// works as in the app; tutorial.js reads it and answers the row's button.
-let crapsSection = null;
-function paintCraps() {
-  ensureLazyStyle('craps-table.css');
-  crapsSection ||= import('/app/components/app-craps-entry.js').then(() => {
-    const host = document.querySelector('app-craps-entry'), body = host?.querySelector('.craps-entry__listing tbody');
-    if (!body) { crapsSection = null; return; }
-    // The app works out the day's wager range from the contract's terms.
-    const range = host.querySelector('[data-bind="craps-tomorrow-range"]').textContent;
-    // Its reads and repaints stop; its clicks still work.
-    host.disconnectedCallback?.();
-    // The entrants column has nothing to show: BUY IN takes its width.
-    const heads = host.querySelector('.craps-entry__listing thead tr');
-    heads.lastElementChild.remove(); heads.lastElementChild.colSpan = 2;
-    body.insertAdjacentHTML('afterbegin', '<tr class="craps-entry__day-buy craps-entry__day-buy--tomorrow" data-tutorial-craps-row data-state="open">'
-      + '<th scope="row"><time>TOMORROW</time></th>'
-      + '<td class="craps-entry__money craps-entry__tomorrow-range" colspan="3"><span class="craps-entry__tomorrow-layout"><strong>' + range + '</strong><small>6 BATTLES</small></span></td>'
-      + '<td class="craps-entry__action" colspan="2"><button type="button" data-tutorial-craps-set data-state="entered">ENTERED</button></td></tr>');
-    document.dispatchEvent(new CustomEvent('degenerus:tutorial-craps-ready'));
-  }).catch(() => { crapsSection = null; });
 }
 // The whale pass boon, in the store the app's own boon badges read, until the pass is bought.
 let heldBoons = null, boonHold = null;
@@ -361,11 +256,6 @@ function tutorialDegeneretteReveal() {
 }
 export function tutorialBoxReveal(stepId, attempt = 0) {
   if (stepId === 'l2-dgn-ticket') return tutorialDegeneretteReveal();
-  // The whale pass's Level 3 tickets, in the reveal the app gives a ticket pack (pack-watch.js).
-  if (stepId === 'l4-pack') return { kind: 'pack', title: 'LEVEL ' + TUTORIAL_LEVEL + ' TICKETS', level: TUTORIAL_LEVEL, foilPack: false,
-    tickets: paper(LESSON_3_PASS_TICKET_TRAITS).map((traitIds, cardIndex) => ({ traitIds, foil: false, cardIndex })), entries: [],
-    count: String(LESSON_3_PASS_TICKET_TRAITS.length / 4), totalCount: String(LESSON_3_PASS_TICKET_TRAITS.length / 4),
-    batchId: 'tutorial-pass-pack-' + attempt, packIndex: 1, packCount: 1 };
   const legs = BOX_LEGS[stepId]?.();
   if (!legs) return null;
   return { kind: 'lootbox', presentationId: 'tutorial-' + stepId + '-' + attempt,

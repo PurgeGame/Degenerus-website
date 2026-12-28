@@ -20,37 +20,6 @@ html[data-degenerus-tutorial] body.layout-basic .rvl-stage--ticket-pack { width:
 html[data-degenerus-tutorial] body.layout-basic .rvl-stage--ticket-pack > :is(.rvl-vessel, .rvl-card-zone) { min-height: 0px; }
 html[data-degenerus-tutorial] body.layout-basic .rvl-ticket-pack-stage { width: min(94vw, 900px); min-height: 0px; gap: 28px; grid-template-rows: auto auto; }
 html[data-degenerus-tutorial] body.layout-basic .rvl-ticket-grid-stage { grid-template-columns: minmax(0px, 1fr); width: round(down, min(80vw, 420px, 60dvh), 4px); max-width: none; gap: clamp(12px, 2vw, 24px); }
-/* The whale pass's five tickets, all in view: three over two. */
-html[data-tutorial-step="l4-pack"] body.layout-basic .rvl-ticket-grid-stage { grid-template-columns: repeat(6, minmax(0px, 1fr)); width: min(828px, 62vw, (100dvh - 240px) * 1.5); gap: clamp(12px, 1.6vw, 24px); }
-html[data-tutorial-step="l4-pack"] .rvl-ticket-grid-stage > .rvl-paper { grid-column: span 2; }
-html[data-tutorial-step="l4-pack"] .rvl-ticket-grid-stage > .rvl-paper:nth-child(4) { grid-column: 2 / span 2; }
-@media (max-width: 1099px) {
-  html[data-tutorial-step="l4-pack"] body.layout-basic .rvl-ticket-grid-stage { width: min(92vw, 560px, (100dvh - var(--tut-coach-height, 200px) - 90px) * 1.5); gap: 10px; }
-}
-/* Two over two over one, where a phone is tall enough for bigger tickets that way. */
-@media (max-width: 760px) and (min-height: 700px) {
-  html[data-tutorial-step="l4-pack"] body.layout-basic .rvl-ticket-grid-stage { grid-template-columns: repeat(4, minmax(0px, 1fr)); width: min(86vw, (100dvh - var(--tut-coach-height, 200px) - 90px) * .64); }
-  html[data-tutorial-step="l4-pack"] .rvl-ticket-grid-stage > .rvl-paper:nth-child(4) { grid-column: span 2; }
-  html[data-tutorial-step="l4-pack"] .rvl-ticket-grid-stage > .rvl-paper:nth-child(5) { grid-column: 2 / span 2; }
-}
-/* The six Level 3 tickets fill their window. */
-@media (min-width: 1100px) { html[data-tutorial-step="l4-level"] #panel-tickets .inv-cards { --inv-card-min: 150px !important; } }
-@media (min-width: 1100px) and (max-height: 820px) { html[data-tutorial-step="l4-level"] #panel-tickets .panel-popup__window { translate: 0 -60px; } }
-/* The craps section on the bets page: tomorrow's row, and the bet table over the rest of it. */
-@media (min-width: 1100px) { html[data-tutorial-step="l4-bets"] body.layout-basic[data-desktop-page="daily"] .desktop-page-link { display: grid !important; } }
-html[data-degenerus-tutorial] body.layout-basic .play-grid .craps-entry__lobby { flex: none !important; height: auto; min-height: 0; container-type: inline-size; overflow: hidden; }
-html[data-degenerus-tutorial] body.layout-basic .play-grid .craps-entry__listing { --craps-row-height: 2.75rem !important; flex: none; }
-html[data-degenerus-tutorial] body.layout-basic .play-grid .craps-entry__mini-felt { grid-template-rows: 6.5rem 5rem; }
-html[data-degenerus-tutorial] body.layout-basic .play-grid .craps-entry__chip-stack { width: min(58%, 2.6rem); }
-@media (min-width: 1100px) { html[data-degenerus-tutorial] body.layout-basic[data-desktop-page] .play-grid > app-craps-entry { align-self: start; } }
-html[data-degenerus-tutorial] body.layout-basic .play-grid .craps-entry__display-face { grid-template: minmax(0, 1fr) / minmax(0, 1fr) !important; }
-/* On a phone the section ends above the explainer. */
-@media (max-width: 1099px) { html[data-degenerus-tutorial] body.layout-basic[data-mobile-page="craps"] .play-grid, html[data-degenerus-tutorial] body.layout-basic[data-mobile-page="craps"] app-craps-entry, html[data-degenerus-tutorial] body.layout-basic[data-mobile-page="craps"] .craps-entry { flex: none; height: auto; min-height: 0; }
-  html[data-degenerus-tutorial] body.layout-basic app-craps-entry .craps-entry__betting { margin-top: 0; }
-  html[data-degenerus-tutorial] body.layout-basic .play-grid .craps-entry__mini-felt { grid-template-rows: 5rem 4rem; } }
-html[data-degenerus-tutorial] .craps-entry__listing tbody > tr:not([data-tutorial-craps-row]), html[data-degenerus-tutorial] .craps-entry__lobby .craps-entry__message, html[data-degenerus-tutorial] .craps-entry__header-metrics { display: none !important; }
-/* A phone keeps the tickets under MORE, below the bounties, which the lesson has no data for. */
-html[data-degenerus-tutorial] body[data-mobile-page="more"] app-records-rail { display: none !important; }
 html[data-degenerus-tutorial] .rvl-ticket-actions { position: static; translate: none; margin: 0px; }
 html[data-degenerus-tutorial].tutorial-reveal-active body > :not(.container), html[data-degenerus-tutorial].tutorial-reveal-active body > .container > :not(reveal-overlay) { visibility: hidden !important; }
 html[data-degenerus-tutorial] reveal-overlay .rvl-pack-shine { display: none !important; animation: none !important; }
