@@ -3534,28 +3534,25 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p>For a player with a 50-day streak, the daily cost of maintaining the streak (one ticket at current level price)
       is far exceeded by the EV uplift from the 0.50 Degen Rating contribution.</p>
     <p><strong>Device 3: The afKing Subscription.</strong> The protocol offers a subscription service, gated on
-      a seat token: the first 5,000 accounts to buy a pass receive one each, the vault can sell more
-      once all 5,000 are minted, and starting a subscription burns the seat. Subscribers maintain their quest streak without daily
-      attention. Subs with available funds will automatically buy a chosen daily quantity of tickets or luckboxes,
-      opening the boxes, and can spend accumulated winnings first.</p>
+      a subscription token: the first 5,000 accounts to buy a pass receive one each, the vault can sell more
+      once all 5,000 are minted, and starting a subscription burns the token. Subscribers maintain their quest streak without daily
+      attention. Subs with available funds will automatically buy a chosen daily quantity of tickets or luckboxes.</p>
     <p><strong>Device 4: Forced Long-Term Equity on Large Wins.</strong> Large jackpot winners do not receive
-      their full payout in liquid ETH. In the jackpot phase, any trait-bucket share of 18 ETH or more converts up to 25%
-      of
-      itself into whole whale passes (100-level ticket bundles) for one holder of that trait. BAF awards worth 5% or
+      their full payout in liquid ETH. In the jackpot phase, any win of 18 ETH or more pays up to 25%
+      of it in whale passes (100-level ticket bundles). BAF awards worth 5% or
       more of the drawn pool pay
       50% ETH and 50% in tickets, which convert to whale passes above 5 ETH.</p>
     <p>The winner does not need to spend another cent, but they now hold equity across future levels that only
       pays out through continued game progression. This captures their <em>attention</em>, not their wallet.
       The pass also grants an immediate Degen Rating bonus, improving their returns on everything else.</p>
-    <p>The practical effect is asymmetric. Grinders and whales already hold future-level positions. Degens
+    <p>The practical effect is asymmetric. Grinders and whales already hold large future-level positions. Degens
       typically do not. For a degen who hits a big win, this may be their first long-term equity in the system.
       Combined with the liquid ETH from the other portion of their win and the results-oriented conviction
       that they've figured the game out, the winner has every incentive to reinvest aggressively at the exact
       moment they feel like a genius for playing.</p>
     <p><strong>Device 5: Recycling Bonus.</strong> Any purchase that spends at least three whole tickets' worth of
-      claimable winnings earns a 10% bonus in FLIP coinflip credits on the recycled amount, regardless of how much
-      claimable the player keeps in reserve. The bonus rewards recycling winnings back into play without forcing an
-      all-or-nothing drain, so players can keep a buffer and still earn it.</p>
+      claimable winnings earns a 10% bonus in FLIP coinflip credits on the recycled amount. It's a
+      standing reason to put winnings back into play instead of cashing them out.</p>
     <p>These commitment devices are powerful. The difference from exploitative gambling design is that the deferred
       rewards here will, with optimal play, result in an overall positive
       expectation. A player can estimate what their
@@ -3588,7 +3585,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       by exactly that dilution. Booking full value on the FLIP side while leaving ticket payouts undiluted balances
       in aggregate; the assumption doing the work is that each player realizes roughly the protocol value per FLIP
       earned. That assumption is deliberately imperfect, because its failure mode is the game's skill expression:
-      players who deploy FLIP well capture more than protocol value, players who let it idle capture less, and the
+      players who deploy FLIP well capture more than protocol value, players who wager it poorly capture less, and the
       spread between them is a transfer this paper elsewhere treats as intended.</p>
     <p>The terminal analysis needs no such assumption: the coverage gate keeps FLIP tickets out of any level still
       filling, so the death-branch arithmetic of <a href="#section-41a">Section 10.1</a> contains no FLIP dilution
@@ -3697,51 +3694,62 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       until x00 when utility peaks, but the actual optimum is equilibrium-dependent: if all players wait for
       x00, a mid-cycle decimator entry with low competition can yield more ETH per FLIP.</p>
     <h3 id="section-28">6.2 The Decimator</h3>
-    <p>The decimator
-      is a FLIP-burn-to-win-ETH mechanism that provides an alternative sink for FLIP tokens. Players
-      permanently destroy FLIP to build a stack in a craps battle played on shared dice, and the top-scoring entries
-      split a pool drawn from the futurepool, paid in ETH and Whale Passes
-      (<a href="#section-decimator">Appendix B.4</a>). It
-      fires at milestone levels throughout each 100-level cycle at 10% of the futurepool, and at century milestones
-      (x00) at 30%.</p>
-    <p>Degen Rating multiplies every burn's contribution to the stack, from 1.0x at zero activity to 2.0x at the
-      effective cap, and each day a burn waits after the window opens multiplies its weight by 0.9. Waiting always costs you weight, but it shows you how much everybody else has
-      burned, and you can still decide not to play. A high-activity
-      player builds up to twice the stack of a zero-activity player burning the same FLIP on the same day, and the
-      stack scales the score of their craps run. Both compete for 10% of the futurepool. This makes FLIP's value to any
-      individual player hard to
-      calculate, as it depends on Degen Rating and the actions of other players. Low-activity players who enter the
-      decimator are effectively donating EV to higher-activity players. Both the complexity and the cross-subsidy are
-      profit centers for the expert player.</p>
+    <p>The Decimator is a battle for ETH that players enter by burning FLIP. It runs at every level ending in 5 except x95
+      for 10% of the futurepool plus up to 52% of that level's jackpot, and at every century level (x00) for 30% of the
+      futurepool. Each player burns FLIP to build a stack, then
+      every stack plays the same dice in one craps battle. A score is the stack times the highest its bankroll got, and
+      the top scores split the pool (exact rules in <a href="#section-decimator">Appendix B.4</a>).</p>
+    <p>Two things decide how big a stack a burn makes. It counts in full on the first day of the window and 10% less each
+      day after that. And Degen Rating multiplies it, up to 2.0x, so a high-activity player can build twice the stack of a
+      zero-activity player burning the same FLIP on the same day. Since everyone plays the same dice, a good roll helps
+      everyone, and the ranking comes down mostly to the size of the stack.</p>
+    <p><strong>The target is the 90th percentile.</strong> One in ten entries wins, and every winner gets the same share,
+      plus 5% of the pool for the champion. A random half of the field is knocked out whatever it scores, so even the
+      biggest stack loses about half the time. That sets the optimal play: finish with a score around the 90th
+      percentile. It's high enough to win most of the time the entry survives, and burning far past it buys little.
+      A score that falls short pays nothing at all.</p>
+    <p><strong>Jackpot entries sit at the average.</strong> At levels ending in 5, most of that level's jackpot winners are
+      paid with Decimator entries instead of ETH, up to one for every entry that was burned. Each brings its own share of
+      the pool, so the prize for each winner doesn't shrink. But every one of them plays with exactly the average
+      stack. That can put half the field at the average, on the same dice, so a stack clearly above average passes nearly
+      all of them at once, and an average one is stuck in the crowd.</p>
+    <p><strong>The time to get there is the first day.</strong> That's when every FLIP counts in full. The catch is that the
+      percentile is measured at the end, and on the first day nobody knows what everyone else will burn. Sizing the burn
+      is a prediction about other players, and that's where the skill is. Waiting shows more of the field but costs 10% a
+      day, so its main value is that a player who hasn't burned yet can still decide not to play. Sometimes that's the
+      right answer. When few others burn, The Decimator can be the best use of FLIP in the game. When too much has been
+      burned for the size of the pool, no stack size makes it worth entering, and players with a low rating reach that
+      point first. Low-activity players who enter anyway are effectively donating EV to higher-activity players.</p>
+    <p><strong>What makes it interesting is that the best play can't work for everyone.</strong> Only one entry in ten can
+      finish above the 90th percentile, so once more than 10% of the field is trying to play optimally, some of them have
+      to miss. They also have to announce their intent up front. A burn is public and final, and it counts most on the
+      first day, so playing it right means showing everyone else the stack they have to beat. The others can answer by
+      burning more, or stay out and leave the pool to them. No burn is right every time, because the right one depends on
+      who else is playing.</p>
+    <p>All of this makes FLIP's value to any individual player hard to calculate. Both the complexity and the
+      cross-subsidy are profit centers for the expert player.</p>
     <p><strong>Strategic choice: tickets, decimator, or sell.</strong> FLIP holders face a real decision: burn for
       tickets, burn in the decimator, or sell on the open market. None is strictly dominant. This three-way sink
       structure drives the <a href="#section-38">FLIP price floor</a>: the ticket floor is universal,
       while the decimator floor is player-specific and rewards engagement, and the market price reflects both, as well
       as other factors like an imminent BAF. At a hundredth level the choice has a deadline. FLIP buys tickets there only from the moment the target is hit until the first jackpot day starts, so holders have to pick between tickets, The Decimator and the BAF before then.</p>
     <h3 id="section-29">6.3 The 100-Level Cycle</h3>
-    <p>Ticket prices escalate within each 100-level cycle from 0.04 ETH at x01 to 0.24 ETH at x00, then reset. Century
-      milestones (x00) are crescendo events where multiple mechanics fire at their highest rates simultaneously.</p>
-    <p>First, 40% of the segregated accumulator (stETH yield plus terminal insurance from the prior 100 levels)
-      flows into the futurepool, and the bonus BAF and an enlarged decimator draw on that enlarged pool. Then a VRF
-      roll determines how much of what remains stays for
-      future levels and how much transfers to the current pool for immediate jackpot distribution. The retained fraction
-      ranges from 50%
-      to 80%, averaging 65%.</p>
-    <p>The BAF takes 20% of the futurepool, paid only if that day's coinflip wins, with head awards to coinflip
-      players and the rest scattered across ticket holders ranked by BAF score; the decimator takes 30% instead of
-      the normal 10%. Daily jackpot
-      draws pull from a much larger currentPrizePool. The result is, by far, the largest jackpot distribution in
-      the entire cycle, funded by 100 levels of accumulated futurepool growth.</p>
-    <p>Manual ticket purchases at x00 levels also receive Degen-Rating-scaled bonus mints: up to 100% extra
-      tickets (afKing deliveries queue the paid quantity as-is). The
-      bonus scales to zero for inactive players, reaches 90% at Degen Rating 3.05 and 98% at 5.00, crawls to the
-      full 100% at the effective rating cap, and is capped at 20 ETH worth of bonus
-      tickets per player per century. A player at Degen Rating 3.05 buying 20 ETH of tickets at level 100 receives
-      roughly 38 ETH
-      worth of entries. This is a direct reward for sustained engagement and creates a strong incentive to maintain
-      high Degen Ratings heading into the century milestone.</p>
-    <p>After the crescendo, prices reset to 0.04 ETH, lowering barriers for all bankroll sizes and giving new players a chance to build their streak cheaply again every cycle. The nextpool requirement
-      is set at 40% of the remaining futurepool and the game restarts the cycle.</p>
+    <p>Every 100 levels build up to one: level x00, the century level. Ticket prices climb from 0.04 ETH at x01 to
+      0.24 ETH at x00, and then the game makes, by far, the largest jackpot payout of the whole cycle.</p>
+    <ul>
+      <li><strong>The futurepool gets a boost.</strong> 40% of the segregated accumulator (stETH yield plus terminal
+        insurance) moves into it first.</li>
+      <li><strong>The <a href="#section-baf">BAF</a> and The Decimator take bigger shares of it.</strong> 20% for the BAF
+        and 30% for The Decimator, instead of the usual 10% each.</li>
+      <li><strong>The level's own jackpot takes a share too.</strong> A VRF roll moves 20% to 50% of what's left, 35% on
+        average, into the jackpot for that level's tickets. The rest stays for future levels.</li>
+      <li><strong>Active players get bonus tickets.</strong> The higher the Degen Rating, the more extra tickets come with
+        an ETH purchase, up to double (<a href="#g-century-bonus">exact terms</a>). That's a direct reward for staying engaged,
+        and a strong reason to go into a century level with a high rating.</li>
+    </ul>
+    <p>Then it starts over. Ticket prices drop back to 0.04 ETH, which lets in smaller bankrolls and gives new players a
+      chance to build their streak cheaply again. The next level's target resets to 40% of what's left in the
+      futurepool.</p>
     <hr />
     </div>
     <div class="theory-cv-sec">
@@ -3798,7 +3806,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       maximize external yield while ensuring claims don't fallback to stETH payments due to an empty ETH balance),
       RNG retry and timing thresholds, a "thanos" redenomination that
       divides entry counts from a level at least three ahead while leaving every holder's pot share unchanged,
-      vault fallback lending for account loans, sales of afKing seats once all 5,000 free seats are minted,
+      vault fallback lending for account loans, sales of afKing subscription tokens once all 5,000 free ones are minted,
       ETH recovery from retired VRF subscriptions, custom craps battles, NFT presentation, the charity ballot slate,
       post-game GNRUS cleanup, and the positions and assets the vault already owns.</p>
     <p>The vault owner can also grant complimentary craps entries, day passes, and upgrades. The comp budget
@@ -5771,31 +5779,34 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       that the BAF day's direct coinflip
       depositors lost, as flip credit.</p>
     <h3 id="section-decimator">B.4 Decimator</h3>
-    <p>The decimator is a FLIP-burn event that fires at milestone levels, resolved as a craps battle on shared dice.
-      Players burn FLIP (minimum 2,000) during the window; each wallet holds one entry, later burns top up its stack,
-      and the last burn's board is the one it plays. Each burn adds the FLIP burned (plus any quest or boon bonus) ×
-      <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.</mn><msup><mn>9</mn><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">0.9^{d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span> × the Degen Rating
-      multiplier to the stack, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> is the number of days since the window opened and the multiplier runs from
-      1.0x at zero activity to 2.0x at the effective cap, making the decimator strictly more valuable to engaged
-      players who burn early. sDGNRS enters automatically on the window's opening day. At resolution a random half of
-      the entries (at most 1,000) each play one craps run on the same dice with their own board, scoring stack ×
-      peak bankroll. The top 10% win (at least 20, at most half the entries, never more than 200): 95% of the pool
-      splits equally among them, and the champion takes the other 5% on top.
-      Prizes pay in ETH, except that the champion takes half its prize in Whale Passes and, once an equal share
-      reaches the 2.25 ETH cost of 0.5 Whale Pass, every other place is paid in Whale Passes. On the x5 jackpot day the
-      daily
-      jackpot's non-solo shares (and any solo share above 35% of the day) buy generated entries instead of paying
-      out directly: at most one per burner entry, each held by a random holder of a winning trait, adding an average
-      entry's pool share and rolling at the average stack. There is no GAMEOVER decimator. Trigger schedule and pool
-      percentages are in <a href="#section-48">Appendix C</a>.</p>
-    <p>At x00 levels the decimator draws 30% of <code>futurePrizePool</code>
-      (triple the normal 10%),
-      contributing to the century crescendo alongside the doubled BAF and the futurepool transfer.</p>
-    <p>Combined with the tripled pool allocation and burn weight
-      multiplier (up to 2.0x), century decimators are designed to reward the most committed players during the
-      period when ticket prices are highest and the grind is toughest. The massive payouts also attract less
-      experienced players, whose sub-optimal burn timing and lower Degen Ratings systematically transfer value
-      to the veterans.</p>
+    <p>The decimator is a FLIP-burn event resolved as a craps battle on shared dice. Trigger schedule and pool percentages
+      are in <a href="#section-48">Appendix C</a>.</p>
+    <ul>
+      <li><strong>Window:</strong> opens when the previous level's jackpot phase starts and closes when the decimator
+        level reaches its target. The minimum burn is 2,000 FLIP. Each wallet holds one entry: later burns top up its
+        stack, and the last burn's chips are the ones it plays. sDGNRS enters automatically on the opening day.</li>
+      <li><strong>Stack:</strong> each burn adds the FLIP burned (plus any quest or boon bonus) × <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.</mn><msup><mn>9</mn><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">0.9^{d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span> × the Degen
+        Rating multiplier, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> is the number of days since the window opened and the multiplier runs from 1.0x at
+        zero activity to 2.0x at the effective cap.</li>
+      <li><strong>Score:</strong> each entry plays one craps run with its own chips until it busts. There is no goal to
+        reach: the score is stack × peak bankroll, and busting doesn't lower it.</li>
+      <li><strong>Winners:</strong> a random half of the entries survive (at most 1,000), and the best scores among them
+        win. There is one winner for every 10 entries, at least 20, at most half the entries and never more than 200. In
+        a field of 40 or fewer, practically every survivor wins.</li>
+      <li><strong>Prizes:</strong> 95% of the pool splits equally among the winners, and the champion takes the other 5%
+        on top. The champion gets half its prize in Whale Passes. Once an equal share reaches the 2.25 ETH cost of 0.5
+        Whale Pass, every other place is paid in Whale Passes too. The ETH behind those passes goes back to the
+        futurepool.</li>
+      <li><strong>Jackpot entries (x5 levels):</strong> the daily jackpot's non-solo shares, and any solo share above 35%
+        of the day, buy generated entries instead of paying out directly. That is up to 65% of the day's ETH, or 52% of the level's
+        jackpot, and never more than the futurepool puts in. There is at most one per burned entry, each
+        held by a random holder of a winning trait. It adds an average entry's share to the pool, scores with the average
+        stack and plays its holder's saved craps chips.</li>
+    </ul>
+    <p>Century decimators draw three times the usual share of the futurepool, during the period when ticket prices are
+      highest and the grind is toughest. That rewards the most committed players. The massive payouts also attract less
+      experienced players, whose lower Degen Ratings and badly sized or badly timed burns systematically transfer value to
+      the veterans.</p>
     <hr />
     </div>
     <div class="theory-cv-sec theory-cv-sec--lg">
@@ -5863,8 +5874,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       network conditions. The protocol consumes more gas during jackpot resolution phases, but whoever runs that work
       and holds a wallet ID is paid a
       FLIP bounty for the gas it burns beyond the first million per call, rising the longer the work has waited and
-      doubled for pass holders and again for work done while RNG is locked. Terminal work pays nothing. There is no
-      purchase requirement. Gas is a
+      doubled for pass holders and again for work done while RNG is locked. Terminal work pays nothing. Gas is a
       background cost that does not meaningfully alter the strategic analysis.</p>
     <p><strong>Decimator trigger schedule:</strong></p>
     <table>
@@ -5878,8 +5888,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       <tbody>
         <tr>
           <td>x5 (5, 15, 25, 35, 45, 55, 65, 75, 85)</td>
-          <td>futurepool</td>
-          <td>10%</td>
+          <td>futurepool + level jackpot</td>
+          <td>10% + up to 52% (B.4)</td>
         </tr>
         <tr>
           <td>x00 (100, 200, 300...)</td>
@@ -5888,8 +5898,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         </tr>
       </tbody>
     </table>
-    <p>The decimator is not triggered at level x95. The sequence skips from x85 to x00, where the pool percentage
-      triples.</p>
+    <p>The decimator is not triggered at level x95. The sequence skips from x85 to x00, where the futurepool
+      percentage triples.</p>
     <h3 id="section-50">Model and Notation</h3>
     <h4 id="section-51">Prize Pool Dynamics</h4>
     <p>The prize pool evolves according to deterministic accumulation and stochastic distribution:</p>
@@ -7986,6 +7996,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   recycled), credit the daily ETH quest, the level
                   quest, and the mint streak, and floor the buyer's quest streak at 12.</p>
 
+                <h3 id="g-century-bonus">Century Ticket Bonus</h3>
+                <p>Tickets bought with ETH at an x00 level come with extra ones, scaled by Degen Rating: none at zero, 90% at
+                  3.05, 98% at 5.00, and 100% at the effective cap. The bonus is limited to 20 ETH worth of tickets per
+                  player per century level. A player at 3.05 who buys 20 ETH of tickets gets about 38 ETH worth of entries.
+                  Tickets bought with FLIP or by an afKing subscription don't get the bonus.</p>
+
                 <h3 id="g-deity-entries">Deity Pass Jackpot Entries</h3>
                 <p>In each draw a deity pass gets virtual entries in its symbol's buckets: 2% of the bucket on the five
                   common colors (at least 2 entries), 1% on the two rare colors (at least 1), and a single entry on gold.
@@ -8156,7 +8172,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   mode for
                   q units. The affiliate base of 70q FLIP a day settles through the affiliate claim. An ordinary
                   subscription
-                  that cannot pay is removed and forfeits what it had not settled. The Vault and sDGNRS seats pause
+                  that cannot pay is removed and forfeits what it had not settled. The vault's and sDGNRS's subscriptions pause
                   instead and
                   resume on the first day they can pay.</p>
 
