@@ -1,77 +1,18 @@
 .theory-game-demo {
+  container-type: inline-size;
   margin: 1.25rem 0;
 }
 
 .theory-game-demo iframe {
   display: block;
   width: 100%;
+  /* The demo's height before its first spin (widgets.css: three tickets, then the drawing), so
+     the text below stays put when it loads. The demo reports its own height once it runs. */
+  height: calc(min((100cqw - 50px) / 3, 113.4px) + min(100cqw - 30px, 320px) + 152px);
   border: 1px solid #34343c;
   border-radius: 12px;
   background: #14141a;
   color-scheme: dark;
-}
-
-.theory-game-demo iframe[hidden] {
-  display: none;
-}
-
-.theory-game-facade {
-  display: grid;
-  align-content: center;
-  place-items: center;
-  gap: 0.7rem;
-  min-height: 210px;
-  padding: 1.75rem 1.5rem;
-  border: 1px solid var(--formal-border, #4a7c9b);
-  border-radius: 12px;
-  background: var(--formal-bg, #14141a);
-  text-align: center;
-}
-
-.theory-game-facade[hidden] {
-  display: none;
-}
-
-.theory-game-facade__title {
-  margin: 0 !important;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text, #e8e8ee);
-}
-
-.theory-game-facade__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0.25rem;
-  padding: 0.6rem 1.25rem;
-  border: 1px solid var(--formal-border, #4a7c9b);
-  border-radius: 8px;
-  background: var(--accent, #2c3e50);
-  color: #fff;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.2;
-  cursor: pointer;
-  transition: filter 120ms ease, transform 80ms ease;
-}
-
-:root[data-theme="dark"] .theory-game-facade__btn {
-  color: #11161d;
-}
-
-.theory-game-facade__btn:hover {
-  filter: brightness(1.08);
-}
-
-.theory-game-facade__btn:active {
-  transform: translateY(1px);
-}
-
-.theory-game-facade__btn:focus-visible {
-  outline: 2px solid var(--link, #5ba3d9);
-  outline-offset: 3px;
 }
 
 .theory-game-demo figcaption {
@@ -83,7 +24,6 @@
 }
 
 @media print {
-  .theory-game-demo iframe,
-  .theory-game-facade { display: none; }
+  .theory-game-demo iframe { display: none; }
   .theory-game-demo figcaption { text-align: left; }
 }

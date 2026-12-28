@@ -829,7 +829,7 @@
           <li class="toc-sub"><a class="toc-entry" href="#section-50">Model and Notation</a></li>
           <li class="toc-sub"><a class="toc-entry" href="#section-51">Prize Pool Dynamics</a></li>
           <li class="toc-sub"><a class="toc-entry" href="#section-52">Ticket Pricing</a></li>
-          <li class="toc-sub"><a class="toc-entry" href="#section-53">Degen Score and EV Multipliers</a></li>
+          <li class="toc-sub"><a class="toc-entry" href="#section-53">Degen Rating and EV Multipliers</a></li>
           <li class="toc-sub"><a class="toc-entry" href="#section-54">Protocol Architecture</a></li>
           <li class="toc-sub"><a class="toc-entry" href="#section-55">The Stage Game at Level <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℓ</mi></mrow><annotation encoding="application/x-tex">\ell</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span></a></li>
           <li class="toc-sub"><a class="toc-entry" href="#section-56">Trait Assignment: No Strategic Selection</a></li>
@@ -840,13 +840,13 @@
       <li class="toc-group" data-section="section-59">
         <a class="toc-entry" href="#section-59">Appendix D: Attack Vector Analysis</a>
         <ul>
-          <li class="toc-sub"><a class="toc-entry" href="#section-60">Attack 1: Sybil Attack on Degen Score</a></li>
+          <li class="toc-sub"><a class="toc-entry" href="#section-60">Attack 1: Sybil Attack on Degen Rating</a></li>
           <li class="toc-sub"><a class="toc-entry" href="#section-61">Attack 2: Degenerette Pool Drain</a></li>
           <li class="toc-sub"><a class="toc-entry" href="#section-62">Attack 3: Affiliate Self-Referral Loop</a></li>
           <li class="toc-sub"><a class="toc-entry" href="#section-63">Attack 4: stETH Depeg Event</a></li>
           <li class="toc-sub"><a class="toc-entry" href="#section-64">Attack 5: Block Stuffing the Terminal
               Payout</a></li>
-          <li class="toc-sub"><a class="toc-entry" href="#section-64a">Attack 6: Score Griefing by Smite</a></li>
+          <li class="toc-sub"><a class="toc-entry" href="#section-64a">Attack 6: Rating Griefing by Smite</a></li>
         </ul>
       </li>
       <li class="toc-group" data-section="appendix-e">
@@ -943,18 +943,14 @@
       <p>The demo below follows the same tickets through four daily jackpot draws. Click “Spin Jackpot” to
         begin, then pop the bubbles to reveal the results.</p>
       <figure class="theory-game-demo" id="game-widgets">
-        <div class="theory-game-facade" id="theory-game-facade">
-          <p class="theory-game-facade__title" id="theory-game-facade-title">Daily jackpot demo</p>
-          <button type="button" class="theory-game-facade__btn" id="theory-load-demo-btn"
-            aria-describedby="theory-game-facade-title" aria-controls="theory-game-frame">Play</button>
-        </div>
         <iframe id="theory-game-frame" data-src="./widgets.html" title="Interactive daily jackpot example"
-          height="700" allow="autoplay" hidden></iframe>
+          allow="autoplay"></iframe>
         <figcaption>Illustrative results; prize amounts from run 70, level 10.
           <a href="./widgets.html" target="_blank" rel="noopener">Open demo in a new tab</a>.
         </figcaption>
       </figure>
       <noscript>
+        <style>#theory-game-frame { display: none; }</style>
         <p>The interactive demo requires JavaScript. The game mechanics are described below.</p>
       </noscript>
       <p>Degenerus Protocol is a progressive jackpot on-chain lottery. Each level of the game has a prize pool
@@ -982,11 +978,11 @@
         return to players through
         jackpot prizes.
       </p>
-      <p>Players build a <a href="https://degener.us/learn/quests/"><strong>degen score</strong></a>
+      <p>Players build a <a href="https://degener.us/learn/quests/"><strong>degen rating</strong></a>
         through daily engagement: maintaining a
         <strong>quest streak</strong>, purchase consistency,
         <a href="https://degener.us/learn/affiliates/">affiliate referrals</a>, and pass bonuses. Higher
-        scores improve returns across some, but not all, products.
+        ratings improve returns across some, but not all, products.
       </p>
       <p><a href="https://degener.us/learn/flip/"><strong>FLIP</strong></a> is the protocol's utility token,
         earned through gameplay: jackpot
@@ -1154,7 +1150,7 @@
         12.1</a> states the capital condition in full.
     </p>
     <p><strong>The Optimization Thesis</strong> is its companion, developed in <a href="#section-44a">Section
-        12.2</a>: conditional on participating, optimal play maximizes degen score and deploys planned
+        12.2</a>: conditional on participating, optimal play maximizes degen rating and deploys planned
       spend early rather than late while avoiding ruin; every branch of it funds the resilience defenses.</p>
     <p><strong>Scope.</strong> This paper stress-tests the resilience thesis under the
       harshest adversarial conditions
@@ -1312,9 +1308,9 @@
           <td><strong>Everyone:</strong> each recruited player adds ETH deposits to all shared pools.</td>
         </tr>
         <tr>
-          <td>Score maintenance</td>
+          <td>Rating maintenance</td>
           <td>Deferred <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span> (better EV)</td>
-          <td><strong>Affiliates:</strong> active high-scorers generate more commissions per referral.
+          <td><strong>Affiliates:</strong> active, highly rated players generate more commissions per referral.
             <strong>Everyone:</strong> consistent daily volume anchors level progression for all pool participants.
           </td>
         </tr>
@@ -1368,11 +1364,11 @@
       breakeven point falls, and the more profitable things are for everyone playing well.</p>
     <p>Each player has
       a <strong>degen
-        score</strong> that starts at 0 and climbs with engagement, built from quest streaks (uncapped),
+        rating</strong> that starts at 0 and climbs with engagement, built from quest streaks (uncapped),
       purchase consistency, affiliate activity, and
-      pass bonuses (<a href="#section-53">Appendix C</a>); reward curves saturate at an effective score of 300. The
-      score determines relative EVs across all products:
-      luckbox purchases rise from 0.90x at zero activity to roughly 1.40x at score 4.00 (reached only
+      pass bonuses (<a href="#section-53">Appendix C</a>); reward curves saturate at an effective rating of 300. The
+      rating determines relative EVs across all products:
+      luckbox purchases rise from 0.90x at zero activity to roughly 1.40x at rating 4.00 (reached only
       through a sustained quest streak), then flatten and crawl toward a 1.45x cap.</p>
     <p>The 1.45x cap is a protocol
       parameter, not a guaranteed realized return. What a player actually receives depends on luck in the short term and
@@ -1382,7 +1378,7 @@
       <canvas id="activity-ev-chart" style="max-height:380px"></canvas>
       <p style="margin:0.4rem 0 0;font-size:0.82rem;color:#888;display:flex;justify-content:space-between">
         <span><span style="color:#4ade80">&mdash;</span> Luckbox EV multiplier</span>
-        <span>Dashed: pass starting scores | Dotted: pass + 100 days of both daily quests</span>
+        <span>Dashed: pass starting ratings | Dotted: pass + 100 days of both daily quests</span>
       </p>
     </div>
     <script>
@@ -1434,7 +1430,7 @@
             plugins: {
               title: {
                 display: true,
-                text: 'Degen Score vs Luckbox EV Multiplier',
+                text: 'Degen Rating vs Luckbox EV Multiplier',
                 color: '#a0a0c0',
                 font: { size: 14, family: "Georgia, serif" }
               },
@@ -1443,14 +1439,14 @@
                 callbacks: {
                   label: function (ctx) {
                     if (ctx.datasetIndex === 1) return null;
-                    return 'Score ' + ctx.label + ': ' + ctx.parsed.y.toFixed(2) + 'x';
+                    return 'Rating ' + ctx.label + ': ' + ctx.parsed.y.toFixed(2) + 'x';
                   }
                 }
               }
             },
             scales: {
               x: {
-                title: { display: true, text: 'Degen Score', color: '#a0a0c0' },
+                title: { display: true, text: 'Degen Rating', color: '#a0a0c0' },
                 ticks: {
                   color: '#888',
                   autoSkip: true,
@@ -1524,9 +1520,9 @@
         gambling with a negative expectation. This is the primary source of revenue for the winners in this
         zero-sum game (which the addition of stETH yield then turns slightly positive-sum).</p>
     </div>
-    <p>There is an equilibrium degen score at which luckbox become +EV. In a world where every player is a GTO
+    <p>There is an equilibrium degen rating at which luckbox become +EV. In a world where every player is a GTO
       (Game Theory Optimal) maximizer and the only system yield is stETH, this breakeven point would be close to the
-      maximum score (since the only surplus is yield). The more entertainment-seeking players brought into the system,
+      maximum rating (since the only surplus is yield). The more entertainment-seeking players brought into the system,
       the more
       surplus they generate, and the lower that breakeven threshold drops.</p>
     <div class="observation" id="obs-absolute-volume">
@@ -1544,7 +1540,7 @@
         restores returns for those who remain. When a +EV player exits, the pool they would have extracted from retains
         that
         surplus: fewer above-breakeven draws against the same pool. This lowers the breakeven bar for everyone else. The
-        equilibrium score can climb toward the maximum when only yield-tier surplus remains, but the self-correcting
+        equilibrium rating can climb toward the maximum when only yield-tier surplus remains, but the self-correcting
         dynamic never fails: exits always raise expected returns for those who stay.</p>
       <p>And the entertainment-seeking side is largely insensitive to the grinder population. A degen's luckbox is just
         as
@@ -1570,7 +1566,7 @@
     </p>
     <p>A recurring pattern in the flow table is temporal: <strong>the system receives ETH immediately, while maximizing
         extractive value requires sustained engagement.</strong> Degens get instant entertainment, but the components
-      that drive EV optimization compound over time: degen score requires daily upkeep, deity pass value compounds
+      that drive EV optimization compound over time: degen rating requires daily upkeep, deity pass value compounds
       over future levels, BAF positions pay out only at milestones, and affiliate commissions must survive a coinflip.
       This creates a retention ratchet where the rational response to having invested is to keep playing and maximize
       realization. The deferral also drives affiliate activity: every new player accelerates level progression,
@@ -1597,13 +1593,13 @@
       calculable. The temporal variance is uncertainty: when those returns arrive depends on collective behavior that
       no individual can anticipate with confidence. Bearing this is what the marginal extractor gets paid for; the
       capital it repels is the capital that would otherwise compress the premium.</p>
-    <p><strong>(ii) Complexity.</strong> Optimizing returns requires understanding degen scores, quest streaks,
+    <p><strong>(ii) Complexity.</strong> Optimizing returns requires understanding degen ratings, quest streaks,
       FLIP dynamics, pool composition, and the interaction between products. Understanding is necessary but not
       sufficient: execution matters. Quest streaks break if you miss a day with no shield to absorb it. Bankroll
       management is an important skill
       few execute well. Degen
-      score can be botted, but it can also be mismanaged. Day-to-day optimal play is straightforward: maximize
-      degen score. But the margins where extractive returns are determined, FLIP valuation, decimator timing,
+      rating can be botted, but it can also be mismanaged. Day-to-day optimal play is straightforward: maximize
+      degen rating. But the margins where extractive returns are determined, FLIP valuation, decimator timing,
       bankroll allocation, and reinvestment strategy, remain open problems even for players who understand every
       mechanism. The learning is a form of
       investment that casual extractors will not make, and the execution is a daily commitment they will not sustain.
@@ -1617,7 +1613,7 @@
       "don't play this shit."</p>
     <p>Complexity is also a throughput and capital constraint, and intentionally so. In most of crypto, a million
       dollars deploys in one transaction. Here, extraction at scale requires a fleet of capped wallets matured on
-      the game's calendar. Every additional wallet raises the required daily spend: the degen score the edge
+      the game's calendar. Every additional wallet raises the required daily spend: the degen rating the edge
       rides on is built one day at a time. Automation compresses the labor, not the time.</p>
 
     <p><strong>(iii) Illiquidity.</strong> Requiring capital lockup is the foundation of the protocol's resilience.
@@ -1670,25 +1666,25 @@
       equal shares (plus 5% to the champion), and deity passes are limited to 32 total. A single wallet cannot
       monopolize
       returns regardless of capital deployed. Scaling extraction requires multiple wallets, each independently
-      maintaining its own degen score, quest streak, and purchase history. The cost of running <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> accounts scales
+      maintaining its own degen rating, quest streak, and purchase history. The cost of running <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> accounts scales
       linearly with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span>, while the benefit also scales linearly (no superlinear advantage). This eliminates the
       whale-in-one-wallet strategy that concentrates returns in simpler protocols.</p>
     <p>The edge also cannot be arbitraged away by capital, because its price is denominated in time. A fund
-      that identifies the return curve tomorrow can buy the curve's floor tomorrow: a pass sets the score's
+      that identifies the return curve tomorrow can buy the curve's floor tomorrow: a pass sets the rating's
       minimum the moment it settles. Everything above the floor accrues at one day per day. The nearest
-      thing to acceleration is the activity boon, a bounded jump to the score's counters that rolls
+      thing to acceleration is the activity boon, a bounded jump to the rating's counters that rolls
       randomly out of luckbox, which fund it from their own prize budget, or arrives from a deity holder
       who rolled one. Chasing boons with capital is possible, but the chase is -<span>$</span>EV volume
       that feeds the pools, the rolls are random, and the top jump is worth weeks of dailies against the
       months the curve demands. Splitting capital
       across wallets multiplies the time cost instead of amortizing it, since every wallet starts its own
       clock and owes its own daily maintenance. Extraction is metered on the other side as well: even a
-      maxed score collects its luckbox benefit against a per-level cap. The result is an edge with a supply
-      schedule. High-score capital grows only at calendar rate, while the surplus it feeds on renews with
+      maxed rating collects its luckbox benefit against a per-level cap. The result is an edge with a supply
+      schedule. High-rating capital grows only at calendar rate, while the surplus it feeds on renews with
       every cohort of entertainment buyers, so the return persists not because it is hidden but because the
       input that earns it cannot be bought in size. Ordinary inefficiencies die of publicity. This one is
       published, priced, and defended by the clock.</p>
-    <p>The time gate is also a disclosure rule. A player intending to extract at scale must build the score
+    <p>The time gate is also a disclosure rule. A player intending to extract at scale must build the rating
       first, which means months of visible, daily, on-chain commitment before the first outsized return.
       There is no silent entry: the ramp is publicly readable, and no one collects at the top of the curve
       from day one. The game's most dangerous players arrive pre-announced and pre-committed, generating
@@ -1697,7 +1693,7 @@
     <p>Degens stay for the excitement, not the EV. That single fact changes the stability math.</p>
     <p><strong>The active participation equilibrium is more robust than monetary analysis alone suggests.</strong> A
       degen has multiple ways to play (luckbox, Degenerette cards, ticket purchases, coinflips, the decimator), all
-      -<span>$</span>EV at low degen scores. Under pure monetary utility, this violates individual
+      -<span>$</span>EV at low degen ratings. Under pure monetary utility, this violates individual
       rationality. But degens do not care about <span>$</span>EV, they care about excitement.</p>
     <p>The protocol is designed
       to maximize
@@ -1745,12 +1741,12 @@
       dealers who have no agency whatsoever over the cards. The nudger has real agency but no control, and that
       distinction will not matter to anyone who just lost a hundred ETH.</p>
     <p><strong>Player retention has a ratchet effect.</strong> As engagement deepens (longer streaks, higher degen
-      scores, more future tickets), the non-monetary switching cost (breaking streaks, abandoning progression, losing
+      ratings, more future tickets), the non-monetary switching cost (breaking streaks, abandoning progression, losing
       status) compounds on top of the monetary switching cost (forfeiting relative EVs). The total
       switching cost (monetary + non-monetary) grows faster than either component alone. Affiliates share this
       incentive: their commissions are ongoing, not one-time, so they are paid to retain the players they recruit, not
       just to bring them in.</p>
-    <p>A grinder's edge is not a position but a practice: the streak behind the degen score that prices
+    <p>A grinder's edge is not a position but a practice: the streak behind the degen rating that prices
       their returns zeroes out after a single unforgiven missed day, so keeping the edge requires
       buying every day. This has a consequence beyond retention. A luckbox is a short-dated bet that the
       game survives its payout window, which means the game's most calculating players must re-affirm
@@ -1853,7 +1849,7 @@
         </thead>
         <tbody>
           <tr>
-            <td>Luckbox, zero degen score</td>
+            <td>Luckbox, zero degen rating</td>
             <td>0.90</td>
           </tr>
           <tr>
@@ -1861,7 +1857,7 @@
             <td>1.00</td>
           </tr>
           <tr>
-            <td>Luckbox, breakeven degen score</td>
+            <td>Luckbox, breakeven degen rating</td>
             <td>~1.00</td>
           </tr>
           <tr>
@@ -1877,7 +1873,7 @@
             <td>1.25</td>
           </tr>
           <tr>
-            <td>Luckbox, high degen score</td>
+            <td>Luckbox, high degen rating</td>
             <td>~1.40</td>
           </tr>
           <tr>
@@ -1904,10 +1900,10 @@
     <p>The degen's utility is dominated by entertainment, not monetary returns.</p>
     <p><strong>Typical behavior:</strong> Degenerette cards, daily coinflip participation, luckbox opens or decimator
       burns regardless of
-      degen score, and irregular ticket purchases.</p>
+      degen rating, and irregular ticket purchases.</p>
     <p><strong>Individual rationality check:</strong> The degen participates when the entertainment value exceeds the
       monetary loss. For a degen spending 0.1 ETH on Degenerette at an effective 90% ROI (0.95x paid, about half of it
-      as luckbox worth 0.90x at degen score 0), the expected loss
+      as luckbox worth 0.90x at degen rating 0), the expected loss
       is 0.01 ETH. The required entertainment value is 0.01 ETH-equivalent, the price of a few seconds of genuine
       excitement.</p>
     <p>Low-engagement degens are the <em>primary EV donors</em> to the system, but they are not victims. They are
@@ -1921,14 +1917,14 @@
       offering commissions lucrative
       enough to attract the promoters and influencers who would otherwise be shilling rugs. Redirecting that talent
       toward a legitimate product is, in effect, a public service to their audience.</p>
-    <p><strong>Important nuance:</strong> Apart from the score-scaled bonus tickets on x00 levels, ticket purchases have
+    <p><strong>Important nuance:</strong> Apart from the rating-scaled bonus tickets on x00 levels, ticket purchases have
       the same EV for all player classes at any given time,
       but that EV is, under typical circumstances, below the equilibrium return available through luckbox at high
-      degen scores. This means ticket
+      degen ratings. This means ticket
       purchases are themselves a source of cross-subsidy: grinders avoid them (preferring luckbox where their
-      score multiplies returns), while degens buy them freely. The cross-subsidy also flows through luckbox,
-      Degenerette, and the Decimator. The degen who buys luckbox at a low degen score is
-      donating surplus to the pool that high-score buyers extract from.</p>
+      rating multiplies returns), while degens buy them freely. The cross-subsidy also flows through luckbox,
+      Degenerette, and the Decimator. The degen who buys luckbox at a low degen rating is
+      donating surplus to the pool that high-rating buyers extract from.</p>
     <p><strong>The final-day ticket.</strong> The final draw delivers the biggest jackpot of the level: the entire
       remaining
       prize
@@ -1941,14 +1937,14 @@
       <strong>bankroll-constrained</strong>: unlike the whale, they do not have unlimited capital.
     </p>
     <p><strong>Best-response policy.</strong> For a grinder who has decided to play, the
-      best-response policy is to maximize degen score through daily engagement and reinvest as aggressively
+      best-response policy is to maximize degen rating through daily engagement and reinvest as aggressively
       as bankroll allows. This is dominant regardless of pool composition (<a href="#section-20">Section 5</a>
       formalizes this for all player types). Whether to play at all is a
       separate decision that depends on returns large enough to justify the opportunity cost of locked
       capital and individual attitude towards risk.</p>
     <p>The core loop is straightforward: maintain daily engagement (quest streaks, luckbox purchases) to push degen
-      score toward its maximum, then use that score to extract above-breakeven returns from protocol
-      products. Passes accelerate this by granting immediate degen score bonuses. The luckbox EV curve delivers
+      rating toward its maximum, then use that rating to extract above-breakeven returns from protocol
+      products. Passes accelerate this by granting immediate degen rating bonuses. The luckbox EV curve delivers
       nearly all
       of its gain by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>4.00</mn></mrow><annotation encoding="application/x-tex">a_i
       = 4.00</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.00</span></span></span></span>. Because the quest-streak component is uncapped, any player can reach that knee through disciplined
@@ -1957,7 +1953,7 @@
       This is GTO for the ETH side of the game. There is another game layered on top of it.</p>
     <p>The deepest layer of grinder skill is FLIP management. FLIP is a liquid token with multiple competing
       uses (primarily ticket purchases, decimator burns and coinflip wagers) and its optimal allocation
-      depends on level velocity, the actions of other players, degen score, and market price. The top-tier grinder's
+      depends on level velocity, the actions of other players, degen rating, and market price. The top-tier grinder's
       real
       edge is in deploying FLIP across the protocol's extraction paths at the right moments. This is the
       game-within-the-game: where truly skilled players separate from the field and the easy-to-bot GTO purchasing
@@ -1980,7 +1976,7 @@
       and the game never tells you which one you're experiencing.</p>
     <p>The variance is high enough
       that an overextended grinder will hit a drawdown that forces them out, and going broke doesn't just
-      cost ETH. It costs quest streaks, degen score, and the compounding advantages that made the strategy
+      cost ETH. It costs quest streaks, degen rating, and the compounding advantages that made the strategy
       profitable. Variance and bankroll pressure thin the grinder field faster than pure skill
       sorting would.</p>
     <p>Every grinder departure, whether rational or not, releases their share of future surplus back
@@ -1990,11 +1986,11 @@
       grinders but somewhere in between. The hybrid is anyone on this spectrum: a broad category
       spanning from near-degen (plays for fun, likes that winning is possible) to near-grinder (plays to win, likes that
       it's fun). Some play near-optimally with occasional leaks. Others intend to play optimally but are
-      underbankrolled, miss quest days, open luckbox below breakeven degen score, or play Degenerette for
+      underbankrolled, miss quest days, open luckbox below breakeven degen rating, or play Degenerette for
       entertainment when they "should" be waiting. As a population they are probably slightly negative on aggregate, but
       the distribution is wide and many could be winners over meaningful samples.</p>
     <p>Crucially, when a hybrid wins, it feels <em>earned</em>. A lottery winner got lucky. A hybrid who maintained
-      their degen score, timed their luckbox purchases, and built their streak knows their decisions contributed to
+      their degen rating, timed their luckbox purchases, and built their streak knows their decisions contributed to
       the outcome. That sense of agency is a distinct source of entertainment value that pure gambling cannot provide.
     </p>
     <p><strong>Why hybrids matter for the system:</strong> A large portion will cluster near breakeven: engaged enough
@@ -2009,7 +2005,7 @@
       grinders with unlimited capital, some want the status of a deity pass and the social power of granting
       <a href="#section-boons">boons</a>. The only thing that makes a whale a whale is that capital is not the
       binding constraint. What they do with that capital varies, but the whale-specific products are deity
-      passes (permanent 1.55 base degen score, perpetual jackpot entries, up to 3 boons
+      passes (permanent 1.55 base degen rating, perpetual jackpot entries, up to 3 boons
       granted daily to other players) and the
       <a href="#section-baf">BAF</a> (Big-Ass Flip) leaderboard.
     </p>
@@ -2048,7 +2044,7 @@
       symbol's bucket size (minimum 2 entries per draw) on the five common colors, 1% (minimum 1) on the two rare
       colors, and a single entry on gold (none on gold Dice 6). Their share
       scales proportionally with ticket volume, so the pass value increases as the game grows.</p>
-    <p>Their EV advantage comes from three sources: the permanent +80% degen score bonus (which non-deity players can
+    <p>Their EV advantage comes from three sources: the permanent +80% degen rating bonus (which non-deity players can
       match through other components at maximum engagement), perpetuity (deity entries are drawn automatically every
       level, forever, requiring no further purchases), and a 20% bonus on all affiliate commissions paid at the end of
       each level. A deity holder who goes inactive still accumulates jackpot entries indefinitely.
@@ -2071,7 +2067,7 @@
       contributes capital to the prize pools before the first jackpot phase begins, but their extraction is spread
       across years of
       play. This temporal mismatch makes whales net capital providers at early levels, pushing down the equilibrium
-      breakeven point (Observation 2.1) and making luckbox (and potentially even tickets) +EV at lower degen scores
+      breakeven point (Observation 2.1) and making luckbox (and potentially even tickets) +EV at lower degen ratings
       than they would be without
       whale deposits.</p>
     <h3 id="section-15">3.5 The Affiliate</h3>
@@ -2094,7 +2090,7 @@
       non-transferable balances that convert to FLIP through a mandatory 50/50 coinflip (win = ~2x FLIP,
       lose = 0). The effective payout is denominated in FLIP, not ETH, subject to both coinflip variance and
       FLIP price fluctuations. On luckbox purchases, a linear taper reduces commission from 20% to 5% as
-      the referral's degen score rises from 1.00 to 2.55. High-activity referrals are still more valuable
+      the referral's degen rating rises from 1.00 to 2.55. High-activity referrals are still more valuable
       than casuals: they buy every day without prompting, and the volume more than compensates for the lower
       per-transaction rate.</p>
     <p>An
@@ -2117,8 +2113,8 @@
       in every
       cycle.</p>
     <p>Referral activity also improves gameplay returns directly: the affiliate component of <a href="#section-53">degen
-        score</a> (up to 0.50) lifts a player toward the luckbox ceiling faster,
-      raising their multiplier at any given quest-streak length. The ~1.40x knee at score 4.00
+        rating</a> (up to 0.50) lifts a player toward the luckbox ceiling faster,
+      raising their multiplier at any given quest-streak length. The ~1.40x knee at rating 4.00
       is reachable through quest grinding alone, since that component is uncapped; passes and affiliate activity
       simply get a player there with less daily questing. Deity holders, whose pass alone puts them well up the
       curve, additionally receive a <a href="#section-13">20% bonus</a> on all affiliate commissions (capped at 5
@@ -2146,7 +2142,7 @@
         accumulated value), and (d)
         the player may simultaneously hold significant illiquid wealth while being unable to meet the next day's liquid
         cost requirement.</p>
-      <p>This creates a degraded position: a player who loses their quest streak drops to a lower degen score and a
+      <p>This creates a degraded position: a player who loses their quest streak drops to a lower degen rating and a
         worse protocol multiplier. The lost streak represents a significant reduction in expected returns, and
         rebuilding it requires weeks of uninterrupted daily play.</p>
     </div>
@@ -2154,9 +2150,9 @@
       level
       still has a clear prioritization: quest streak maintenance (one ticket-price luckbox per day) has the highest
       marginal return,
-      followed by additional luckbox purchases. Higher degen score is
+      followed by additional luckbox purchases. Higher degen rating is
       always better than lower, but engagement beyond streak maintenance costs ETH. The strategic decision is "given my
-      score and
+      rating and
       bankroll, how much luckbox volume can I sustain?"</p>
     <p> The constrained player also faces
       the question "is my bankroll large enough that participation is +EV at all?" The answer depends on pool
@@ -2166,9 +2162,9 @@
       yield
       accrues in the segregated accumulator and distributes to players at century milestones and in the terminal
       payout. Realized outcomes are another matter. The worst case is running badly and recovering nothing.</p>
-    <p><strong>Pass bootstrapping.</strong> New players start at 0.00 degen score and grind up from there. This early
-      period, before score is high enough to meaningfully improve returns, is where the protocol is most vulnerable to
-      churn. Passes eliminate it. A pass does two things: it adds a direct bonus to degen score, and it guarantees
+    <p><strong>Pass bootstrapping.</strong> New players start at 0.00 degen rating and grind up from there. This early
+      period, before rating is high enough to meaningfully improve returns, is where the protocol is most vulnerable to
+      churn. Passes eliminate it. A pass does two things: it adds a direct bonus to degen rating, and it guarantees
       maximum value
       on the level streak and purchase count components that a new player would otherwise earn over months of play. The
       combined effect is substantial.</p>
@@ -2185,8 +2181,8 @@
       pattern.</p>
     <div class="observation">
       <p><strong>Corollary 3.3</strong> (The Skill Gap). Degenerus Protocol can be played at various levels of
-        optimization, with an equilibrium breakeven point determined by degen score. Players who mismanage their
-        bankroll, break streaks and recruit nobody fail to optimize their degen score, thus get worse returns than
+        optimization, with an equilibrium breakeven point determined by degen rating. Players who mismanage their
+        bankroll, break streaks and recruit nobody fail to optimize their degen rating, thus get worse returns than
         the
         theoretical maximum.
         Note that sub-optimal play can still be +EV. The surplus from sub-breakeven play flows to the prize pools,
@@ -2234,7 +2230,7 @@
     </p>
     <ul>
       <li>25% of stETH yield each</li>
-      <li>A genesis deity pass (one ticket, 4 entries, per level, with a deity's degen score), whose three daily boons
+      <li>A genesis deity pass (one ticket, 4 entries, per level, with a deity's degen rating), whose three daily boons
         are drawn automatically among ETH Degenerette bettors on its symbol</li>
       <li>An afKing subscription that buys one luckbox a day from its claimable winnings, then its prepaid afKing
         balance</li>
@@ -3463,12 +3459,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <div class="theory-cv-sec theory-cv-sec--md">
     <h2 id="section-20">5. Equilibrium Analysis and Commitment Devices</h2>
     <p>For any player with unlimited bankroll who chooses to participate, the dominant strategy is to maximize degen
-      score and cap out benefits every level. Degen score strictly increases returns on every
-      score-sensitive product, so deviation from score maximization reduces
+      rating and cap out benefits every level. Degen rating strictly increases returns on every
+      rating-sensitive product, so deviation from rating maximization reduces
       expected returns regardless of what
       other players do.</p>
     <p>Bankroll constraints change the implementation, not the direction. Forced exit resets streaks to zero, erasing
-      the accumulated degen score contribution that drives future EV, so the sustainable strategy is maximum
+      the accumulated degen rating contribution that drives future EV, so the sustainable strategy is maximum
       sustainable engagement.
     </p>
     <h3 id="section-21">5.1 The Active Participation Equilibrium</h3>
@@ -3502,7 +3498,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       mechanically shortening the maximum stall duration.</p>
     <p><strong>Supply expansion.</strong> If new grinders arrive, their luckbox deposits flow into the futurepool,
       immediately increasing the drip base for existing holders. The new grinders both begin with a suboptimal degen
-      score and mostly receive tickets for future
+      rating and mostly receive tickets for future
       levels. They do not compete for current-level distributions until those levels arrive. A wave of new entrants
       increases incumbent returns before eventually competing with them. By the time the competition materializes,
       the expanded futurepool has raised the total surplus available to distribute.</p>
@@ -3514,7 +3510,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <div class="observation">
       <p><strong>Observation 5.1</strong> (Active Participation Dominant Strategy). For a player who has chosen to
         participate and can sustain the bankroll requirements, the strategy
-        that maximizes degen score and caps out protocol benefits every level is dominant. No unilateral deviation
+        that maximizes degen rating and caps out protocol benefits every level is dominant. No unilateral deviation
         from max-activity play improves expected returns, regardless of pool composition or what other
         players do: reducing engagement always reduces the deviator's share.</p>
     </div>
@@ -3530,9 +3526,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       time later entrants arrive. This creates a race-to-deviate
       dynamic: knowing the game will eventually start, earlier deviators are structurally advantaged. The rational
       response is to deviate early.</p>
-    <p>Early players also get a head start on degen score. Everyone starts at zero, so nobody can have a longer streak
+    <p>Early players also get a head start on degen rating. Everyone starts at zero, so nobody can have a longer streak
       than a player who starts on the first day, and building one is cheapest then: a day of streak costs 0.01 ETH at
-      level 1 and 0.08 at level 30. Later players pay more per day while their score is still low, so they're probably
+      level 1 and 0.08 at level 30. Later players pay more per day while their rating is still low, so they're probably
       playing at a loss until they catch up. What they give up goes to the players who got there first.</p>
     <p><strong>FLIP appreciation subsidy.</strong> Early levels give out FLIP cheaply (tickets cost 0.01 ETH at
       level 1). If the game reaches even level 10 (0.04 ETH tickets), early FLIP has quadrupled in utility value. By
@@ -3549,7 +3545,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       unopposed during inactivity, making the next century milestone distribution and terminal insurance larger with
       every passing day.</p>
     <p><strong>Passes as equilibrium-breaking devices.</strong> Deity passes and whale passes inject large
-      up-front capital into the prize pool. Pass holders receive degen score bonuses valuable <em>only if the game
+      up-front capital into the prize pool. Pass holders receive degen rating bonuses valuable <em>only if the game
         advances through levels</em>. A deity holder has 24+ ETH locked into a system that rewards them as long as
       levels progress. Their rational response is to actively
       drive progression. The pass system converts a coordination problem (who goes first?) into a paid commitment (pass
@@ -3570,13 +3566,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       single player who starts playing improves conditions for everyone else, pulling more players in.</p>
     <h3 id="section-24">5.3 Commitment Devices</h3>
     <p>Each level is a stage game in a repeated game with no known finite horizon. The critical structural feature:
-      degen score carries forward across levels. Engagement at the current level directly increases the
+      degen rating carries forward across levels. Engagement at the current level directly increases the
       value of every future level. A player who maintains their quest streak today improves their luckbox multiplier
       tomorrow. This carry-forward property is what gives the following commitment devices their teeth.</p>
     <p>The protocol employs several commitment devices that transform the payoff structure. I should be direct about
       what these are: <strong>they are retention mechanics intentionally designed to raise the opportunity cost of exit
         for engaged players.</strong> The deeper the engagement, the more future value a departing player leaves behind.
-      A departing player's streak hard-resets immediately, and if they return, they re-enter at a lower degen score
+      A departing player's streak hard-resets immediately, and if they return, they re-enter at a lower degen rating
       with worse and potentially negative EV until they rebuild it.
       Players leave money on the table when they quit, not because the protocol penalizes exit,
       but because it rewards staying.</p>
@@ -3609,7 +3605,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     </p>
     <p><strong>Device 2: Quest Streaks.</strong> Each completed quest advances a streak counter <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span> by 1, and the streak
       contributes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mi mathvariant="normal">/</mi><mn>200</mn></mrow><annotation encoding="application/x-tex">q/200</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mord">/200</span></span></span></span> to the
-      degen score, uncapped (reward curves saturate at an effective score of 300). Breaking the streak resets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span> to
+      degen rating, uncapped (reward curves saturate at an effective rating of 300). Breaking the streak resets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span> to
       0, though a quest-streak shield
       absorbs one missed day before the streak breaks. Shields come from a random luckbox boon and from the streak
       itself: each time the streak crosses a multiple of 100, the player earns one, up to 10 held.</p>
@@ -3622,17 +3618,17 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       the day a burn window opens, a foil-pack quest on the day a purchase phase opens, and a FLIP ticket purchase on
       each level's first jackpot day (except at x00). Each quest pays 100 FLIP. A full quest day advances the streak by 2, adding 0.01
       to
-      the score, and completing a level quest advances it by 5. The bonus quest gives
+      the rating, and completing a level quest advances it by 5. The bonus quest gives
       players a reason to engage with a different product each day, broadening participation across the protocol's
       mechanisms beyond the ETH purchase that maintains the streak.</p>
     <div class="observation">
       <p><strong>Observation 5.4</strong> (Streak Lock-In). The cost of breaking a quest streak grows roughly
-        quadratically with streak length. A 50-day streak contributes 0.50 to degen score, and rebuilding it requires
+        quadratically with streak length. A 50-day streak contributes 0.50 to degen rating, and rebuilding it requires
         50 consecutive days of purchases. The longer the streak, the more painful it is to lose, creating increasingly
         powerful retention.</p>
     </div>
     <p>For a player with a 50-day streak, the daily cost of maintaining the streak (one ticket at current level price)
-      is far exceeded by the EV uplift from the 0.50 degen score contribution.</p>
+      is far exceeded by the EV uplift from the 0.50 degen rating contribution.</p>
     <p><strong>Device 3: The afKing Subscription.</strong> The protocol offers a subscription service, gated on
       a seat token: the first 5,000 accounts to buy a pass receive one each, the vault can sell more
       once all 5,000 are minted, and starting a subscription burns the seat. Subscribers maintain their quest streak without daily
@@ -3646,7 +3642,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       50% ETH and 50% in tickets, which convert to whale passes above 5 ETH.</p>
     <p>The winner does not need to spend another cent, but they now hold equity across future levels that only
       pays out through continued game progression. This captures their <em>attention</em>, not their wallet.
-      The pass also grants an immediate degen score bonus, improving their returns on everything else.</p>
+      The pass also grants an immediate degen rating bonus, improving their returns on everything else.</p>
     <p>The practical effect is asymmetric. Grinders and whales already hold future-level positions. Degens
       typically do not. For a degen who hits a big win, this may be their first long-term equity in the system.
       Combined with the liquid ETH from the other portion of their win and the results-oriented conviction
@@ -3659,7 +3655,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p>These commitment devices are powerful. The difference from exploitative gambling design is that the deferred
       rewards here will, with optimal play, result in an overall positive
       expectation. A player can estimate what their
-      streak is worth, what their future tickets will earn, and what their degen score does to their EV. The
+      streak is worth, what their future tickets will earn, and what their degen rating does to their EV. The
       exact returns depend on the actions of other players and cannot be known in advance, but the formulas are
       public, the parameters are immutable, and the range of outcomes is bounded.</p>
     <p>The underlying psychological mechanism is the same as casino loyalty programs: making it costly to leave.
@@ -3804,13 +3800,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       (<a href="#section-decimator">Appendix B.4</a>). It
       fires at milestone levels throughout each 100-level cycle at 10% of the futurepool, and at century milestones
       (x00) at 30%.</p>
-    <p>Degen score multiplies every burn's contribution to the stack, from 1.0x at zero activity to 2.0x at the
+    <p>Degen rating multiplies every burn's contribution to the stack, from 1.0x at zero activity to 2.0x at the
       effective cap, and each day a burn waits after the window opens multiplies its weight by 0.9. Waiting always costs you weight, but it shows you how much everybody else has
       burned, and you can still decide not to play. A high-activity
       player builds up to twice the stack of a zero-activity player burning the same FLIP on the same day, and the
       stack scales the score of their craps run. Both compete for 10% of the futurepool. This makes FLIP's value to any
       individual player hard to
-      calculate, as it depends on degen score and the actions of other players. Low-activity players who enter the
+      calculate, as it depends on degen rating and the actions of other players. Low-activity players who enter the
       decimator are effectively donating EV to higher-activity players. Both the complexity and the cross-subsidy are
       profit centers for the expert player.</p>
     <p><strong>Strategic choice: tickets, decimator, or sell.</strong> FLIP holders face a real decision: burn for
@@ -3832,14 +3828,14 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       the normal 10%. Daily jackpot
       draws pull from a much larger currentPrizePool. The result is, by far, the largest jackpot distribution in
       the entire cycle, funded by 100 levels of accumulated futurepool growth.</p>
-    <p>Manual ticket purchases at x00 levels also receive degen-score-scaled bonus mints: up to 100% extra
+    <p>Manual ticket purchases at x00 levels also receive degen-rating-scaled bonus mints: up to 100% extra
       tickets (afKing deliveries queue the paid quantity as-is). The
-      bonus scales to zero for inactive players, reaches 90% at degen score 3.05 and 98% at 5.00, crawls to the
-      full 100% at the effective score cap, and is capped at 20 ETH worth of bonus
-      tickets per player per century. A player at degen score 3.05 buying 20 ETH of tickets at level 100 receives
+      bonus scales to zero for inactive players, reaches 90% at degen rating 3.05 and 98% at 5.00, crawls to the
+      full 100% at the effective rating cap, and is capped at 20 ETH worth of bonus
+      tickets per player per century. A player at degen rating 3.05 buying 20 ETH of tickets at level 100 receives
       roughly 38 ETH
       worth of entries. This is a direct reward for sustained engagement and creates a strong incentive to maintain
-      high degen scores heading into the century milestone.</p>
+      high degen ratings heading into the century milestone.</p>
     <p>After the crescendo, prices reset to 0.04 ETH, lowering barriers for all bankroll sizes and giving new players a chance to build their streak cheaply again every cycle. The nextpool requirement
       is set at 40% of the remaining futurepool and the game restarts the cycle.</p>
     <hr />
@@ -3876,7 +3872,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       break the game or force GAMEOVER. The problem for the griefer is that there is no venue for griefing the game. The
       protocol's mechanisms (RNG locks, VRF commitment, governance-gated emergency recovery) deny any lever to
       <em>mechanically</em> break the game, and the one tool aimed at individual players, a deity's smite, caps at a
-      0.10 dent in one account's degen score (<a href="#section-64a">Appendix D, Attack 6</a>). What can a griefer
+      0.10 dent in one account's degen rating (<a href="#section-64a">Appendix D, Attack 6</a>). What can a griefer
       actually do?
     </p>
     <p>The most plausible grief strategy: massively buy tickets at level N, win most of the jackpot, and walk
@@ -3996,7 +3992,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     </p>
     <p><strong>(ii) Grinder self-correction.</strong> A stall requires grinder exit (grinders buy daily by definition;
       if they are still buying, there is no stall). But grinder exit shifts the equilibrium breakeven point downward:
-      fewer competing luckbox buyers with high degen scores means higher EV per luckbox, so remaining grinders
+      fewer competing luckbox buyers with high degen ratings means higher EV per luckbox, so remaining grinders
       become more profitable and
       marginal hybrids who were below breakeven cross into profitability. The very condition that defines a stall
       is the condition that improves returns for whoever stays.</p>
@@ -4180,7 +4176,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       experience two competing effects: increased per-capita pool share (positive) and reduced progression velocity
       (negative). The net impact depends on the whale's contribution-to-extraction ratio and the time-sensitivity of
       remaining players' positions.</p>
-    <p>A whale with degen score <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>W</mi></msub><mo>=</mo><mn>3.05</mn></mrow><annotation encoding="application/x-tex">a_W = 3.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.05</span></span></span></span> has a protocol multiplier above 1.0 on luckbox, positive-EV
+    <p>A whale with degen rating <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>W</mi></msub><mo>=</mo><mn>3.05</mn></mrow><annotation encoding="application/x-tex">a_W = 3.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.05</span></span></span></span> has a protocol multiplier above 1.0 on luckbox, positive-EV
       Degenerette, and BAF prize eligibility. In a sufficiently funded pool, they extract more than they deposit in
       the long run. When they exit:</p>
     <ol>
@@ -4221,7 +4217,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       whether FLIP is cheaper than ETH before buying will take the cheaper path. That is all the arbitrage
       requires.</p>
     <p>The decimator provides a second floor, but it is not a single number. Decimator EV per FLIP burned varies
-      dramatically by player: higher degen scores and earlier burns build bigger stacks (<a href="#section-28">Section
+      dramatically by player: higher degen ratings and earlier burns build bigger stacks (<a href="#section-28">Section
         6.2</a>). The ticket
       floor is universal and clean; the decimator floor is player-specific and impossible to calculate in advance, since
       the payout depends on the dice and on how many other players burn and how large their stacks are. For
@@ -4474,7 +4470,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       reduce the total amount of ETH in the ecosystem. For a bear market to drain Degenerus specifically, its players
       would have to be more predisposed than the average ETH holder to exit the ecosystem entirely.</p>
     <p>The opposite is more plausible. Degenerus players are self-selected for on-chain entertainment. They have locked
-      capital, accumulated degen scores, future tickets that only pay out if the game continues. The people who exit
+      capital, accumulated degen ratings, future tickets that only pay out if the game continues. The people who exit
       ETH in bear markets are speculators and leveraged traders chasing momentum. Not entertainment-seeking gamblers
       with illiquid game positions and daily quest streaks. Degens do not stop gambling because the market is down.
       Loss-chasing is one of the strongest drivers of continued play, and discretionary gambling budgets are among the
@@ -5198,13 +5194,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       buyer's contribution to the nextpool is a small fraction of the total gap. The coordination problem dissolves
       because no coordination is needed. Many individually rational purchases collectively fill the pool. The terminal
       jackpot functions as a coordination device whose primary value is that it never needs to be exercised.</p>
-    <p>A stall is the best possible time to have a high score. The fact that the game
+    <p>A stall is the best possible time to have a high rating. The fact that the game
       stalled necessarily means other players have dropped out and lost their streaks, lowering the average degen
-      score
-      across the population. The breakeven threshold shifts down, and the remaining high-score players capture
+      rating
+      across the population. The breakeven threshold shifts down, and the remaining high-rating players capture
       a larger share of every payout channel. This is especially true if the game fully recovers: the surplus
       that was previously split among many competing grinders is now concentrated among the few who remained.
-      A score that was merely profitable in a crowded field becomes highly profitable in a thin one, and that
+      A rating that was merely profitable in a crowded field becomes highly profitable in a thin one, and that
       advantage persists across every future level until the field recovers.</p>
     <p>Foil packs sharpen the same edge. A pack's four lines re-grade against each day's winning sets for as
       long as its level lasts, so its match equity scales with the number of daily draws the level has left.
@@ -5264,7 +5260,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       every luckbox purchase is maximally productive at closing the gap.
       The future ticket bonus rewards players who buy during distress with additional equity that only pays off if
       the game survives, deepening their stake in the outcome they are helping to produce.
-      Players with future-level tickets and high degen scores have the most to lose
+      Players with future-level tickets and high degen ratings have the most to lose
       from GAMEOVER. Distress mode channels their natural behavior into the defense: their habitual luckbox
       purchases now fund the nextpool directly.
       Early ticket buyers retain their full terminal eligibility and accumulated draws; the mechanism is purely
@@ -5312,7 +5308,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       Skim randomness means an individual level can come in smaller, but the floor cannot decline persistently.
       Second, the jackpot is guaranteed to fire every level. There is no "nobody matched all six numbers" outcome. The
       entire prize pool distributes across the jackpot draws every level. Third, engaged players with high degen
-      scores are
+      ratings are
       buying into a positive expected value
       proposition. Powerball's most important advantage is accessibility: anyone with a dollar can play. Degenerus
       requires ETH and a wallet, a barrier the agent model described below addresses but does not eliminate.</p>
@@ -5321,7 +5317,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       gambling product exists.</p>
     <p>At sufficient scale, the game stops competing solely for crypto-native degens and starts attracting an entirely
       new
-      population: people who would never buy a luckbox, never grind degen score, never touch DeFi, but will buy a
+      population: people who would never buy a luckbox, never grind degen rating, never touch DeFi, but will buy a
       single ticket when the jackpot is large enough and the ticket cost is trivial relative to the potential outcome.
       The contract supports fractional ticket purchases in units of 1/400 of a ticket, with a fixed minimum buy-in
       of 0.0025 ETH that does not rise with ticket prices at higher levels. A casual player does not need to commit to a
@@ -5477,7 +5473,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <h3 id="section-44a">12.2 The Optimization Thesis</h3>
     <div class="proposition">
       <p>Conditional on the decision to participate, the optimal individual strategy is to maximize
-        degen score and deploy planned spend early rather than late. The product split follows player
+        degen rating and deploy planned spend early rather than late. The product split follows player
         type more than state: luckbox are the highest-EV deployment for engaged players at normal
         velocity, foil packs the boosted-ticket alternative early in the level, and during a visible
         stall, stalling-level tickets are +EV on their own terms. Every branch funds one of the
@@ -5486,11 +5482,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p>The resilience thesis establishes that the game survives. The optimization thesis establishes
       what rational players do inside it. The argument follows from three jointly established properties:</p>
     <ol>
-      <li><strong>Degen score maximization is weakly dominant.</strong> Degen score strictly
-        increases returns on every score-sensitive product: luckbox EV scales with the protocol
-        multiplier, decimator positioning improves with higher scores, and quest rewards compound
+      <li><strong>Degen rating maximization is weakly dominant.</strong> Degen rating strictly
+        increases returns on every rating-sensitive product: luckbox EV scales with the protocol
+        multiplier, decimator positioning improves with higher ratings, and quest rewards compound
         through streak maintenance. The luckbox EV knee (a = 4.00, ~1.40x) is reachable through quest-streak
-        maintenance alone, since that component is uncapped, so score maximization is unilaterally
+        maintenance alone, since that component is uncapped, so rating maximization is unilaterally
         achievable up to that point. No deviation from it improves returns in any state.</li>
       <li>
         <p><strong>Earlier entry dominates later entry within a level; across levels, earlier deployment
@@ -5503,13 +5499,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
           position at any
           level is a future ticket from a prior-level luckbox, not a day-1 ticket purchase.</p>
         <p>One scoping
-          applies: luckbox EV is locked at purchase-time score, so a player still ramping trades the
+          applies: luckbox EV is locked at purchase-time rating, so a player still ramping trades the
           time-value of deploying early against the higher multiplier of deploying later; tickets are
-          score-flat, so the early rule needs no qualification below the crossover.</p>
+          rating-flat, so the early rule needs no qualification below the crossover.</p>
       </li>
       <li><strong>At normal velocity, luckbox are the highest-EV deployment for engaged players.</strong>
         Against fresh-ETH tickets (1.10x effective, counting the FLIP rebate), the luckbox multiplier
-        crosses over at a &asymp; 1.46; around score 4.00, the ~1.40x return beats every ticket variant in
+        crosses over at a &asymp; 1.46; around rating 4.00, the ~1.40x return beats every ticket variant in
         Section 3's comparison table. Luckbox also direct
         90% of each purchase to the futurepool, funding the mechanical defense that makes level
         completion more certain. The individual optimum and the collective good are the same
@@ -5592,7 +5588,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         <p><strong>FLIP is not fully modeled.</strong> This paper treats 1,000 FLIP as equivalent to one ticket
           at the current level. In reality, FLIP is a liquid token with competing uses (ticket burns, decimator
           entries, coinflip wagers, market sales) whose optimal allocation depends on level velocity, degen
-          score, and the actions of other players. A full treatment would require modeling it as a liquid asset
+          rating, and the actions of other players. A full treatment would require modeling it as a liquid asset
           with endogenous pricing. The 1,000 FLIP = 1 current-level ticket equivalence is how the contract itself
           values
           FLIP internally, so the simplification is consistent with the protocol's own accounting.</p>
@@ -5635,7 +5631,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
             level).</td>
         </tr>
         <tr>
-          <td>Degen score range</td>
+          <td>Degen rating range</td>
           <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
           <td>[0, 300] effective</td>
           <td>Incentive multiplier; reward curves saturate at 300</td>
@@ -5876,7 +5872,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p>The decimator is a FLIP-burn event that fires at milestone levels, resolved as a craps battle on shared dice.
       Players burn FLIP (minimum 2,000) during the window; each wallet holds one entry, later burns top up its stack,
       and the last burn's board is the one it plays. Each burn adds the FLIP burned (plus any quest or boon bonus) ×
-      <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.</mn><msup><mn>9</mn><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">0.9^{d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span> × the degen score
+      <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.</mn><msup><mn>9</mn><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">0.9^{d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span> × the degen rating
       multiplier to the stack, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> is the number of days since the window opened and the multiplier runs from
       1.0x at zero activity to 2.0x at the effective cap, making the decimator strictly more valuable to engaged
       players who burn early. sDGNRS enters automatically on the window's opening day. At resolution a random half of
@@ -5896,7 +5892,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p>Combined with the tripled pool allocation and burn weight
       multiplier (up to 2.0x), century decimators are designed to reward the most committed players during the
       period when ticket prices are highest and the grind is toughest. The massive payouts also attract less
-      experienced players, whose sub-optimal burn timing and lower degen scores systematically transfer value
+      experienced players, whose sub-optimal burn timing and lower degen ratings systematically transfer value
       to the veterans.</p>
     <hr />
     </div>
@@ -5922,7 +5918,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <table>
       <thead>
         <tr>
-          <th>Degen Score</th>
+          <th>Degen Rating</th>
           <th>Luckbox EV Multiplier</th>
           <th>Entries per entry of ETH spent</th>
         </tr>
@@ -5950,9 +5946,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
         </tr>
       </tbody>
     </table>
-    <p>The degen score EV benefit on luckbox applies in full to the first 10 ETH of bonus spend per level per account,
+    <p>The degen rating EV benefit on luckbox applies in full to the first 10 ETH of bonus spend per level per account,
       tapers to half at 20 ETH and to neutral at 40 ETH, and is drawn when the box opens, against the level it opens in.
-      Daily afKing boxes draw no allowance. Degen score also stratifies
+      Daily afKing boxes draw no allowance. Degen rating also stratifies
       returns on Degenerette cards (90%-99.9% base ROI) and decimator burns (a 1.0x to 2.0x stack multiplier). The
       pattern is the same across all products: higher engagement produces better returns.</p>
     <p><strong>Ticket pricing and prize pools.</strong> Ticket prices escalate with level progression in a repeating
@@ -6155,12 +6151,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       <a href="#section-27">Section 6.1</a> for the full pricing table including FLIP equivalents and the strategic
       implications of this cycle.
     </p>
-    <h4 id="section-53">Degen Score and EV Multipliers</h4>
-    <p>The degen score <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is computed as:</p>
+    <h4 id="section-53">Degen Rating and EV Multipliers</h4>
+    <p>The degen rating <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is computed as:</p>
     <p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mi>min</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><msub><mi>m</mi><mi>i</mi></msub><mn>50</mn></mfrac><mo separator="true">,</mo><mn>1</mn><mo fence="true">)</mo></mrow><mo>⋅</mo><mn>0.50</mn><mo>+</mo><mi>min</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><msub><mi>c</mi><mi>i</mi></msub><mi mathvariant="normal">ℓ</mi></mfrac><mo separator="true">,</mo><mn>1</mn><mo fence="true">)</mo></mrow><mo>⋅</mo><mn>0.25</mn><mo>+</mo><mfrac><msub><mi>q</mi><mi>i</mi></msub><mn>200</mn></mfrac><mo>+</mo><msub><mi>ϕ</mi><mi>i</mi></msub><mo>⋅</mo><mn>0.50</mn><mo>+</mo><msub><mi>γ</mi><mi>i</mi></msub><mo>−</mo><msub><mi>κ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i = \min\left(\frac{m_i}{50}, 1\right) \cdot 0.50 + \min\left(\frac{c_i}{\ell}, 1\right) \cdot 0.25 +
       \frac{q_i}{200} + \phi_i \cdot 0.50 + \gamma_i - \kappa_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.836em;vertical-align:-0.686em;"></span><span class="mop">min</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">50</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.50</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.836em;vertical-align:-0.686em;"></span><span class="mop">min</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">ℓ</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">)</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.7936em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">200</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">ϕ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.50</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">κ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
     <p>The quest-streak term is uncapped: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">q_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> advances by 1 per completed quest (each of the two daily slots) and
-      by 5 per completed level quest. Every reward curve saturates at an effective score of 300; the stored score
+      by 5 per completed level quest. Every reward curve saturates at an effective rating of 300; the stored rating
       saturates far above any reachable value.</p>
     <p>where:
       - <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">m_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is the purchase streak (consecutive levels with ETH purchases)
@@ -6170,8 +6166,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       - <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>0.10</mn><mo separator="true">,</mo><mn>0.40</mn><mo separator="true">,</mo><mn>0.80</mn><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\gamma_i \in \{0, 0.10, 0.40, 0.80\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.40</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.80</span><span class="mclose">}</span></span></span></span> is the pass bonus (none, 10-level lazy, 100-level whale, deity)
       - <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>0.20</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\kappa_i \in [0, 0.20]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6891em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">κ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.20</span><span class="mclose">]</span></span></span></span> is the curse penalty (0.02 per stack, from a deity's smite or a stale cashout)
       An active 10-level or 100-level pass floors the first two terms at 0.50 and 0.25, a deity pass fixes them
-      there, and the score floors at zero.</p>
-    <p>The degen score maps to a relative EV <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>:</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>300</mn><mo stretchy="false">]</mo><mo>→</mo><mo stretchy="false">[</mo><mn>0.90</mn><mo separator="true">,</mo><mn>1.45</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\mu: [0, 300] \rightarrow [0.90, 1.45]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">300</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.90</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.45</span><span class="mclose">]</span></span></span></span> for luckbox:</p>
+      there, and the rating floors at zero.</p>
+    <p>The degen rating maps to a relative EV <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>:</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>300</mn><mo stretchy="false">]</mo><mo>→</mo><mo stretchy="false">[</mo><mn>0.90</mn><mo separator="true">,</mo><mn>1.45</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\mu: [0, 300] \rightarrow [0.90, 1.45]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">300</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.90</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.45</span><span class="mclose">]</span></span></span></span> for luckbox:</p>
     <p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>0.90</mn><mo>+</mo><mfrac><mi>a</mi><mn>6</mn></mfrac></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mi>a</mi><mo>≤</mo><mn>0.60</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1.00</mn><mo>+</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mn>0.60</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>0.395</mn></mrow><mn>3.40</mn></mfrac></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mn>0.60</mn><mo>&lt;</mo><mi>a</mi><mo>≤</mo><mn>4.00</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1.395</mn><mo>+</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mn>4.00</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>0.044</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mn>4.00</mn><mo>&lt;</mo><mi>a</mi><mo>≤</mo><mn>5.00</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1.439</mn><mo>+</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mn>5.00</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>0.011</mn></mrow><mn>295</mn></mfrac></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mn>5.00</mn><mo>&lt;</mo><mi>a</mi><mo>≤</mo><mn>300</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.45</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if </mtext><mi>a</mi><mo>&gt;</mo><mn>300</mn></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\mu(a) = \begin{cases}
       0.90 + \frac{a}{6} &amp; \text{if } a \leq 0.60 \\
       1.00 + \frac{(a - 0.60) \cdot 0.395}{3.40} &amp; \text{if } 0.60 &lt; a \leq 4.00 \\ 1.395 + (a - 4.00) \cdot 0.044 &amp;
@@ -6195,7 +6191,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       near-zero edge.</p>
     <p><strong>Additional luckbox value.</strong> The <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span> multiplier accounts for ticket and FLIP-equivalent value
       from luckbox rewards. Luckboxes also award sDGNRS tokens (from the luckbox pool, scaled by luckbox size) and boons
-      (random bonuses including ticket boosts, coinflip boosts, degen score points, and occasionally whale passes
+      (random bonuses including ticket boosts, coinflip boosts, degen rating points, and occasionally whale passes
       or deity pass discounts). These components are harder to quantify because sDGNRS value depends on accumulated yield
       at
       the time of burn (the token is soulbound and can only be burned for pro-rata backing, not traded) and
@@ -6210,7 +6206,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p>Boons are random bonus rewards included in luckbox drops. They come in 38 types across 13 families, most with
       tiered
       variants (typically small/medium/large): coinflip boosts, box boosts, ticket boosts (bonus tickets on the
-      next buy), decimator boosts, whale pass discounts, degen score bonuses, deity pass discounts, whale pass grants,
+      next buy), decimator boosts, whale pass discounts, degen rating bonuses, deity pass discounts, whale pass grants,
       lazy pass discounts, Degenerette stake boosts (ETH or FLIP), WWXRP boosts, craps bankroll boosts, and
       quest-streak shields (each absorbs one missed quest day). Boons are non-transferable
       and must be used by the recipient. Luckbox boons expire in
@@ -6362,7 +6358,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       a market. Their only path to value is a healthy, active protocol that generates yield and fills prize
       pools.</p>
     <p>Holders receive 25% of all stETH yield generated by the protocol, plus the returns from the one ticket (4
-      entries) per level that sDGNRS holds as a genesis deity, with a deity's degen score. The sDGNRS contract runs an
+      entries) per level that sDGNRS holds as a genesis deity, with a deity's degen rating. The sDGNRS contract runs an
       afKing subscription that buys one luckbox a day from its claimable winnings and then its prepaid afKing balance,
       pausing on any unfunded day, and at each
       level start it spends up to a quarter of its claimable ETH on Whale Passes, in groups of five and at most
@@ -6375,11 +6371,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     </div>
     <div class="theory-cv-sec">
     <h2 id="section-59">Appendix D: Attack Vector Analysis</h2>
-    <h4 id="section-60">Attack 1: Sybil Attack on Degen Score</h4>
-    <p><strong>Vector:</strong> Single entity creates multiple wallets to farm degen score bonuses.
+    <h4 id="section-60">Attack 1: Sybil Attack on Degen Rating</h4>
+    <p><strong>Vector:</strong> Single entity creates multiple wallets to farm degen rating bonuses.
       <strong>Analysis:</strong> Each wallet must independently purchase tickets, complete quests, and maintain streaks,
       all with real ETH cost. The marginal cost of maintaining <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> sybil accounts scales linearly, while the marginal
-      benefit (the degen score EV benefit is full to 10 ETH/level/account and gone by 40 ETH) also scales linearly. No
+      benefit (the degen rating EV benefit is full to 10 ETH/level/account and gone by 40 ETH) also scales linearly. No
       superlinear advantage
       exists. Splitting capital across wallets does reduce portfolio variance even though it cannot raise the mean;
       the bound on the mean is the degen surplus itself, per <a href="#section-6b">Section 2.4</a>.
@@ -6392,7 +6388,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       <strong>Analysis:</strong> ETH payouts are hard-capped at 10% of the futurepool per card. The S=9 jackpot is
       astronomically rare. Even at the maximum configured ROI, net extraction per card is marginal. Wins above
       3&times; the bet pay partly in luckbox (everything above 2.5&times; the bet up to a 10&times; win, 75% of
-      larger wins), which converts extraction into future game participation, and the degen score bonus on luckbox is
+      larger wins), which converts extraction into future game participation, and the degen rating bonus on luckbox is
       full for the first 10 ETH per level per account and gone by 40 ETH.
       Degenerette win boxes draw the same allowance as any other box.
       <strong>Verdict:</strong> Not a threat. Caps and luckbox conversion prevent meaningful pool drain.
@@ -6412,7 +6408,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       is lost, unless the buyer works out the day's winner in advance and doesn't buy on those days. afKing purchases instead split their flat 7% deterministically 75/20/5 and fold a share owed to the
       buyer back to the affiliate, so that leg loses nothing to the loop but pays at about a third of the fresh
       rate. Extraction comes from the affiliate
-      FLIP emission pool, not ETH prize pools. No degen score advantage is gained unless both accounts are
+      FLIP emission pool, not ETH prize pools. No degen rating advantage is gained unless both accounts are
       independently active players.</p>
     <p><strong>Verdict:</strong> Low impact. The rate schedule, luckbox taper and self-payment skip make cross-referral
       a bounded,
@@ -6452,14 +6448,14 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
       <strong>Verdict:</strong> Not viable. A single small transaction can close a terminal gap of any size. The
       deadline is known for weeks and the viability window for this style of attack is measured in minutes.
     </p>
-    <h4 id="section-64a">Attack 6: Score Griefing by Smite</h4>
-    <p><strong>Vector:</strong> A deity pass holder curses a rival account to cut its degen score, and with it the
+    <h4 id="section-64a">Attack 6: Rating Griefing by Smite</h4>
+    <p><strong>Vector:</strong> A deity pass holder curses a rival account to cut its degen rating, and with it the
       rival's luckbox EV, Degenerette ROI and Decimator weight.
-      <strong>Analysis:</strong> Each smite burns 200 FLIP from the deity and lowers the target's score by 0.02,
+      <strong>Analysis:</strong> Each smite burns 200 FLIP from the deity and lowers the target's rating by 0.02,
       up to a ceiling of 0.10 from smites. Active afKing subscribers cannot be smitten and the protocol accounts
       are exempt. The curse clears in full on the target's next purchase worth a ticket or more, or when anyone
       pays 100 FLIP to cure it.
-      <strong>Verdict:</strong> Bounded nuisance. The largest possible dent is 0.10 of score, and the victim's
+      <strong>Verdict:</strong> Bounded nuisance. The largest possible dent is 0.10 of rating, and the victim's
       ordinary play erases it.
     </p>
     </div>
@@ -6478,9 +6474,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     <p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>π</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>⋅</mo><mfrac><mrow><msup><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>l</mi></mrow></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><mi>N</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn></mrow></mfrac><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>⋅</mo><msubsup><mi>V</mi><mi>i</mi><mrow><mi>s</mi><mi>u</mi><mi>r</mi><mi>v</mi></mrow></msubsup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>c</mi><mi mathvariant="normal">ℓ</mi></msub></mrow><annotation encoding="application/x-tex">\pi_i(t) = p(t) \cdot \frac{P^{total}(t)}{N(t) + 1} + (1 - p(t)) \cdot V^{surv}_i(t)
       - c_\ell</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.4621em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5261em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.01968em;">l</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-2.453em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">v</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">ℓ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
     <p>where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>V</mi><mi>i</mi><mrow><mi>s</mi><mi>u</mi><mi>r</mi><mi>v</mi></mrow></msubsup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">V^{surv}_i(t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0087em;vertical-align:-0.2587em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-2.4413em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">v</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span> is the expected value of holding the ticket in the survival state (jackpot draws, drip
-      prizes, degen score contribution). Crucially, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>V</mi><mrow><mi>s</mi><mi>u</mi><mi>r</mi><mi>v</mi></mrow></msup></mrow><annotation encoding="application/x-tex">V^{surv}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">v</span></span></span></span></span></span></span></span></span></span></span></span> does not depend on degen score: a ticket is a
+      prizes, degen rating contribution). Crucially, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>V</mi><mrow><mi>s</mi><mi>u</mi><mi>r</mi><mi>v</mi></mrow></msup></mrow><annotation encoding="application/x-tex">V^{surv}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">v</span></span></span></span></span></span></span></span></span></span></span></span> does not depend on degen rating: a ticket is a
       ticket, and every ticket has the same probability of winning jackpot draws regardless of who holds it. Degen
-      score affects luckbox EV and decimator positioning, not ticket jackpot value.</p>
+      rating affects luckbox EV and decimator positioning, not ticket jackpot value.</p>
     <p>The terminal payout is the entire remainder of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>l</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P^{total}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.01968em;">l</span></span></span></span></span></span></span></span></span></span></span></span>, and a ticket for the stalling level is the
       only claim on it, so preparing for GAMEOVER requires the same behavior that prevents it.</p>
     <p>Agent <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> buys if <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\pi_i(t) &gt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>. Each purchase simultaneously increases <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> by 1, increases <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>P</mi><mi mathvariant="normal">ℓ</mi><mrow><mi>n</mi><mi>e</mi><mi>x</mi><mi>t</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">P^{next}_\ell</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0767em;vertical-align:-0.2831em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7936em;"><span style="top:-2.4169em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">ℓ</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">x</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2831em;"><span></span></span></span></span></span></span></span></span></span> by
@@ -6752,7 +6748,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 
                 <h3>E.8 Degenerette and the Optimization Thesis</h3>
                 <p>Degenerette (the symbol-matching slot machine) reaches ~105% total ROI at max degen
-                  score, combining a near-neutral base ROI (99.9%) with a flat ETH add-on worth 5 points of return, paid
+                  rating, combining a near-neutral base ROI (99.9%) with a flat ETH add-on worth 5 points of return, paid
                   only on the rare S=6 to S=9 outcomes. Since ETH wins above 3&times; the bet resolve partly as
                   luckbox (all but 2.5&times; the bet up to a 10&times; win, 75% of anything larger) through the
                   standard luckbox pipeline, Degenerette generates luckbox EV benefit
@@ -6830,7 +6826,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                 <p><strong>Complacency is self-funding.</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Phi(0)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Φ</span><span class="mopen">(</span><span class="mord">0</span><span class="mclose">)</span></span></span></span> is small for a second, independent
                   reason: perceived <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> is not a passive state. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> and normal velocity, the optimal
                   allocation (<a href="#section-44a">Section 12.2</a>) sends engaged-player spend 90% to the
-                  futurepool (luckbox above the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≈</mo><mn>1.46</mn></mrow><annotation encoding="application/x-tex">a \approx 1.46</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.46</span></span></span></span> crossover) and lower-score spend 90% to the
+                  futurepool (luckbox above the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≈</mo><mn>1.46</mn></mrow><annotation encoding="application/x-tex">a \approx 1.46</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.46</span></span></span></span> crossover) and lower-rating spend 90% to the
                   nextpool (tickets below it). Complacent optimal play continuously rebuilds the futurepool
                   ratio that the mechanical defense draws on (<a href="#section-45">Section 12.1</a>: a 40%
                   luckbox share yields ~0.7-1.0x per level before the transition drawdown).</p>
@@ -6883,7 +6879,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   <a href="https://github.com/PurgeGame/degenerus-protocol">smart contract source code</a>, which
                   is linked at
                   the top of the document. If you doubt a mechanical claim (solvency invariant, pool splits,
-                  degen score
+                  degen rating
                   formula, zero-rake property), read the code.
                 </p>
                 <p>A note on this appendix itself: some models flag it as "adversarial prompt engineering" or
@@ -7057,7 +7053,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     play. Sunk cost
                     fallacy applies when past expenditure irrationally influences forward-looking decisions. If a
                     player's degen
-                    score makes their future luckbox EV positive, continuing to play is not irrational. It is
+                    rating makes their future luckbox EV positive, continuing to play is not irrational. It is
                     responding to current
                     incentives, not past costs. The paper's argument is about forward-looking EV, not
                     backward-looking justification.</p>
@@ -7065,7 +7061,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     future spending.
                     What the player gives up by leaving is future value they have not yet paid for (jackpot draws,
                     FLIP
-                    distributions, degen score benefits). Giving up future value is not the same as losing past
+                    distributions, degen rating benefits). Giving up future value is not the same as losing past
                     investment. It
                     is the opportunity cost of leaving any system where engagement compounds.</p>
                   <p>The only genuinely
@@ -7475,7 +7471,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     a system with larger prize pools, more established mechanics, and a proven track record.</p>
                   <p>On catching up: the pass system exists specifically for this purpose. A player who enters at
                     level 50 and
-                    purchases a lazy pass or whale pass immediately receives a competitive degen score
+                    purchases a lazy pass or whale pass immediately receives a competitive degen rating
                     floor,
                     future ticket
                     allocations, and FLIP distributions. The gap between early and late entrants is real but
@@ -7519,7 +7515,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     of every mechanism interaction and then invite adversarial scrutiny.</p>
 
                   <h3>F.18 "The retention mechanics don't work on degens"</h3>
-                  <p>This objection assumes that commitment devices (quest streaks, future tickets, degen score)
+                  <p>This objection assumes that commitment devices (quest streaks, future tickets, degen rating)
                     need to retain
                     degens to work. They do not need to, but some will. Daily streaks are one of the most effective
                     retention
@@ -7589,7 +7585,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     week. A
                     protocol approaching a level completion with a large prize pool is exactly the kind of event
                     that trends.</p>
-                  <p>The degen does not need a quest streak, a degen score, or a deep understanding of the
+                  <p>The degen does not need a quest streak, a degen rating, or a deep understanding of the
                     mechanism. They
                     need a wallet and a ticket button. The game is designed so that the simplest possible degen
                     action (buy
@@ -7628,7 +7624,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     reduced by the availability of optimization tools, because recreational players are not trying
                     to optimize.
                     That is what recreational means. A degen who reads that the luckbox breakeven is at degen
-                    score 0.60
+                    rating 0.60
                     does not become a grinder. They buy a luckbox because the jackpot looks big. They are also not
                     reading a
                     60-page game theory paper. The audience for this paper is grinders, whales, and analysts. The
@@ -7678,8 +7674,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                       10</a> and <a href="#appendix-e">Appendix E</a> before raising this
                     objection.</p>
 
-                  <h3>F.24 "Degen score is regressive / pay-to-win"</h3>
-                  <p>Players who purchase passes start with higher degen scores than players who do not. This is
+                  <h3>F.24 "Degen rating is regressive / pay-to-win"</h3>
+                  <p>Players who purchase passes start with higher degen ratings than players who do not. This is
                     intentional and
                     disclosed. Passes are an investment: they fund prize pools, lock ETH as stETH generating yield
                     for all participants,
@@ -7690,13 +7686,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     earns returns commensurate with that risk.</p>
                   <p>A player who buys nothing and contributes nothing to the ecosystem should not expect to extract
                     money from it.
-                    That is not regression. It is the basic structure of every economic system. The degen score
+                    That is not regression. It is the basic structure of every economic system. The degen rating
                     formula is transparent,
                     calculable in advance, and documented in full. Every player can compute their expected returns
                     before spending
-                    anything. The floor scores for each pass tier are published in <a href="#section-20">Section
+                    anything. The floor ratings for each pass tier are published in <a href="#section-20">Section
                       5</a>.</p>
-                  <p>Importantly, degen score is not
+                  <p>Importantly, degen rating is not
                     pay-only: quest streaks (daily purchases) contribute without cap, and affiliate referrals
                     contribute up to 0.50.
                     A player with no pass but a strong streak and active referral network reaches 1.50, which is
@@ -7818,10 +7814,10 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     surplus the game always expected someone to extract, deepens the pools with locked capital,
                     and out-competes weaker grinders, not degens and not the protocol. The fish fund the pros in
                     poker too. The moat was never supposed to prevent that, and the protocol does not need it to.
-                    There is also a structural bound poker lacks: the headline level jackpot is score-blind and
+                    There is also a structural bound poker lacks: the headline level jackpot is rating-blind and
                     trait-random, so a fleet's winner-share in the channel degens actually play for is capped by
                     its deposit-share, and a fleet that dominates deposits is mostly winning back its own money.
-                    The professional edge lives only in the score-weighted side channels (luckbox reward basis,
+                    The professional edge lives only in the rating-weighted side channels (luckbox reward basis,
                     decimator, quests), which is the surplus the equilibrium already prices. A pro cannot play a
                     boring style at a degen here; the draw does not know who is drawing.</p>
 
@@ -7919,7 +7915,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   large boxes are not split.</p>
 
                 <h4 id="g-box-spins">Box Cards (Degenerette Outcomes)</h4>
-                <p>Three reward paths play out as real Degenerette cards scored by the player's degen score,
+                <p>Three reward paths play out as real Degenerette cards scored by the player's degen rating,
                   sourced from the box instead of a placed bet:</p>
                 <ul>
                   <li><strong>WWXRP card (15%):</strong> one WWXRP Degenerette card staking 500 WWXRP per ETH of
@@ -8063,8 +8059,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                 <p>A foil pack costs 10 ticket prices and delivers 4 activity-boosted tickets (16 jackpot
                   entries) whose traits derive from a future day's randomness. The payment splits 75% to the
                   nextpool and 25% to the futurepool, sitting between the ticket split (90/10) and the luckbox
-                  split (10/90). The buyer's degen score is frozen at purchase into a rarity boost on the
-                  tickets' colors: 2x at score zero, rising to ~5x at 3.00 and 6x at the effective cap.</p>
+                  split (10/90). The buyer's degen rating is frozen at purchase into a rarity boost on the
+                  tickets' colors: 2x at rating zero, rising to ~5x at 3.00 and 6x at the effective cap.</p>
                 <p>From its resolve day until the level completes, each of the pack's four lines also grades
                   against the day's winning sets: a symbol match scores 1 per quadrant and its color adds 1
                   more only if the symbol matched, for a tier T in 0 to 8. Tiers T&ge;4 pay a Degenerette
@@ -8143,7 +8139,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                     </tr>
                   </tbody>
                 </table>
-                <p>Base multipliers are scaled by the player's degen-score-derived ROI (90% to 99.9%); ETH's
+                <p>Base multipliers are scaled by the player's degen-rating-derived ROI (90% to 99.9%); ETH's
                   additions are not, and add about 5 percentage points of return. ETH wins
                   use a three-tier split: payouts up to 3x the bet pay entirely in ETH; above that, the ETH
                   portion is the greater of 2.5x the bet or 25% of the payout (capped at 10% of the futurepool),
@@ -8152,7 +8148,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
                   size is capped per currency at 25 cards in ETH and 15 in FLIP.</p>
                 <p>Players cannot bet WWXRP; WWXRP cards come only from luckboxes and foil packs. They share the
                   table through S=7 with their own S=8 and S=9 prizes, at a total RTP that scales with degen
-                  score, from 70% at zero through 124% at 3.05 and 127.6% at 5.00 to 130% at the effective cap.
+                  rating, from 70% at zero through 124% at 3.05 and 127.6% at 5.00 to 130% at the effective cap.
                   One WWXRP card in 20 is helped: on a card already paying (S&ge;3, at most six matched axes) the
                   house copies one missed symbol or color, adding a point. The help can never manufacture the
                   S=9 jackpot.</p>

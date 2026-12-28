@@ -1,25 +1,20 @@
-// Click-to-play facade and same-origin auto-resize for the embedded daily jackpot simulator.
+// Loads the jackpot demo on its own once the paper is on screen, so it never holds the text back.
 const frame = document.getElementById('theory-game-frame');
-const facade = document.getElementById('theory-game-facade');
-const loadBtn = document.getElementById('theory-load-demo-btn');
 
-function mountDemoFrame() {
-  if (!frame) return;
-  const src = frame.dataset.src;
-  if (src && !frame.getAttribute('src')) {
-    frame.setAttribute('src', src);
-  }
-  frame.hidden = false;
-  if (facade) facade.hidden = true;
+function loadDemo() {
+  if (frame && !frame.getAttribute('src')) frame.src = frame.dataset.src;
 }
-
-if (loadBtn) {
-  loadBtn.addEventListener('click', mountDemoFrame);
+function whenIdle() {
+  if (window.requestIdleCallback) requestIdleCallback(loadDemo, { timeout: 1500 });
+  else setTimeout(loadDemo, 100);
 }
+if (document.readyState === 'complete') whenIdle();
+else window.addEventListener('load', whenIdle, { once: true });
 
+// Only this same-origin frame can resize its place in the paper. Its border adds 2px.
 window.addEventListener('message', event => {
   if (!frame || event.source !== frame.contentWindow || event.origin !== location.origin
     || event.data?.type !== 'theory-widget-height') return;
   const height = Number(event.data.height);
-  if (Number.isFinite(height)) frame.height = String(Math.ceil(Math.max(360, Math.min(2400, height))));
+  if (Number.isFinite(height)) frame.style.height = Math.ceil(Math.max(360, Math.min(2400, height))) + 2 + 'px';
 });
