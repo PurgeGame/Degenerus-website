@@ -119,8 +119,8 @@ html[data-degenerus-tutorial] app-daily-flip .df-modifier-meter-slot.tutorial-hi
    total once the card is open), and only the bubbles the lesson names can be popped, each ringed. */
 html[data-degenerus-tutorial] reveal-overlay .dgn-pop__flame[data-points]:not([data-score]) .dgn-pop__flame-mark { display: none; }
 html[data-degenerus-tutorial] reveal-overlay .dgn-pop__flame[data-points]:not([data-score])::after { content: attr(data-points); position: relative; z-index: 1; color: #fff; font: 950 clamp(24px, 63cqi, 76px)/1 system-ui; font-variant-numeric: tabular-nums; text-shadow: 0 2px 1px #0009, 0 0 12px var(--score-glow); pointer-events: none; }
-html[data-tutorial-dgn-target] reveal-overlay :is(.dgn-pop__flame, .dgn-pop__all, .rvl-dgn-auto-cta, .rvl-dgn-auto-toggle, .dgn-pop__cell:not(.is-open)) { pointer-events: none; }
-html[data-tutorial-dgn-target] reveal-overlay :is(.dgn-pop__all, .rvl-dgn-auto-cta, .rvl-dgn-auto-toggle) { visibility: hidden; }
+html[data-tutorial-dgn-target] reveal-overlay :is(.dgn-pop__flame, .rvl-dgn-auto-cta, .rvl-dgn-auto-toggle, .dgn-pop__cell:not(.is-open)) { pointer-events: none; }
+html[data-tutorial-dgn-target] reveal-overlay :is(.dgn-pop__hint, .rvl-dgn-auto-cta, .rvl-dgn-auto-toggle) { visibility: hidden; }
 html[data-tutorial-dgn-target~="0"] reveal-overlay .dgn-pop__cell--q0:not(.is-open),
 html[data-tutorial-dgn-target~="1"] reveal-overlay .dgn-pop__cell--q1:not(.is-open),
 html[data-tutorial-dgn-target~="2"] reveal-overlay .dgn-pop__cell--q2:not(.is-open),
@@ -191,8 +191,8 @@ html[data-degenerus-tutorial] .rvl-lootbox-flight--revealing .rvl-lootbox-flight
 /* Closeup pages (the ticket and its badges) hide the game's own menus: the account tools, Discord
    and settings in the top bar, and the phone's page dock. */
 html[data-degenerus-tutorial].tutorial-closeup :is(.unified-nav .nav-right, .mpager-dock) { visibility: hidden; }
-/* Once every bubble on the card is open, REVEAL CARD has nothing left to do. */
-html[data-degenerus-tutorial] reveal-overlay:not(:has(.dgn-pop__cell:not(.is-open))) .dgn-pop__all { visibility: hidden; }
+/* The lessons have the bubbles popped, so REVEAL CARD is not shown. Kept in place: Next clicks it (tutorial.js tapBoxReveal). */
+html[data-degenerus-tutorial] reveal-overlay .dgn-pop__all { visibility: hidden; }
 /* Lesson 2's whale pass boon: the whale mark, wider than the square badge it replaces, in the up arrow's shaft. */
 html[data-degenerus-tutorial] reveal-overlay .rvl-card--boon[data-boon-product="whale"] .rvl-card-icon img { width: 66%; height: 44%; object-fit: contain; bottom: 2%; }
 /* Lesson 3 shows the same icon on the PASSES tile and the whale pass's BUY button, larger than the app's small arrow so the whale reads. */

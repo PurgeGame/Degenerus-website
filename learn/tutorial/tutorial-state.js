@@ -364,7 +364,7 @@ const LESSON_2_STEPS = [
     // The draw waits on Next once the last bubble opens (tutorial.js holdDraw): 'ready'.
     phases: {
       pop: { title: '30% of boxes contain a Degenerette ticket.',
-        copy: 'It plays like the one you bought, but all four badges are random, and so is the currency it pays.\n\nPop the bubbles, or click REVEAL CARD.' },
+        copy: 'It plays like the one you bought, but all four badges are random, and so is the currency it pays.\n\nPop the bubbles.' },
       ready: { title: 'Luckbox cards draw their currency.',
         copy: 'Degenerette cards from Luckboxes can reward ETH, FLIP or WWXRP (the first W stands for Worthless). Click Next to see which currency your 3 point win will award.' },
       draw: { title: 'Drawing the currency.', copy: 'Your 3 points pay in whichever currency it lands on.' },

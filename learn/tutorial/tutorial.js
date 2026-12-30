@@ -618,9 +618,8 @@ function syncBoxBonus() {
   if (bonus.textContent !== text) bonus.textContent = text;
 }
 // Degenerette cards speak to their bubbles as they open, in any order. The bought card explains
-// each quadrant as it is popped ('q0'-'q3') and is popped by hand; the box card has one 'pop' page
-// and its own REVEAL CARD. Once all four are open the draw waits on Next ('ready', holdDraw), then
-// plays ('draw').
+// each quadrant as it is popped ('q0'-'q3'); the box card has one 'pop' page. Once all four are open
+// the draw waits on Next ('ready', holdDraw), then plays ('draw').
 const DGN_GUIDES = {
   'l2-dgn-ticket': { perQuadrant: true },
   'l2-box-spin': { perQuadrant: false },
@@ -849,7 +848,7 @@ function syncReveal() {
   queue();
 }
 // One tap on the reveal: the sealed case, a 3D box on its way open (the tap skips to its prize), or
-// a Degenerette card's reveal button.
+// a Degenerette card's reveal button, which the lesson keeps out of sight.
 function tapBoxReveal() {
   const control = box3dOpening() ? frameQuery('reveal-overlay [data-bind="rvl-backdrop"]') : [frameQuery('reveal-overlay [data-bind="rvl-vessel"]'), frameQuery('reveal-overlay .dgn-pop__all'),
     frameQuery('reveal-overlay [data-bind="rvl-summary"] .rvl-card--spins')]
