@@ -625,7 +625,15 @@ const DGN_GUIDES = {
   'l2-dgn-ticket': { perQuadrant: true },
   'l2-box-spin': { perQuadrant: false },
 };
+// The last box's Degenerette card is laid out, unseen, behind the 3D box that opens over it.
+function cardBehindBox3d() { return !!frameQuery('reveal-overlay .rvl-spin-zone--behind-box'); }
+// A 3D box on its way open.
+function box3dOpening() {
+  const box = frameQuery('reveal-overlay .rvl-box3d');
+  return !!box && !box.hidden && box.style.opacity === '1' && !visible(frameQuery('reveal-overlay [data-bind="rvl-vessel"]'));
+}
 function dgnOpenBubbles() {
+  if (cardBehindBox3d()) return null;
   const cells = [0, 1, 2, 3].map(quadrant => frameQuery('reveal-overlay .dgn-pop__cell--q' + quadrant));
   return cells.every(visible) ? cells.map(cell => cell.classList.contains('is-open')) : null;
 }
@@ -840,9 +848,10 @@ function syncReveal() {
   };
   queue();
 }
-// One tap on the reveal: the sealed case, or a Degenerette card's reveal button.
+// One tap on the reveal: the sealed case, a 3D box on its way open (the tap skips to its prize), or
+// a Degenerette card's reveal button.
 function tapBoxReveal() {
-  const control = [frameQuery('reveal-overlay [data-bind="rvl-vessel"]'), frameQuery('reveal-overlay .dgn-pop__all'),
+  const control = box3dOpening() ? frameQuery('reveal-overlay [data-bind="rvl-backdrop"]') : [frameQuery('reveal-overlay [data-bind="rvl-vessel"]'), frameQuery('reveal-overlay .dgn-pop__all'),
     frameQuery('reveal-overlay [data-bind="rvl-summary"] .rvl-card--spins')]
     .find(node => visible(node) && !node.disabled);
   if (!control) return false;
@@ -857,20 +866,6 @@ function autoOpenBox(key, tries = 0) {
   scriptedClick = true;
   try { vessel.click(); } finally { scriptedClick = false; }
 }
-// A box is open once its result shows: the receipt, or a spin card's TAKE THE WIN.
-// The whale pass boon reads as a discount, "20% OFF", where the app's card shows "−20%". It
-// points up, as a benefit, and carries the whale pass mark instead of the ETH badge.
-function relabelWhaleBoon() {
-  frameDocument.querySelectorAll('reveal-overlay .rvl-card--boon[data-boon-product="whale"]').forEach(card => {
-    if (card.dataset.boonDirection !== 'up') card.dataset.boonDirection = 'up';
-    const img = card.querySelector('.rvl-card-icon img');
-    if (img && !img.src.endsWith('/app/assets/whale-pass-mark.svg')) img.src = '/app/assets/whale-pass-mark.svg';
-  });
-  frameDocument.querySelectorAll('reveal-overlay .rvl-card--boon .rvl-card-value').forEach(node => {
-    const discount = /^[−-](\d+(?:\.\d+)?)%$/.exec(node.textContent.trim());
-    if (discount && /WHALE PASS BOON/.test(node.closest('.rvl-card')?.textContent || '')) node.textContent = discount[1] + '% OFF';
-  });
-}
 // Boxes 1-4 keep the app's own result button, labelled as in the app's box chains: it moves the
 // lesson on to the next box, like the coach's Next Box. The last box's card has its own button.
 function syncNextBoxButton() {
@@ -883,6 +878,7 @@ function syncNextBoxButton() {
   if (cta.textContent !== 'OPEN NEXT LUCKBOX') cta.textContent = 'OPEN NEXT LUCKBOX';
   if (cta.disabled) cta.disabled = false;
 }
+// A box is open once its result shows: the receipt, or a spin card's TAKE THE WIN.
 function revealShowsResult() {
   // The lesson hides the collect button itself, so test the overlay's own hidden flags.
   const shown = node => { for (let at = node; at && at.tagName !== 'REVEAL-OVERLAY'; at = at.parentElement) if (at.hidden) return false; return !!node; };
@@ -953,7 +949,6 @@ function watchStep() {
     // The practice desk has no live quote: show the recycling bonus the order earns
     // (GamePurchase.sol:915-925, 10% of the winnings spent, as FLIP).
     if (step === 'l2-buy') syncBoxBonus();
-    if (step === 'l2-box-flip') relabelWhaleBoon();
     syncNextBoxButton();
     // The popup re-disables BUY IN from the desk's wallet gate; the practice purchase needs none.
     if (step === 'l2-buy') for (const selector of boxBuySelectors()) {
@@ -1529,7 +1524,7 @@ function ticketPeekBox() {
 function dgnCardBounds() {
   if (!DGN_GUIDES[currentStep().id]) return null;
   const cells = [0, 1, 2, 3].map(quadrant => frameQuery('reveal-overlay .dgn-pop__cell--q' + quadrant));
-  if (!cells.every(visible)) return null;
+  if (!cells.every(visible) || cardBehindBox3d()) return null;
   const rects = cells.map(cell => cell.getBoundingClientRect());
   const left = Math.min(...rects.map(r => r.left)), top = Math.min(...rects.map(r => r.top));
   const right = Math.max(...rects.map(r => r.right)), bottom = Math.max(...rects.map(r => r.bottom));

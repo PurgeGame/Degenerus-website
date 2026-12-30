@@ -215,6 +215,19 @@
   ! Cache-Control
   Cache-Control: public, max-age=60, must-revalidate
 
+# The 3D Luckbox (db/import-luckbox.mjs): its player follows the app's short window, and its models, chip flights,
+# pictures and sounds sit under a version in the path, so a change is always a new address.
+/app/luckbox/*
+  Cache-Control: public, max-age=60, must-revalidate
+
+/app/luckbox/media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/app/luckbox/cache-*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 /app/sounds/*
   Cache-Control: public, max-age=604800
 

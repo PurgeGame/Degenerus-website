@@ -1,6 +1,6 @@
 import { queueReveal, requestRevealOverlay } from '/app/components/reveal-queue.js';
 import { buildPaperTicket } from './paper-ticket.js?v=86';
-import { paintTutorialGame, tutorialBoxReveal, ensureLazyStyle } from './tutorial-presentation.js?v=86';
+import { TUTORIAL_FIRST_BOX, TUTORIAL_LAST_BOX, paintTutorialGame, tutorialBoxLook, tutorialBoxReveal, ensureLazyStyle } from './tutorial-presentation.js?v=86';
 import { __resetPendingActionsForTest as resetPendingActions } from '/app/app/pending-actions.js';
 import { initRouter } from '/app/app/router.js?v=default-view-1';
 import { warmBadgeStore } from '/app/app/badge-sprite.js';
@@ -76,9 +76,44 @@ const loadPanel = (src) => {
 };
 const prewarmPanel = (src) => { void loadPanel(src).catch(() => {}); };
 
+// The 3D box a page is about to need, fetched one page early. Each page's box is drawn from scratch,
+// so the overlay waits longer for it than in the app before it shows the flat one.
+document.documentElement.dataset.box3dPatience = '5000';
+const NEXT_BOX = {
+  'l2-buy': 'l2-box-tickets', 'l2-quests-done': 'l2-box-tickets', 'l2-dgn-buy': 'l2-box-tickets', 'l2-dgn-ticket': 'l2-box-flip',
+  'l2-box-tickets': 'l2-box-flip', 'l2-box-flip': 'l2-box-dgnrs', 'l2-box-dgnrs': 'l2-box-pass', 'l2-box-pass': 'l2-box-spin',
+};
+function warmNextBox(stepId) {
+  if (!NEXT_BOX[stepId] || navigator.connection?.saveData) return;
+  requestRevealOverlay().then(() => import('/app/components/reveal-box3d.js'))
+    .then(({ warmBox3d }) => warmBox3d(tutorialBoxLook(NEXT_BOX[stepId]), { soon: true })).catch(() => {});
+}
+
+// The first box and the last, the slowest look, are also drawn once, unseen, on the still pages after
+// the purchase: a browser needs seconds to prepare a drawing the first time, and hardly any the second.
+let boxesDrawn = false;
+async function drawBoxesAhead() {
+  if (boxesDrawn || navigator.connection?.saveData) return;
+  boxesDrawn = true;
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;inset:0;z-index:-1;visibility:hidden;pointer-events:none';
+  let stage = null;
+  try {
+    const { box3dAllowed } = await import('/app/components/reveal-box3d.js');
+    if (!box3dAllowed()) return;
+    const { BoxStage } = await import('/app/luckbox/stage.js');
+    document.body.append(host);
+    stage = new BoxStage(host);
+    const cards = [{ type: 'tickets', value: '×14', label: 'TICKETS', level: 5, tone: 'plain' }];
+    for (const number of [TUTORIAL_FIRST_BOX, TUTORIAL_LAST_BOX]) await stage.load({ size: 'large', number, cards });
+  } catch (_error) { /* the overlay makes its own attempt */ } finally { stage?.dispose(); host.remove(); }
+}
+
 export function ensureTutorialStep(stepId, lesson = 1) {
   if (stepId === 'welcome') return Promise.resolve();
   void warmBadgeStore();
+  warmNextBox(stepId);
+  if (stepId === 'l2-quests-done') void drawBoxesAhead();
 
   if (lesson === 1) {
     if (stepId === 'buy-ticket') {

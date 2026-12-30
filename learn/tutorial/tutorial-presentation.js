@@ -1,6 +1,7 @@
 import { syncVerticalPoolScale } from '/app/two-widget-hub/vertical-pool.js?v=goal-complete-20261218';
 import { poolProgressModel, poolTargetMarkerLabel } from '/app/components/app-pool-progress.js';
 import { ETH_DIVISOR } from '/app/app/chain-config.js';
+import { boxReference } from '/app/chain/box-queue.js';
 import { subscribe, update, getViewedAddress } from '/app/app/store.js';
 import {
   TUTORIAL_LEVEL, TUTORIAL_PURCHASE_DAY, TUTORIAL_HISTORICAL_DAY,
@@ -328,7 +329,17 @@ const SPIN_RESULT_TICKET = 873141511;
 const SPIN_BET_ID = 9918476789771525977n;
 let spinShowings = 0;
 // BOON_WHALE_20 (GameBoonActions.sol:277); reward type 9 is the whale boon. The FLIP box shows it.
-const WHALE_BOON_LEG = () => ({ legType: 'reward', rewardType: 9, amount: BigInt(LESSON_2_WHALE_DISCOUNT * 100), boonType: 23 });
+// It reads as a discount, "20% OFF", where the app's card shows "−20%". It points up, as a benefit,
+// and carries the whale pass mark instead of the ETH badge.
+const WHALE_BOON_LEG = () => ({ legType: 'reward', rewardType: 9, amount: BigInt(LESSON_2_WHALE_DISCOUNT * 100), boonType: 23,
+  card: { value: LESSON_2_WHALE_DISCOUNT + '% OFF', icon: '/app/assets/whale-pass-mark.svg', boonDirection: 'up' } });
+// The five boxes' places in the box queue. The app picks a box's 3D look and opening from its place
+// (app/luckbox/mix.js), so these show all five Large looks, the first one as pictured on the buy screen.
+export const TUTORIAL_FIRST_BOX = 30, TUTORIAL_LAST_BOX = 34;
+const BOX_PLACES = { 'l2-box-tickets': TUTORIAL_FIRST_BOX, 'l2-box-flip': 31, 'l2-box-dgnrs': 32, 'l2-box-pass': 33, 'l2-box-spin': TUTORIAL_LAST_BOX };
+const boxPlace = stepId => String(boxReference(0, BOX_PLACES[stepId]));
+/** What the 3D box needs to load a box's look ahead of its page (components/reveal-box3d.js). */
+export const tutorialBoxLook = stepId => ({ kind: 'lootbox', lootboxCaseModel: 'large', boxIndex: boxPlace(stepId) });
 const BOX_LEGS = {
   'l2-box-tickets': () => [{ legType: 'opened', amount: ethWei(LESSON_2_BOX_ETH), wholeTickets: LESSON_2_TICKETS,
     futureTickets: 1456, futureLevel: LESSON_2_TICKET_LEVEL, flip: 0n }],
@@ -368,7 +379,7 @@ export function tutorialBoxReveal(stepId, attempt = 0) {
     batchId: 'tutorial-pass-pack-' + attempt, packIndex: 1, packCount: 1 };
   const legs = BOX_LEGS[stepId]?.();
   if (!legs) return null;
-  return { kind: 'lootbox', presentationId: 'tutorial-' + stepId + '-' + attempt,
+  return { kind: 'lootbox', presentationId: 'tutorial-' + stepId + '-' + attempt, lootboxIndex: boxPlace(stepId),
     amountWei: ethWei(LESSON_2_BOX_ETH), ticketPriceWei: ethWei(TUTORIAL_TICKET_PRICE_ETH),
     boxOrders: [LARGE_BOX_ORDER], legs };
 }
