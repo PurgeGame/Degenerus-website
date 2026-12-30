@@ -1,0 +1,1 @@
+export{s62_DISPLAY_ORDER as DISPLAY_ORDER,s62_deriveWinningTraits as deriveWinningTraits,s62_estimateAllocation as estimateAllocation,s62_quadrantLabel as quadrantLabel,s62_toDisplayOrder as toDisplayOrder,s62_traitToBadge as traitToBadge}from"/app/two-widget-hub/cache-fc23d8677b7743757dc7-tutorial-practice-boot.js";

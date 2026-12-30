@@ -1,0 +1,1 @@
+export{s1___setBadgeBundleForTest as __setBadgeBundleForTest,s1_isBadgeStoreWarmed as isBadgeStoreWarmed,s1_resolveBadgeUrl as resolveBadgeUrl,s1_warmBadgeStore as warmBadgeStore}from"/app/two-widget-hub/cache-fc23d8677b7743757dc7-tutorial-practice-boot.js";

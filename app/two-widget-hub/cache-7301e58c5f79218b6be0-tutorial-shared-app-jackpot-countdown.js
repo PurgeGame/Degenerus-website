@@ -1,0 +1,1 @@
+export{s18_formatJackpotCountdown as formatJackpotCountdown,s18_mountJackpotCountdown as mountJackpotCountdown,s18_secondsUntilDayCrossover as secondsUntilDayCrossover}from"/app/two-widget-hub/cache-fc23d8677b7743757dc7-tutorial-practice-boot.js";
