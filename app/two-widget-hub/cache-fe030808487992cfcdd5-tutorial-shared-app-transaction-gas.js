@@ -1,0 +1,1 @@
+export{s52_DEFAULT_TRANSACTION_GAS_LIMIT as DEFAULT_TRANSACTION_GAS_LIMIT,s52_DEITY_TRANSACTION_GAS_LIMIT as DEITY_TRANSACTION_GAS_LIMIT,s52_fixedTransactionGasLimit as fixedTransactionGasLimit,s52_withFixedGasLimit as withFixedGasLimit}from"/app/two-widget-hub/cache-e111c1f3098e35da685d-tutorial-practice-boot.js";

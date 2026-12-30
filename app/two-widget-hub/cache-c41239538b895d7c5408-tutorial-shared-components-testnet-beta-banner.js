@@ -1,0 +1,1 @@
+export{s26_BASE_SEPOLIA_FAUCET_URL as BASE_SEPOLIA_FAUCET_URL,s26_ETH_SEPOLIA_FAUCET_URL as ETH_SEPOLIA_FAUCET_URL,s26_isBaseSepolia as isBaseSepolia,s26_isTestnet as isTestnet,s26_isTutorialApp as isTutorialApp,s26_syncTestnetBetaBanner as syncTestnetBetaBanner,s26_testnetFaucet as testnetFaucet}from"/app/two-widget-hub/cache-e111c1f3098e35da685d-tutorial-practice-boot.js";
