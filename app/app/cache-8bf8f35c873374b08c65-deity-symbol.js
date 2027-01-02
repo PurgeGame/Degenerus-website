@@ -1,0 +1,2 @@
+var l=Object.defineProperty;var s=(e,t)=>l(e,"name",{value:t,configurable:!0});import{BADGE_ITEMS as c,BADGE_QUADRANTS as u,badgeCircularPath as m}from"./constants.js";export function deitySymbolPresentation(e){const t=Number(e);if(!Number.isInteger(t)||t<0||t>31)return null;const i=t>>3&3,o=t&7,n=u[i],r=c[n]?.[o];if(!n||!r)return null;const a=r==="xrp"?"WWXRP":r.charAt(0).toUpperCase()+r.slice(1);return{id:t,name:a,title:`God of ${a}`,path:m(n,o,"gold")}}s(deitySymbolPresentation,"deitySymbolPresentation");
+//# sourceMappingURL=deity-symbol.js.map
