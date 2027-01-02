@@ -1,6 +1,6 @@
 import { queueReveal, requestRevealOverlay } from '/app/components/reveal-queue.js';
-import { buildPaperTicket } from './paper-ticket.js?v=86';
-import { TUTORIAL_FIRST_BOX, TUTORIAL_LAST_BOX, paintTutorialGame, tutorialBoxLook, tutorialBoxReveal, ensureLazyStyle } from './tutorial-presentation.js?v=86';
+import { buildPaperTicket } from './paper-ticket.js?v=87';
+import { TUTORIAL_FIRST_BOX, TUTORIAL_LAST_BOX, paintTutorialGame, tutorialBoxLook, tutorialBoxReveal, ensureLazyStyle } from './tutorial-presentation.js?v=87';
 import { __resetPendingActionsForTest as resetPendingActions } from '/app/app/pending-actions.js';
 import { initRouter } from '/app/app/router.js?v=default-view-1';
 import { warmBadgeStore } from '/app/app/badge-sprite.js';
@@ -35,7 +35,7 @@ export const TUTORIAL_BATTLE_VIEWER_BET_ID = '2324289753287403503653';
 let battleModule = null;
 let battleModulePromise = null;
 function ensureBattle() {
-  return (battleModulePromise ??= import('./tutorial-battle.js?v=86').then(mod => {
+  return (battleModulePromise ??= import('./tutorial-battle.js?v=87').then(mod => {
     battleModule = mod;
     return mod;
   }));

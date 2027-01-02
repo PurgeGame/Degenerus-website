@@ -1,6 +1,6 @@
 // Keep this bootstrap independent of the lesson's module graph. A stale or
 // failed dependency must show a recoverable error, even before tutorial.js runs.
-export function startTutorialLoader({ document, window, loadLesson = () => import('./tutorial.js?v=86') }) {
+export function startTutorialLoader({ document, window, loadLesson = () => import('./tutorial.js?v=87') }) {
   const loading = document.querySelector('[data-bind="loading"]');
   const retry = document.querySelector('[data-bind="loading-retry"]');
   let timer;

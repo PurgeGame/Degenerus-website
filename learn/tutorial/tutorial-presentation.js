@@ -13,7 +13,7 @@ import {
   TUTORIAL_LESSON_2_DAY, LESSON_2_DGN_STAKE_FLIP, LESSON_2_DGN_CARD_FLIP, LESSON_2_WHALE_BOON_PRICE_ETH,
   ACTIVE_TICKET_TRAITS, LESSON_3_PASS_TICKET_TRAITS, LESSON_4_HOLDINGS,
   LESSON_3_LAZY_PRICE_ETH, LESSON_3_DEITY_PRICE_ETH, LESSON_3_PASS_BOX_ETH, PASS_STREAK_POINTS, PASS_COUNT_POINTS, PASS_BONUS_POINTS,
-} from './tutorial-state.js?v=86';
+} from './tutorial-state.js?v=87';
 
 const tokenWei = amount => BigInt(Math.round(amount * 1e6)) * 10n ** 12n;
 const ethWei = amount => tokenWei(amount) / ETH_DIVISOR;

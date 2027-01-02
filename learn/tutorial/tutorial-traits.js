@@ -1,13 +1,15 @@
 import { DGN_COLORS, DGN_QUADRANTS, DGN_SYMBOLS, DGN_CARD_IDX, dgnBadgePath, dgnDisplaySymbol, dgnTraitIdToQSC } from '../../app/app/dgn-traits.js';
-import { ACTIVE_TICKET_TRAITS } from './tutorial-state.js?v=86';
+import { ACTIVE_TICKET_TRAITS } from './tutorial-state.js?v=87';
 
 // Regular ticket color widths from DegenerusTraitUtils.weightedColorBucket.
 export const COLOR_WEIGHTS = Object.freeze([64, 64, 64, 32, 16, 8, 6, 2]);
 // Ring fills of the badge art (/badges-circular/*_<color>.svg), in DGN_COLORS order.
-const RING_FILLS = Object.freeze(['#f409cd', '#7c2bff', '#30d100', '#ed0e11', '#1317f7', '#f7931a', '#5e5e5e', '#ab8d3f']);
+// Gold has no flat fill: its ring is metal, drawn by db/build-gold-badges.mjs.
+const RING_FILLS = Object.freeze(['#f409cd', '#7c2bff', '#30d100', '#ed0e11', '#1317f7', '#f7931a', '#5e5e5e']);
 // The badge rings without a symbol: the colors page compares colors alone.
 const plainBadge = col => '<svg class="tut-odds__plain" viewBox="-51 -51 102 102" aria-hidden="true">'
-  + '<circle r="35.2" fill="' + RING_FILLS[col] + '"/><circle r="27.5" fill="#111"/><circle r="19.8" fill="#fff"/></svg>';
+  + (RING_FILLS[col] ? '<circle r="35.2" fill="' + RING_FILLS[col] + '"/><circle r="27.5" fill="#111"/><circle r="19.8" fill="#fff"/>'
+    : '<image href="/app/assets/badge-ring-gold-v1.svg" x="-51" y="-51" width="102" height="102"/>') + '</svg>';
 const CATEGORIES = ['Crypto', 'Zodiac', 'Cards', 'Dice'];
 const label = value => ({ wwxrp: 'WWXRP', sui: 'SUI', cashsack: 'Cashsack' })[value]
   || value.charAt(0).toUpperCase() + value.slice(1);

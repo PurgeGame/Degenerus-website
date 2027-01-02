@@ -2,7 +2,7 @@ import {
   LESSON_2_WHALE_PRICE_ETH, LESSON_2_WHALE_BOON_PRICE_ETH, LESSON_2_WHALE_DISCOUNT, LESSON_2_SCORE,
   LESSON_3_PASS_TICKETS, LESSON_3_PASS_BOX_ETH, LESSON_3_SCORE, LESSON_3_RATING_EFFECTS, LESSON_3_NO_EFFECT,
   PASS_STREAK_POINTS, PASS_COUNT_POINTS, PASS_BONUS_POINTS, tutorialScoreBreakdown, LESSON_4_JACKPOT_DAYS, LESSON_4_JACKPOT_POOL_ETH,
-} from './tutorial-state.js?v=86';
+} from './tutorial-state.js?v=87';
 
 // The closeup pages in the same panel as the ticket and badge pages. Lesson 3: what the whale pass
 // came with, what the Degen Rating is made of, and what it changes. Lesson 4: the jackpot days ahead.

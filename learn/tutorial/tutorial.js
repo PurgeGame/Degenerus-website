@@ -2,17 +2,17 @@ import {
   ACTIVE_TICKET_TRAITS, TUTORIAL_LEVEL, TUTORIAL_PLAYER, TUTORIAL_STORAGE_KEY, TUTORIAL_STEPS, TUTORIAL_LESSONS,
   TUTORIAL_TICKET_PRICE_ETH, TUTORIAL_COINFLIP_PERCENT, TUTORIAL_STATE_VERSION, applyTutorialEvent, createInitialTutorialState,
   hydrateTutorialState, previousTutorialPage, CENTER_POP, tutorialDrawFixture, tutorialLesson4DrawFixture, tutorialPopQuadrants,
-  tutorialStepOpened, tutorialLesson, tutorialLessonStart, tutorialDay, tutorialMoreLinks, SILVER_QUADRANT, LESSON_4_WIN_QUADRANT, LESSON_4_EXAMPLE_BETS, cleanCrapsBets, LESSON_2_BOX_COUNT, LESSON_2_RECYCLE_FLIP, LESSON_2_DGN_STAKE_FLIP } from './tutorial-state.js?v=86';
-import { renderBadgeLesson, badgeDetail } from './tutorial-traits.js?v=86';
-import { PASS_PAGES, renderPassPage } from './tutorial-rating.js?v=86';
-import { createControlLockPainter } from './control-locks.js?v=86';
+  tutorialStepOpened, tutorialLesson, tutorialLessonStart, tutorialDay, tutorialMoreLinks, SILVER_QUADRANT, LESSON_4_WIN_QUADRANT, LESSON_4_EXAMPLE_BETS, cleanCrapsBets, LESSON_2_BOX_COUNT, LESSON_2_RECYCLE_FLIP, LESSON_2_DGN_STAKE_FLIP } from './tutorial-state.js?v=87';
+import { renderBadgeLesson, badgeDetail } from './tutorial-traits.js?v=87';
+import { PASS_PAGES, renderPassPage } from './tutorial-rating.js?v=87';
+import { createControlLockPainter } from './control-locks.js?v=87';
 
 // The published page (/tutorial/) sets these on <html>: how many lessons are open, whether Play leads
 // to the game yet, and the page that serves the practice game. Locally everything is open and the game
 // is the app at /app/.
 const RELEASED_LESSONS = Number(document.documentElement.dataset.tutorialLessons) || TUTORIAL_LESSONS.length;
 const PLAY_LOCKED = !!document.documentElement.dataset.tutorialLessons && document.documentElement.dataset.tutorialPlay !== 'open';
-const FRAME_URL = (document.documentElement.dataset.tutorialFrame || '/app/') + '?as=0x000000000000000000000000000000000000dead&tutorial=1&feature=degenerette&lesson=86';
+const FRAME_URL = (document.documentElement.dataset.tutorialFrame || '/app/') + '?as=0x000000000000000000000000000000000000dead&tutorial=1&feature=degenerette&lesson=87';
 const syncControlLocks = createControlLockPainter();
 const frame = document.querySelector('[data-bind="app-frame"]');
 const outer = name => document.querySelector('[data-bind="' + name + '"]');
@@ -286,19 +286,19 @@ async function onFrameLoad() {
     frameDocument.querySelector('app-onboarding')?.remove();
     if (!frameDocument.querySelector('link[href^="/learn/tutorial/tutorial-frame.css"]')) {
       const style = frameDocument.createElement('link');
-      style.rel = 'stylesheet'; style.href = '/learn/tutorial/tutorial-frame.css?v=86';
+      style.rel = 'stylesheet'; style.href = '/learn/tutorial/tutorial-frame.css?v=87';
       frameDocument.head.appendChild(style);
     }
     if (!frameDocument.querySelector('link[href^="/learn/tutorial/tutorial-traits.css"]')) {
       const traitStyle = frameDocument.createElement('link');
-      traitStyle.rel = 'stylesheet'; traitStyle.href = '/learn/tutorial/tutorial-traits.css?v=86';
+      traitStyle.rel = 'stylesheet'; traitStyle.href = '/learn/tutorial/tutorial-traits.css?v=87';
       frameDocument.head.appendChild(traitStyle);
     }
     frameDocument.body.appendChild(frameDocument.importNode(outer('badges'), true));
     // The published practice page carries the bridge itself, so it loads alongside the game.
     if (!frameWindow.__DEGENERUS_TUTORIAL_REVEAL__ && !frameDocument.querySelector('script[data-tutorial-bridge], script[src^="/learn/tutorial/tutorial-frame.js"]')) {
       const bridgeScript = frameDocument.createElement('script');
-      bridgeScript.type = 'module'; bridgeScript.src = '/learn/tutorial/tutorial-frame.js?v=86';
+      bridgeScript.type = 'module'; bridgeScript.src = '/learn/tutorial/tutorial-frame.js?v=87';
       frameDocument.head.appendChild(bridgeScript);
     }
     const purchaseReady = () => frameQuery(QUICK_BUY);
