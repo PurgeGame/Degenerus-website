@@ -1,0 +1,1 @@
+import{r}from"@dgn/shared-tickets";const m=r(0);export const{registrationStart,bingoClaimed,affiliateDgnrsClaimed,bingoCandidates,bingoProof,cachedFarHoldings,rememberFarHoldings,clearFarHoldings,farFutureQueue}=m;

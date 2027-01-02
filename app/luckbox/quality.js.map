@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["quality.js"],
+  "sourcesContent": ["// Copied from luckbox-3d/studio by db/import-luckbox.mjs. Change it there, not here.\n// Two ways to run: full, and economy for phones. Economy loads the smaller models (build/lite.mjs), draws fewer pixels and\n// softens the lamps with a quarter-size glow. Same boxes, same animations, same timing.\nexport const quality = { lite: false };\n\n/** Phones, and computers that say they are short on memory or are asked to save data. */\nexport function wantsLite() {\n  const n = globalThis.navigator ?? {};\n  return !!(n.connection?.saveData || (n.deviceMemory && n.deviceMemory <= 4) || globalThis.matchMedia?.('(pointer: coarse) and (max-width: 900px)').matches);\n}\nexport const models = () => (quality.lite ? './media/v1/models/lite/' : './media/v1/models/web/');\nexport const pixelRatio = () => Math.min(globalThis.devicePixelRatio || 1, quality.lite ? 1.5 : 2);\n"],
+  "mappings": "+EAGO,aAAM,QAAU,CAAE,KAAM,EAAM,EAG9B,gBAAS,WAAY,CAC1B,MAAMA,EAAI,WAAW,WAAa,CAAC,EACnC,MAAO,CAAC,EAAEA,EAAE,YAAY,UAAaA,EAAE,cAAgBA,EAAE,cAAgB,GAAM,WAAW,aAAa,0CAA0C,EAAE,QACrJ,CAHgBC,EAAA,uBAIT,aAAM,OAASA,EAAA,IAAO,QAAQ,KAAO,0BAA4B,yBAAlD,UACT,WAAaA,EAAA,IAAM,KAAK,IAAI,WAAW,kBAAoB,EAAG,QAAQ,KAAO,IAAM,CAAC,EAAvE",
+  "names": ["n", "__name"]
+}

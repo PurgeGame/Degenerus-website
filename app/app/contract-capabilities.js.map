@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["contract-capabilities.js"],
+  "sourcesContent": ["// Contract behaviour the ABI cannot show. db/build-chain-schema.mjs derives each flag from the\n// contract source of the revision it generated from, and deployment readiness requires that\n// revision to be the deployed one. A schema generated before a flag existed omits it, which reads\n// as unsupported.\nimport * as generated from '../chain/generated/index.js';\n\nlet override = null;\n\nexport function contractSupports(name) {\n  return (override ?? generated.CONTRACT_CAPABILITIES)?.[name] === true;\n}\n\nexport function __setContractCapabilitiesForTest(flags) { override = flags ?? null; }\n"],
+  "mappings": "+EAIA,UAAYA,MAAe,8BAE3B,IAAIC,EAAW,KAER,gBAAS,iBAAiBC,EAAM,CACrC,OAAQD,GAAYD,EAAU,yBAAyBE,CAAI,IAAM,EACnE,CAFgBC,EAAA,qCAIT,gBAAS,iCAAiCC,EAAO,CAAEH,EAAWG,GAAS,IAAM,CAApED,EAAA",
+  "names": ["generated", "override", "name", "__name", "flags"]
+}

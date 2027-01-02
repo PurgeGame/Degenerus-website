@@ -1,0 +1,1 @@
+import{r}from"@dgn/shared-common";const m=r(23);export const{formatBoonEth,compactSacrificeBoon,sacrificeOddsLine,sacrificeAwardLines,sacrificeDrawStatus,sacrificeHowTo,__setSacrificePanelDepsForTest}=m;

@@ -1,0 +1,2 @@
+var o=Object.defineProperty;var t=(e,i)=>o(e,"name",{value:i,configurable:!0});export const quality={lite:!1};export function wantsLite(){const e=globalThis.navigator??{};return!!(e.connection?.saveData||e.deviceMemory&&e.deviceMemory<=4||globalThis.matchMedia?.("(pointer: coarse) and (max-width: 900px)").matches)}t(wantsLite,"wantsLite");export const models=t(()=>quality.lite?"./media/v1/models/lite/":"./media/v1/models/web/","models"),pixelRatio=t(()=>Math.min(globalThis.devicePixelRatio||1,quality.lite?1.5:2),"pixelRatio");
+//# sourceMappingURL=quality.js.map

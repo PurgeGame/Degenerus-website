@@ -1,0 +1,1 @@
+import{r}from"@dgn/shared-hero";const m=r(27);export const{readMineFlipStakeCredit,readMineFlipReward,mineFlipArgs,__setContractFactoryForTest,__resetContractFactoryForTest,isNoWorkRevert,probeMineFlip,mineRun,mineFlipGasLimit,_testing}=m;

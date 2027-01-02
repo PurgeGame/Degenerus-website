@@ -1,0 +1,1 @@
+import{r}from"@dgn/shared-common";const m=r(13);export const{WHALE_PASS_SRC_BAF_DIRECT,WHALE_PASS_SRC_AWARD_TICKETS,bafStageRounds,bafRoundLevels,placeBafRounds,readBafComparisons,bafFinalScores,attachBafComparisonPrizes,readBafEntries}=m;
