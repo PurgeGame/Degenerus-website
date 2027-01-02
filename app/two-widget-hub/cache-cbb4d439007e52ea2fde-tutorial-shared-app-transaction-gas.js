@@ -1,0 +1,1 @@
+export{s53_DEFAULT_TRANSACTION_GAS_LIMIT as DEFAULT_TRANSACTION_GAS_LIMIT,s53_DEITY_TRANSACTION_GAS_LIMIT as DEITY_TRANSACTION_GAS_LIMIT,s53_fixedTransactionGasLimit as fixedTransactionGasLimit,s53_withFixedGasLimit as withFixedGasLimit}from"/app/two-widget-hub/cache-2c367a5a85a4d8daa2c0-tutorial-practice-boot.js";

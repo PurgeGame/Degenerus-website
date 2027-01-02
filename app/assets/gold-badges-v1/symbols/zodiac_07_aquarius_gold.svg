@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 36 36"><defs><linearGradient id="gold-ink" gradientUnits="userSpaceOnUse" x1="2.8966" y1="0.061244" x2="13.104" y2="15.939"><stop offset="0" stop-color="#d99a0c"/><stop offset="0.5" stop-color="#b57a06"/><stop offset="1" stop-color="#7d4d03"/></linearGradient></defs>
+  <g transform="matrix(0.055107 0 0 0.055107 -14.108 -14.108)">
+      <g fill="url(#gold-ink)" stroke="url(#gold-ink)" style="vector-effect:non-scaling-stroke"><g transform="translate(0 0) scale(32)"><g id="ico"><path d="m4.5 1.35 3.5 2 3.5-2 4 2.28-1 1.74-3-1.72-3.5 2-3.5-2-3 1.72-1-1.74z"/><path d="m4.5 10.35 3.5 2 3.5-2 4 2.28-1 1.74-3-1.72-3.5 2-3.5-2-3 1.72-1-1.74z"/><path d="m4.5 5.85-4 2.28 1 1.74 3-1.72 3.5 2 3.5-2 3 1.72 1-1.74-4-2.28-3.5 2z"/></g></g></g>
+    </g>
+  
+</svg>

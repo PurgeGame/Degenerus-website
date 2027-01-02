@@ -1,0 +1,1 @@
+export{s35_addShowResultButton as addShowResultButton,s35_messageText as messageText,s35_showResultButton as showResultButton,s35_showResultNow as showResultNow}from"/app/two-widget-hub/cache-2c367a5a85a4d8daa2c0-tutorial-practice-boot.js";
