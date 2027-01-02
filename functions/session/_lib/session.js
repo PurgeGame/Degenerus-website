@@ -10,7 +10,14 @@
 // signed-cookie scheme turns into a permanent credential.
 
 const ENCODER = new TextEncoder();
+const DECODER = new TextDecoder();
 const MAX_AGE_SECONDS = 30 * 24 * 60 * 60; // 30 days, matching the old cookie.maxAge.
+const HMAC_SHA256_BYTES = 32;
+const HMAC_SHA256_B64URL_CHARS = 43; // ceil(32 * 4 / 3) unpadded base64url chars
+const HMAC_SHA256_LAST_CHARS = 'AEIMQUYcgkosw048'; // canonical 2-zero-slack-bit trailing chars for 32 bytes
+const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
+const KEY_CACHE_MAX = 8;
+const keyCache = new Map();
 
 function base64url(bytes) {
   let binary = '';
@@ -19,6 +26,9 @@ function base64url(bytes) {
 }
 
 function fromBase64url(text) {
+  if (!text || text.length % 4 === 1 || !BASE64URL_RE.test(text)) {
+    throw new Error('Malformed base64url');
+  }
   const padded = text.replace(/-/g, '+').replace(/_/g, '/')
     + '='.repeat((4 - (text.length % 4)) % 4);
   const binary = atob(padded);
@@ -27,35 +37,65 @@ function fromBase64url(text) {
   return bytes;
 }
 
-async function key(secret) {
-  if (!secret) throw new Error('SESSION_SECRET is not configured.');
-  return crypto.subtle.importKey('raw', ENCODER.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+function getCachedKey(secret) {
+  if (!secret || typeof secret !== 'string') {
+    throw new Error('SESSION_SECRET is not configured.');
+  }
+  const cached = keyCache.get(secret);
+  if (!cached) return null;
+  keyCache.delete(secret);
+  keyCache.set(secret, cached);
+  return cached;
 }
 
-/** Constant-time compare. `crypto.subtle.verify` does this for us; this guards the length path. */
-function sameLength(a, b) { return a.length === b.length; }
+async function importAndCacheKey(secret) {
+  if (!secret || typeof secret !== 'string') {
+    throw new Error('SESSION_SECRET is not configured.');
+  }
+  const imported = await crypto.subtle.importKey(
+    'raw',
+    ENCODER.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify'],
+  );
+  if (keyCache.has(secret)) keyCache.delete(secret);
+  else if (keyCache.size >= KEY_CACHE_MAX) keyCache.delete(keyCache.keys().next().value);
+  keyCache.set(secret, imported);
+  return imported;
+}
 
 export async function sealSession(secret, data, { maxAgeSeconds = MAX_AGE_SECONDS } = {}) {
+  const hmacKey = getCachedKey(secret) ?? await importAndCacheKey(secret);
   const payload = { ...data, exp: Math.floor(Date.now() / 1000) + maxAgeSeconds };
   const body = base64url(ENCODER.encode(JSON.stringify(payload)));
-  const signature = base64url(await crypto.subtle.sign('HMAC', await key(secret), ENCODER.encode(body)));
+  const signature = base64url(await crypto.subtle.sign('HMAC', hmacKey, ENCODER.encode(body)));
   return `${body}.${signature}`;
 }
 
 export async function openSession(secret, token) {
-  if (typeof token !== 'string' || !token.includes('.')) return null;
+  if (typeof token !== 'string') return null;
   const index = token.lastIndexOf('.');
-  const body = token.slice(0, index);
+  if (index <= 0) return null;
   const signature = token.slice(index + 1);
+  // Canonical unpadded base64url of a 32-byte HMAC-SHA256 digest is always 43 chars with 00 slack bits.
+  // Checking canonical length/alphabet upfront guards the length path before constant-time verify().
+  if (signature.length !== HMAC_SHA256_B64URL_CHARS
+    || !BASE64URL_RE.test(signature)
+    || !HMAC_SHA256_LAST_CHARS.includes(signature[42])) {
+    return null;
+  }
+  const body = token.slice(0, index);
   let ok = false;
   try {
-    const expected = base64url(await crypto.subtle.sign('HMAC', await key(secret), ENCODER.encode(body)));
-    ok = sameLength(expected, signature)
-      && await crypto.subtle.verify('HMAC', await key(secret), fromBase64url(signature), ENCODER.encode(body));
+    const sigBytes = fromBase64url(signature);
+    if (sigBytes.byteLength !== HMAC_SHA256_BYTES) return null;
+    const hmacKey = getCachedKey(secret) ?? await importAndCacheKey(secret);
+    ok = await crypto.subtle.verify('HMAC', hmacKey, sigBytes, ENCODER.encode(body));
   } catch { return null; }
   if (!ok) return null;
   let payload;
-  try { payload = JSON.parse(new TextDecoder().decode(fromBase64url(body))); } catch { return null; }
+  try { payload = JSON.parse(DECODER.decode(fromBase64url(body))); } catch { return null; }
   // An expiry inside the signed payload is the real lifetime. The cookie's own Max-Age is only a
   // hint to the browser and a client that ignores it must not get a longer session.
   if (!payload || typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) return null;

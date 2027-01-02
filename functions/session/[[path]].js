@@ -30,8 +30,8 @@ import {
   COOKIE_NAME, clearCookieHeader, cookieHeader, openSession, readCookie, sealSession,
 } from './_lib/session.js';
 import {
-  getOrCreatePlayer, getPlayerByAddress, getPlayerByDiscordId,
-  getProfilesByAddresses, sanitizePlayer, setReferrerCode, updatePlayerDiscord,
+  getPlayerByAddress, getPlayerByDiscordId,
+  getProfilesByAddresses, sanitizePlayer, upsertPlayerAuth,
 } from './_lib/store.js';
 
 const WALLET_LINK_TTL_SECONDS = 10 * 60;
@@ -113,7 +113,10 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const route = url.pathname.replace(/^\/session/, '') || '/';
   const db = env.SESSIONS_DB;
-  const session = await readSession(request, env);
+  // Defer cookie HMAC verification until an authenticated route actually needs session state,
+  // keeping public routes (/health, /api/profiles, /api/player/by-discord/:id, logouts) free of WebCrypto overhead.
+  let sessionPromise;
+  const getSession = () => (sessionPromise ??= readSession(request, env));
 
   // ---- health -------------------------------------------------------------
   if (route === '/health') {
@@ -131,6 +134,7 @@ export async function onRequest(context) {
   // ---- Discord OAuth ------------------------------------------------------
   if (route === '/auth/discord' && request.method === 'GET') {
     if (!env.DISCORD_CLIENT_ID || !env.DISCORD_REDIRECT_URI) return text('Discord OAuth not configured.', 500);
+    const session = await getSession();
     const next = { ...session };
     const walletLink = url.searchParams.get('walletLink');
     if (walletLink) {
@@ -152,9 +156,11 @@ export async function onRequest(context) {
   if (route === '/auth/discord/callback' && request.method === 'GET') {
     const code = url.searchParams.get('code');
     const state = url.searchParams.get('state');
+    if (!code || !state) return text('Invalid OAuth state.', 400);
+    const session = await getSession();
     // ⛔ CSRF: the state must match the one this browser was issued. Comparing against a missing
     // session state would make any state valid, so an absent one fails here too.
-    if (!code || !state || !session.discordState || state !== session.discordState) {
+    if (!session.discordState || state !== session.discordState) {
       return text('Invalid OAuth state.', 400);
     }
     if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET || !env.DISCORD_REDIRECT_URI) {
@@ -198,8 +204,7 @@ export async function onRequest(context) {
         user: { id: user.id, username: String(user.global_name || user.username || ''), avatarUrl },
       };
       if (next.walletAddress) {
-        await getOrCreatePlayer(db, next.walletAddress);
-        await updatePlayerDiscord(db, next.walletAddress, next.user);
+        await upsertPlayerAuth(db, next.walletAddress, { user: next.user });
       }
       const frontend = env.FRONTEND_REDIRECT || url.origin;
       return withSession(redirect(`${frontend}/?discord=connected`), env, next);
@@ -209,6 +214,7 @@ export async function onRequest(context) {
   }
 
   if (route === '/auth/discord/me' && request.method === 'GET') {
+    const session = await getSession();
     if (!session.user) return json({ user: null }, 401);
     return json({ user: session.user });
   }
@@ -222,6 +228,7 @@ export async function onRequest(context) {
     const payload = await body(request);
     const address = String(payload.address ?? '').trim().toLowerCase();
     if (!address || !isAddress(address)) return json({ error: 'Invalid address' }, 400);
+    const session = await getSession();
     const chainId = Number(payload.chainId);
     const now = Date.now();
     const message = signInMessage({
@@ -246,6 +253,7 @@ export async function onRequest(context) {
     const signature = String(payload.signature ?? '');
     if (!address || !isAddress(address) || !signature) return json({ error: 'Invalid payload' }, 400);
 
+    const session = await getSession();
     const login = session.login;
     if (!login || login.address !== address || typeof login.message !== 'string'
       || !(Number(login.exp) * 1000 > Date.now())) {
@@ -257,17 +265,16 @@ export async function onRequest(context) {
     catch { return json({ error: 'Invalid signature' }, 400); }
     if (recovered.toLowerCase() !== address) return json({ error: 'Signature mismatch' }, 401);
 
-    await getOrCreatePlayer(db, address);
-    const referrerCode = String(payload.referrerCode ?? '').trim();
-    if (referrerCode) await setReferrerCode(db, address, referrerCode);
-
     // ⛔ Single use: the response's cookie no longer carries the pending sign-in.
     const { login: _used, ...rest } = session;
     const next = { ...rest, walletAddress: address, walletLinkId: crypto.randomUUID() };
-    if (next.user) await updatePlayerDiscord(db, address, next.user);
+    const player = await upsertPlayerAuth(db, address, {
+      user: next.user ?? null,
+      referrerCode: payload.referrerCode,
+    });
 
     return withSession(json({
-      player: sanitizePlayer(await getPlayerByAddress(db, address)),
+      player: sanitizePlayer(player),
       discordLinkToken: await issueWalletLinkTicket(env, address, next.walletLinkId),
     }), env, next);
   }
@@ -278,6 +285,7 @@ export async function onRequest(context) {
 
   // ---- player reads -------------------------------------------------------
   if (route === '/api/player' && request.method === 'GET') {
+    const session = await getSession();
     if (!session.walletAddress) return json({ error: 'Wallet not connected' }, 401);
     return json({ player: sanitizePlayer(await getPlayerByAddress(db, session.walletAddress)) });
   }

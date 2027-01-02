@@ -66,11 +66,11 @@
 # Cloudflare dashboard, or accept the console line.
 /app/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-E8oH0rozZwIN5L3rkgYP9t16Y7qvtdjerULMqsQWs2U=' 'sha256-NdVnihs/rDSvaTCW94ILdeJbUSEZCcj9PCsMTtIafNc=' 'sha256-OXkCiIA9j3bCSsFSMTYD7IxPWsuopDTqgsKb8vBFB2I=' 'sha256-pUMnpEaskxm5LEpUQfFMfwysYWz6z4A8rjyC99uHRnY=' 'sha256-r9Q4gYdZfUgrx0sCiHnAvxTD1g4m46mQnIXb9fff8+8=' 'sha256-vRxzTWeVkv45TVYWjNehbx6sHxisQqeg0iWO1CP9xY4=' 'report-sample' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://base-sepolia-rpc.publicnode.com https://base-sepolia.gateway.tenderly.co https://rpc.walletconnect.org https://api.web3modal.org https://pulse.walletconnect.org https://cloudflareinsights.com wss://relay.walletconnect.com wss://relay.walletconnect.org wss://mm-sdk-relay.api.cx.metamask.io https://keys.coinbase.com https://rpc.wallet.coinbase.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://cloudflare-eth.com; img-src 'self' data: blob: https://cdn.discordapp.com https://api.web3modal.org https://imagedelivery.net; media-src 'self'; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-7KfqC4WHQu8QyxXKNNRYvLn0iN+fskW/SsuXqbZzCnI=' 'sha256-E8oH0rozZwIN5L3rkgYP9t16Y7qvtdjerULMqsQWs2U=' 'sha256-H2qJIiU1jMchoevb+NiqwOq6BpiJLkF2vzmJHUxoQU8=' 'sha256-NdVnihs/rDSvaTCW94ILdeJbUSEZCcj9PCsMTtIafNc=' 'sha256-aXnbS6rI3wYFVziGDoUCAEJG5JeNuaO9ZFWKvGX0His=' 'sha256-pUMnpEaskxm5LEpUQfFMfwysYWz6z4A8rjyC99uHRnY=' 'sha256-vLVLC9w/Nd/Bt+w0u6a0L6yruoBl903LYChQICRbZPQ=' 'sha256-zMElEF3Q00qqI/8tgm0fUaENHuJoJLtRMY/pYw2AAgo=' 'report-sample' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://base-sepolia-rpc.publicnode.com https://base-sepolia.gateway.tenderly.co https://rpc.walletconnect.org https://api.web3modal.org https://pulse.walletconnect.org https://cloudflareinsights.com wss://relay.walletconnect.com wss://relay.walletconnect.org wss://mm-sdk-relay.api.cx.metamask.io https://keys.coinbase.com https://rpc.wallet.coinbase.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://cloudflare-eth.com; img-src 'self' data: blob: https://cdn.discordapp.com https://api.web3modal.org https://imagedelivery.net; media-src 'self'; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
 
 /beta/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-E8oH0rozZwIN5L3rkgYP9t16Y7qvtdjerULMqsQWs2U=' 'sha256-NdVnihs/rDSvaTCW94ILdeJbUSEZCcj9PCsMTtIafNc=' 'sha256-OXkCiIA9j3bCSsFSMTYD7IxPWsuopDTqgsKb8vBFB2I=' 'sha256-pUMnpEaskxm5LEpUQfFMfwysYWz6z4A8rjyC99uHRnY=' 'sha256-r9Q4gYdZfUgrx0sCiHnAvxTD1g4m46mQnIXb9fff8+8=' 'sha256-vRxzTWeVkv45TVYWjNehbx6sHxisQqeg0iWO1CP9xY4=' 'report-sample' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://base-sepolia-rpc.publicnode.com https://base-sepolia.gateway.tenderly.co https://rpc.walletconnect.org https://api.web3modal.org https://pulse.walletconnect.org https://cloudflareinsights.com wss://relay.walletconnect.com wss://relay.walletconnect.org wss://mm-sdk-relay.api.cx.metamask.io https://keys.coinbase.com https://rpc.wallet.coinbase.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://cloudflare-eth.com; img-src 'self' data: blob: https://cdn.discordapp.com https://api.web3modal.org https://imagedelivery.net; media-src 'self'; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-7KfqC4WHQu8QyxXKNNRYvLn0iN+fskW/SsuXqbZzCnI=' 'sha256-E8oH0rozZwIN5L3rkgYP9t16Y7qvtdjerULMqsQWs2U=' 'sha256-H2qJIiU1jMchoevb+NiqwOq6BpiJLkF2vzmJHUxoQU8=' 'sha256-IELoLsNy6AtNpjNjXaRSk4GSmbsJY0Zu8XG9AqCo8+Y=' 'sha256-NdVnihs/rDSvaTCW94ILdeJbUSEZCcj9PCsMTtIafNc=' 'sha256-R5L6iBklGa8vM5adbc2DsYk+8RUPRmV04CKrV++l+uo=' 'sha256-aXnbS6rI3wYFVziGDoUCAEJG5JeNuaO9ZFWKvGX0His=' 'sha256-pUMnpEaskxm5LEpUQfFMfwysYWz6z4A8rjyC99uHRnY=' 'report-sample' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://base-sepolia-rpc.publicnode.com https://base-sepolia.gateway.tenderly.co https://rpc.walletconnect.org https://api.web3modal.org https://pulse.walletconnect.org https://cloudflareinsights.com wss://relay.walletconnect.com wss://relay.walletconnect.org wss://mm-sdk-relay.api.cx.metamask.io https://keys.coinbase.com https://rpc.wallet.coinbase.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://cloudflare-eth.com; img-src 'self' data: blob: https://cdn.discordapp.com https://api.web3modal.org https://imagedelivery.net; media-src 'self'; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
 
 /index.html
   Cache-Control: no-store
@@ -110,6 +110,10 @@
 /shared/*
   Cache-Control: public, max-age=60, must-revalidate
 
+/whitepaper/*.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
 # The lesson controller and its state/renderer modules change together.
 # Revalidate the entire graph so returning players cannot mix old exports
 # with a newly published controller and get stuck on the loading screen.
@@ -124,7 +128,7 @@
 
 /tutorial/*
   Cache-Control: no-cache, must-revalidate
-  Content-Security-Policy: connect-src 'self' https://cloudflareinsights.com
+  Content-Security-Policy: connect-src 'self' https://cloudflareinsights.com https://base-sepolia-rpc.publicnode.com https://base-sepolia.gateway.tenderly.co
 
 # Vendored font files are immutable (versioned filenames). Cloudflare MERGES
 # same-name headers across matching rules (verified live: the /shared/*
@@ -197,6 +201,13 @@
 # a cold load was measured issuing ~274 SVG requests against 33 distinct files.
 /app/assets/*
   Cache-Control: public, max-age=604800
+
+# The FLIP chip bundle, made by db/build-flip-chip-bundle.mjs: its name carries its content hash,
+# so it is immutable. The SVGs it packs are edited in place under fixed names and keep the short
+# /shared/* window above.
+/app/assets/cache-*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 
 # The Discord roster is the one file under /app/assets/ that is NOT versioned
 # by filename — db/build-discord-roster.mjs rewrites it in place whenever a
@@ -273,6 +284,11 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+# Bundles for the players' page, made by db/bundle-publish-app.mjs.
+/app/bundle/cache-*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 /app/app/cache-*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
@@ -333,54 +349,35 @@
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
+/learn/*
+  X-Robots-Tag: noindex, nofollow
+
 /learn
   ! Cache-Control
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
-/learn/*
+/learn/
   ! Cache-Control
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
-/whitepaper
+/learn/index.html
   ! Cache-Control
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
-/whitepaper/*
+/learn/*/
   ! Cache-Control
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
-/investors
+/learn/*.html
   ! Cache-Control
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
-/investors/*
-  ! Cache-Control
-  Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
-
-/agents
-  ! Cache-Control
-  Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
-
-/agents/*
-  ! Cache-Control
-  Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
-
-/wtf
-  ! Cache-Control
-  Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
-
-/wtf/*
-  ! Cache-Control
-  Cache-Control: no-store
+/theory/*
   X-Robots-Tag: noindex, nofollow
 
 /theory
@@ -388,7 +385,134 @@
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
-/theory/*
+/theory/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/theory/index.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/theory/*/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/theory/*.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/whitepaper/*
+  X-Robots-Tag: noindex, nofollow
+
+/whitepaper
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/whitepaper/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/whitepaper/index.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/whitepaper/*/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/whitepaper/*.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/investors/*
+  X-Robots-Tag: noindex, nofollow
+
+/investors
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/investors/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/investors/index.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/investors/*/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/investors/*.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/agents/*
+  X-Robots-Tag: noindex, nofollow
+
+/agents
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/agents/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/agents/index.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/agents/*/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/agents/*.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/wtf/*
+  X-Robots-Tag: noindex, nofollow
+
+/wtf
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/wtf/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/wtf/index.html
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/wtf/*/
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/wtf/*.html
   ! Cache-Control
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow

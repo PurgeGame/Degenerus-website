@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 36 36">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 36 36"><defs><linearGradient id="gold-ink" gradientUnits="userSpaceOnUse" x1="23.535" y1="0.49761" x2="106.47" y2="129.51"><stop offset="0" stop-color="#d99a0c"/><stop offset="0.5" stop-color="#b57a06"/><stop offset="1" stop-color="#7d4d03"/></linearGradient></defs>
   <g transform="matrix(0.055107 0 0 0.055107 -14.108 -14.108)">
-      <g fill="#ab8d3f" stroke="#ab8d3f" style="vector-effect:non-scaling-stroke"><g transform="translate(0 0) scale(3.938462)"><g id="ico"><rect width="120" height="120" x="5" y="5" rx="18"/><circle cx="39.8" cy="39.8" r="10" fill="#fff"/><circle cx="90.2" cy="90.2" r="10" fill="#fff"/></g></g></g>
+      <g fill="url(#gold-ink)" stroke="url(#gold-ink)" style="vector-effect:non-scaling-stroke"><g transform="translate(0 0) scale(3.938462)"><g id="ico"><rect width="120" height="120" x="5" y="5" rx="18"/><circle cx="39.8" cy="39.8" r="10" fill="#fff"/><circle cx="90.2" cy="90.2" r="10" fill="#fff"/></g></g></g>
     </g>
   
 </svg>

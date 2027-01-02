@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 36 36">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 36 36"><defs><linearGradient id="gold-ink" gradientUnits="userSpaceOnUse" x1="94.642" y1="4.9805" x2="417.42" y2="507.09"><stop offset="0" stop-color="#d99a0c"/><stop offset="0.5" stop-color="#b57a06"/><stop offset="1" stop-color="#7d4d03"/></linearGradient></defs>
   <g id="ico" transform="translate(-17.056 -17.056) scale(0.066625)">
-                  <g fill="#ab8d3f" stroke="#ab8d3f">
+                  <g fill="url(#gold-ink)" stroke="url(#gold-ink)">
                     <g transform="translate(41.7 41.7) scale(0.837)">
                       <defs>
                         <clipPath id="flame-clip"><circle cx="0" cy="0" r="27"/></clipPath>

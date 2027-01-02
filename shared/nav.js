@@ -7,11 +7,44 @@
   // a dead hostname must never be trusted for the text a wallet is asked to sign.
   var API = '/session';
   var REFERRER_KEY = 'degenerette_referrer_code';
+  var SESSION_HINT_KEY = 'dgn_nav_session';
 
   // State
   var address = null;
   var discord = null;
   var player = null; // server player object
+  var sessionChecked = false;
+  var sessionProbePromise = null;
+  var linkListenerInstalled = false;
+
+  function captureSessionReturn() {
+    try {
+      if (new URLSearchParams(window.location.search).get('discord') === 'connected') {
+        localStorage.setItem(SESSION_HINT_KEY, '1');
+        return true;
+      }
+    } catch (e) { /* storage disabled */ }
+    return false;
+  }
+
+  function hasSessionHint() {
+    if (captureSessionReturn()) return true;
+    try {
+      if (typeof document !== 'undefined' && /(?:^|;\s*)degenerus_session=/.test(String(document.cookie || ''))) {
+        return true;
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      return localStorage.getItem(SESSION_HINT_KEY) === '1';
+    } catch (e) { return false; }
+  }
+
+  function setSessionHint(active) {
+    try {
+      if (active) localStorage.setItem(SESSION_HINT_KEY, '1');
+      else localStorage.removeItem(SESSION_HINT_KEY);
+    } catch (e) { /* storage disabled */ }
+  }
 
   // SVGs
   var DISCORD_SVG = '<svg viewBox="0 0 245 240"><path fill="currentColor" d="M104.4 104.9c-5.7 0-10.2 5-10.2 11.1 0 6.1 4.6 11.1 10.2 11.1 5.7 0 10.2-5 10.2-11.1.1-6.1-4.5-11.1-10.2-11.1zm36.2 0c-5.7 0-10.2 5-10.2 11.1 0 6.1 4.6 11.1 10.2 11.1 5.7 0 10.2-5 10.2-11.1 0-6.1-4.6-11.1-10.2-11.1z"/><path fill="currentColor" d="M189.5 20h-134C24.9 20 10 34.9 10 53.5v126.9C10 199 24.9 214 43.5 214h113.4l-5.3-18.5 12.8 11.9 12.1 11.2 21.4 19V53.5c0-18.6-14.9-33.5-33.4-33.5zM163 149.7s-4.6-5.5-8.4-10.3c16.7-4.7 23.1-15.1 23.1-15.1-5.2 3.4-10.1 5.8-14.5 7.4-6.3 2.7-12.3 4.5-18.2 5.5-12.2 2.3-23.4 1.7-33.1-.1-7.3-1.4-13.6-3.3-18.9-5.5-3-1.1-6.2-2.5-9.4-4.3-.4-.2-.8-.4-1.2-.6-.2-.1-.3-.2-.5-.3-2.2-1.2-3.4-2-3.4-2s6.2 10.2 22.6 15c-3.8 4.8-8.5 10.5-8.5 10.5-28.1-.9-38.8-19.3-38.8-19.3 0-41 18.4-74.2 18.4-74.2 18.4-13.8 35.9-13.4 35.9-13.4l1.3 1.5c-23 6.6-33.6 16.6-33.6 16.6s2.8-1.5 7.5-3.6c13.6-6 24.4-7.6 28.8-8 .7-.1 1.3-.2 2-.2 7.2-1 15.3-1.3 23.7-.3 11.1 1.3 23 4.7 35.2 11.8 0 0-10-9.5-31.5-16.1l1.8-2c0 .1 17.5-.4 35.9 13.4 0 0 18.4 33.2 18.4 74.2 0 0-10.8 18.4-38.9 19.3z"/></svg>';
@@ -170,6 +203,8 @@
       .then(function (resp) {
         player = resp.player;
         address = player.eth_address;
+        sessionChecked = true;
+        setSessionHint(true);
         if (player.referrer_code) setRef(null);
         updateWalletBtn();
         // Init Mint module if available (beta page)
@@ -194,38 +229,81 @@
     api('/api/wallet/logout', { method: 'POST' }).catch(function () {});
     address = null;
     player = null;
+    if (!discord) setSessionHint(false);
     // Bridge to ES module architecture
     document.dispatchEvent(new CustomEvent('wallet-disconnected'));
     updateWalletBtn();
   }
 
   function checkDiscord() {
-    fetch(API + '/auth/discord/me', { credentials: 'include' })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (data) {
-        discord = data && data.user ? data.user : null;
+    return fetch(API + '/auth/discord/me', { credentials: 'include' })
+      .then(function (res) {
+        if (!res.ok) return { user: null, definite: res.status === 401 || res.status === 403 };
+        return res.json().then(function (data) {
+          return { user: data && data.user ? data.user : null, definite: true };
+        });
+      })
+      .then(function (out) {
+        discord = out.user;
+        if (discord) setSessionHint(true);
         updateDiscordBtn();
+        return { active: Boolean(discord), definite: Boolean(out.definite) };
       })
       .catch(function () {
         discord = null;
         updateDiscordBtn();
+        return { active: false, definite: false };
       });
   }
 
   function checkSession() {
-    api('/api/player').then(function (data) {
-      if (data && data.player) {
-        player = data.player;
-        address = player.eth_address || null;
-        if (player.referrer_code) setRef(null);
-        updateWalletBtn();
+    return fetch(API + '/api/player', {
+      method: 'GET',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+    })
+      .then(function (res) {
+        if (!res.ok) return { player: null, definite: res.status === 401 || res.status === 403 };
+        if (res.status === 204) return { player: null, definite: true };
+        return res.json().then(function (data) {
+          return { player: data && data.player ? data.player : null, definite: true };
+        });
+      })
+      .then(function (out) {
+        if (out.player) {
+          player = out.player;
+          address = player.eth_address || null;
+          if (address) setSessionHint(true);
+          if (player.referrer_code) setRef(null);
+          updateWalletBtn();
+          return { active: Boolean(address), definite: true };
+        }
+        return { active: false, definite: Boolean(out.definite) };
+      })
+      .catch(function () {
+        return { active: false, definite: false };
+      });
+  }
+
+  function probeExistingSession() {
+    if (sessionProbePromise) return sessionProbePromise;
+    sessionProbePromise = Promise.all([checkDiscord(), checkSession()]).then(function (res) {
+      sessionChecked = true;
+      sessionProbePromise = null;
+      var d = res[0];
+      var s = res[1];
+      if (!d.active && !s.active && d.definite && s.definite) {
+        setSessionHint(false);
       }
-    }).catch(function () {});
+      return { discord: d.active, wallet: s.active };
+    });
+    return sessionProbePromise;
   }
 
   function disconnectDiscord() {
     fetch(API + '/auth/discord/logout', { method: 'POST', credentials: 'include' }).catch(function () {});
     discord = null;
+    if (!address) setSessionHint(false);
     updateDiscordBtn();
   }
 
@@ -376,13 +454,36 @@
     auth.appendChild(ghBtn);
 
     // Discord button
+    function startDiscordLogin() {
+      setSessionHint(true);
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('focus', function onFocus() {
+          window.removeEventListener('focus', onFocus);
+          probeExistingSession();
+        });
+      }
+      window.open(API + '/auth/discord', '_blank', 'noopener');
+    }
+
     var dBtn = document.createElement('button');
     dBtn.id = 'unav-discord';
     dBtn.className = 'nav-btn nav-btn-discord';
     dBtn.innerHTML = DISCORD_SVG + '<span class="btn-label">Discord</span>';
     dBtn.addEventListener('click', function () {
-      if (discord) disconnectDiscord();
-      else window.open(API + '/auth/discord', '_blank', 'noopener');
+      if (discord) {
+        disconnectDiscord();
+      } else if (!sessionChecked && config.sessionChecks !== false) {
+        // Lazy first-click discovery: an existing HttpOnly degenerus_session
+        // cookie is invisible to document.cookie, so probe /session/* once
+        // before opening an OAuth tab (matching /app/app/discord-link.js).
+        dBtn.disabled = true;
+        probeExistingSession().finally(function () {
+          dBtn.disabled = false;
+          if (!discord) startDiscordLogin();
+        });
+      } else {
+        startDiscordLogin();
+      }
     });
     auth.appendChild(dBtn);
 
@@ -392,8 +493,17 @@
     wBtn.className = 'nav-btn nav-btn-wallet';
     wBtn.innerHTML = WALLET_SVG + '<span class="btn-label">Connect</span>';
     wBtn.addEventListener('click', function () {
-      if (address) disconnectWallet();
-      else connectWallet();
+      if (address) {
+        disconnectWallet();
+      } else if (!sessionChecked && config.sessionChecks !== false) {
+        wBtn.disabled = true;
+        probeExistingSession().finally(function () {
+          wBtn.disabled = false;
+          if (!address) connectWallet();
+        });
+      } else {
+        connectWallet();
+      }
     });
     auth.appendChild(wBtn);
     right.appendChild(auth);
@@ -468,7 +578,21 @@
 
   window.initNav = function (config) {
     config = config || {};
+    address = null;
+    discord = null;
+    player = null;
+    sessionChecked = false;
+    sessionProbePromise = null;
+
     captureReferrer();
+    captureSessionReturn();
+
+    if (!linkListenerInstalled && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      linkListenerInstalled = true;
+      document.addEventListener('degenerus:discord-profile-linked', function () {
+        setSessionHint(true);
+      });
+    }
 
     var nav = buildNav(config);
 
@@ -486,11 +610,13 @@
     }
 
     // Pages that use this nav's session-backed wallet discover existing
-    // sessions eagerly. /app/ owns a separate backend-free wallet stack and
-    // opts out; its Discord bridge discovers the session on first interaction.
-    if (config.sessionChecks !== false) {
-      checkDiscord();
-      checkSession();
+    // sessions eagerly when a session hint or cookie is present, while keeping
+    // cold anonymous page loads free of guaranteed 401 /session/* probes (the
+    // first click on Discord/Connect still probes HttpOnly cookie sessions).
+    // /app/ owns a separate backend-free wallet stack and opts out; its Discord
+    // bridge discovers the session on first interaction.
+    if (config.sessionChecks !== false && hasSessionHint()) {
+      probeExistingSession();
     }
   };
 
